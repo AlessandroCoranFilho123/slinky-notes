@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SlinkyNotes"
+             x:Class="SlinkyNotes.Views.NotePage"
+             Loaded="NotePage_Loaded">
+
+  <Grid x:Name="EditorSurface"
+        RowSpacing="4"
+        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Stretch"
+        PointerPressed="NotePageRoot_PointerPressed">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Toolbar: current file path (blank for a note that's never been saved) -->
+    <TextBlock x:Name="PathRow"
+               Grid.Row="0"
+               Margin="12,8,12,0"
+               IsVisible="False"
+               Opacity="0.8"
+               TextTrimming="CharacterEllipsis"
+               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+    <!-- Localizar / Localizar e substituir bar (collapsed until opened from the Editar menu) -->
+    <Grid x:Name="FindBar"
+          Grid.Row="1"
+          IsVisible="False"
+          Background="{Binding Surface, Source={x:Static local:ThemeService.Instance}}">
+      <Grid Margin="8" RowSpacing="6">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" ColumnSpacing="6">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="FindTextBox" Grid.Column="0" PlaceholderText="Localizar"
+                 TextChanged="FindTextBox_TextChanged" KeyDown="FindBar_KeyDown"/>
+        <CheckBox x:Name="MatchCaseCheckBox" Grid.Column="1" Content="Maiúsc/minúsc" VerticalAlignment="Center"/>
+        <TextBlock x:Name="FindStatusText" Grid.Column="2" VerticalAlignment="Center"
+                   Opacity="0.8"
+                   Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+        <Button x:Name="FindPreviousButton" Grid.Column="3" Content="Anterior" Click="FindPrevious_Click"/>
+        <Button x:Name="FindNextButton" Grid.Column="4" Content="Próximo" Click="FindNext_Click"/>
+        <Button x:Name="CloseFindBarButton" Grid.Column="5" Content="✕" Click="CloseFindBar_Click"/>
+      </Grid>
+
+      <Grid x:Name="ReplaceRow" Grid.Row="1" ColumnSpacing="6" IsVisible="False">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="ReplaceTextBox" Grid.Column="0" PlaceholderText="Substituir por" KeyDown="FindBar_KeyDown"/>
+        <Button x:Name="ReplaceButton" Grid.Column="1" Content="Substituir" Click="Replace_Click"/>
+        <Button x:Name="ReplaceAllButton" Grid.Column="2" Content="Substituir tudo" Click="ReplaceAll_Click"/>
+      </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- Edit view: raw, continuous text — fills the whole tab, like Notepad.
+         No border from a click (see NotePageRoot_PointerPressed) — but Tab-key navigation
+         still shows one, via GotFocus/LostFocus below, so keyboard-only use isn't left
+         guessing where focus is. The TextBox.Resources below silence the Fluent template's
+         own background/border brushes so the editor blends with the page surface in every
+         state (same trick the WinUI NotePage used with TextControl* resources). -->
+    <TextBox x:Name="NoteEditor"
+             Grid.Row="2"
+             AcceptsReturn="True"
+             TextWrapping="Wrap"
+             AcceptsTab="False"
+             FontFamily="Cascadia Mono, Consolas, monospace"
+             FontSize="14"
+             Padding="12"
+             BorderThickness="0"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             TextChanged="NoteEditor_TextChanged"
+             KeyDown="NoteEditor_KeyDown"
+             KeyUp="NoteEditor_KeyUp"
+             GotFocus="NoteEditor_GotFocus"
+             LostFocus="NoteEditor_LostFocus">
+      <TextBox.Resources>
+        <SolidColorBrush x:Key="TextControlBackground" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent"/>
+        <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+        <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+      </TextBox.Resources>
+    </TextBox>
+
+    <!-- Keyboard focus indicator: a dedicated element, because the TextBox visual
+         states force their own border brushes over any border set on the control
+         itself. Shown only for keyboard focus. -->
+    <Rectangle x:Name="FocusUnderline"
+               Grid.Row="2"
+               Height="2"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Bottom"
+               Fill="{Binding Accent, Source={x:Static local:ThemeService.Instance}}"
+               IsVisible="False"
+               IsHitTestVisible="False"/>
+
+    <!-- Status bar in its OWN row (below the editor): floating over row 2 made it
+         overlap the last line/scrollbar and get clipped by the window edge. -->
+    <TextBlock x:Name="EditorStatus"
+               Grid.Row="3"
+               HorizontalAlignment="Right"
+               VerticalAlignment="Center"
+               Margin="0,0,14,4"
+               FontSize="11"
+               IsHitTestVisible="False"
+               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+  </Grid>
+</UserControl>

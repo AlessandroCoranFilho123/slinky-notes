@@ -1,0 +1,155 @@
+using System;
+using System.IO;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using SlinkyNotes.Core;
+
+namespace SlinkyNotes;
+
+public partial class App : Application
+{
+    /// <summary>
+    /// Set by Program before the UI starts when this process won the single-instance
+    /// lock (the primary window). Null for redirected launches and for "--new-window".
+    /// </summary>
+    public static SingleInstanceCoordinator? PrimaryCoordinator { get; set; }
+
+    private bool unhandledExceptionReported;
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        // Menu/flyout item foreground follows the palette. The brush is a stable
+        // instance (ThemeService mutates its Color on theme change), so this one
+        // install covers every later swap.
+        Resources["MenuFlyoutItemForeground"] = ThemeService.Instance.Foreground;
+
+        InstallCrashHandling();
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            // The main window closing exits the app even if "Configurar tema" (or a
+            // message dialog) is still open — same semantics as WinUI's Exit().
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            var mainWindow = new MainWindow();
+
+            // Pending activations from instances that failed the pipe handoff: nothing
+            // is lost — drain and open together with this launch's documents.
+            if (PrimaryCoordinator is { } coordinator)
+            {
+                foreach (var activation in coordinator.DrainPending())
+                {
+                    HandleActivation(mainWindow, activation);
+                }
+
+                // The listener handler runs on a background thread; hop to the UI thread.
+                coordinator.StartListening(activation =>
+                    Dispatcher.UIThread.Post(() => HandleActivation(mainWindow, activation)));
+            }
+
+            // Documentos recebidos na linha de comando (associação de arquivos /
+            // "Abrir com" / redirecionamento por caminho): o primeiro vira o
+            // PendingLaunchPath (aberto após o restore), o resto é enfileirado.
+            var caminhos = LaunchArgs.ExtractAllExisting(desktop.Args ?? Array.Empty<string>(), File.Exists);
+            for (var i = 0; i < caminhos.Count; i++)
+            {
+                if (i == 0)
+                {
+                    mainWindow.PendingLaunchPath = caminhos[i];
+                }
+                else
+                {
+                    mainWindow.EnqueueOpenPath(caminhos[i]);
+                }
+            }
+
+            desktop.MainWindow = mainWindow;
+            mainWindow.Show();
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private static void HandleActivation(MainWindow mainWindow, SingleInstanceActivation activation)
+    {
+        mainWindow.RestoreAndActivate();
+        foreach (var caminho in activation.Paths)
+        {
+            mainWindow.EnqueueOpenPath(caminho);
+        }
+    }
+
+    /// <summary>
+    /// Last-resort safety net: logs whatever wasn't caught closer to where it happened,
+    /// then keeps the app alive instead of letting it crash outright. This is not a
+    /// substitute for handling specific, expected failures near their source (see
+    /// NoteDocument.cs) — it only exists so an unanticipated bug doesn't also take down
+    /// every other open tab with it.
+    /// </summary>
+    private void InstallCrashHandling()
+    {
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            LogCrash(e.Exception);
+            e.Handled = true;
+            ReportUnhandledExceptionOnce();
+        };
+
+        // Non-UI threads: the process is going down anyway; the log is the artifact.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => LogCrash(e.ExceptionObject as Exception);
+    }
+
+    private static void LogCrash(Exception? exception)
+    {
+        try
+        {
+            var folder = AppPaths.Default.DataDirectory;
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, "crash.log");
+            // Rotação simples: acima de 512 KB, a geração anterior vai para
+            // crash-prev.log e um novo arquivo começa (evita crescimento sem fim).
+            if (File.Exists(path) && new FileInfo(path).Length > 512 * 1024)
+            {
+                File.Copy(path, Path.Combine(folder, "crash-prev.log"), true);
+                File.Delete(path);
+            }
+
+            File.AppendAllText(path, $"{DateTime.Now:u} — {exception}\n\n");
+        }
+        catch
+        {
+            // Logging must never itself throw from inside an exception handler.
+        }
+    }
+
+    private void ReportUnhandledExceptionOnce()
+    {
+        if (unhandledExceptionReported)
+        {
+            return;
+        }
+
+        unhandledExceptionReported = true;
+        Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                await DialogCoordinator.ShowAsync(new MessageDialog(
+                    "Ocorreu um erro inesperado",
+                    "O erro foi registrado em crash.log. Algumas operações podem não estar disponíveis; salve seu trabalho e reinicie o Slinky Notes."));
+            }
+            catch
+            {
+                // The UI may already be inconsistent; logging above is the fallback.
+            }
+        });
+    }
+}

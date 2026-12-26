@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SlinkyNotes"
+        x:Class="SlinkyNotes.MessageDialog"
+        Title="Slinky Notes"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <TextBlock x:Name="TitleText"
+               Grid.Row="0"
+               FontSize="20"
+               FontWeight="SemiBold"
+               TextTrimming="CharacterEllipsis"
+               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+    <TextBlock x:Name="MessageText"
+               Grid.Row="1"
+               Margin="0,12,0,0"
+               TextWrapping="Wrap"
+               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+    <StackPanel Grid.Row="2"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="0,20,0,0"
+                Spacing="8">
+      <Button x:Name="PrimaryButton" Click="PrimaryButton_Click" IsVisible="False"/>
+      <Button x:Name="SecondaryButton" Click="SecondaryButton_Click" IsVisible="False"/>
+      <Button x:Name="OkButton" Content="OK" Click="OkButton_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>

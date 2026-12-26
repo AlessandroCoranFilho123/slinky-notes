@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SlinkyNotes"
+        x:Class="SlinkyNotes.ThemeWindow"
+        Title="Configurar tema"
+        Width="360"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}">
+
+  <Grid Margin="20" RowSpacing="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <TextBlock Text="Escolha um tema"
+               FontSize="20"
+               FontWeight="SemiBold"
+               Grid.Row="0"
+               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+    <StackPanel Grid.Row="1" Spacing="8">
+      <TextBlock Text="Claro" Opacity="0.8" Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+      <RadioButton x:Name="LightDefaultRadio" Content="Padrão" GroupName="ThemeGroup" Tag="LightDefault" IsCheckedChanged="ThemeRadio_IsCheckedChanged"/>
+      <RadioButton x:Name="LightYellowishRadio" Content="Amarelado" GroupName="ThemeGroup" Tag="LightYellowish" IsCheckedChanged="ThemeRadio_IsCheckedChanged"/>
+
+      <TextBlock Text="Escuro" Opacity="0.8" Margin="0,12,0,0" Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+      <RadioButton x:Name="DarkDefaultRadio" Content="Padrão" GroupName="ThemeGroup" Tag="DarkDefault" IsCheckedChanged="ThemeRadio_IsCheckedChanged"/>
+      <RadioButton x:Name="DarkBluishRadio" Content="Azulado" GroupName="ThemeGroup" Tag="DarkBluish" IsCheckedChanged="ThemeRadio_IsCheckedChanged"/>
+      <RadioButton x:Name="DarkDraculaRadio" Content="Dracula" GroupName="ThemeGroup" Tag="DarkDracula" IsCheckedChanged="ThemeRadio_IsCheckedChanged"/>
+    </StackPanel>
+  </Grid>
+</Window>

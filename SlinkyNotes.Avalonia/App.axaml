@@ -1,0 +1,148 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SlinkyNotes"
+             x:Class="SlinkyNotes.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+
+  <Application.Resources>
+    <!--
+        Tab header redesigned over the WinUI look (TEMA-ABAS-SELECAO-2026-12-18):
+        - all four corners rounded (CornerRadius 8) with margin 2,0,2,4 and
+          MinHeight 32 so the visible pill stays 32 px tall inside the 36 px
+          strip row (4 px gap between the pill and the writing area);
+        - unselected hover uses the Hover palette role and Selected uses
+          Selection (always darker than Hover), kept even under
+          pointerover/pressed so the active tab has a constant color;
+        - the "x" and "+" hover use the ControlHover role (lightest of the
+          three), so the "x" hover is visible over both Hover and Selection.
+        Colors bind to ThemeService's stable brush instances (its Apply mutates
+        their Color in place), so this one-time install covers every theme
+        change and every tab materialized before or after it, in any swap
+        order; no per-tab re-application is needed.
+    -->
+    <ControlTheme x:Key="NoteTabPill" TargetType="Button">
+      <Setter Property="Margin" Value="2,0,2,4"/>
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="8,3,4,3"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="{Binding Surface, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_Pill"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              VerticalAlignment="Center"
+                              HorizontalAlignment="Stretch"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <!-- Selected stays on the Selection color while hovered/pressed: no hover flash
+           on the active tab (:not(.selected) keeps the hover rules off it). -->
+      <Style Selector="^:pointerover:not(.selected) /template/ Border#PART_Pill">
+        <Setter Property="Background" Value="{Binding Hover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^:pressed:not(.selected) /template/ Border#PART_Pill">
+        <Setter Property="Background" Value="{Binding Hover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^.selected /template/ Border#PART_Pill">
+        <Setter Property="Background" Value="{Binding Selection, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Local replica of WinUI's TabViewCloseButtonStyle: 32x24, corner 4, glyph 12,
+         margin 4,0,0,0; hover/pressed use the ControlHover role so the "x" hover is
+         visible over the hovered, the unselected and the selected tab header. -->
+    <ControlTheme x:Key="TabCloseButton" TargetType="Button">
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Margin" Value="4,0,0,0"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_CloseBackground"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <TextBlock Text="{TemplateBinding Content}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_CloseBackground">
+        <Setter Property="Background" Value="{Binding ControlHover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#PART_CloseBackground">
+        <Setter Property="Background" Value="{Binding ControlHover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- The "+" lives in the strip OUTSIDE every tab item. With the 4 px bottom
+         margin on the pills, a top margin of 4 aligns the "+" center with the "x"
+         center (same trick as WinUI's TabViewItemAddButtonContainerPadding 3,0,0,8). -->
+    <ControlTheme x:Key="TabAddButton" TargetType="Button">
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Margin" Value="3,4,0,0"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_AddBackground"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <TextBlock Text="{TemplateBinding Content}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{TemplateBinding Foreground}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_AddBackground">
+        <Setter Property="Background" Value="{Binding ControlHover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#PART_AddBackground">
+        <Setter Property="Background" Value="{Binding ControlHover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+    </ControlTheme>
+
+    <!-- Custom caption buttons (46x32, Win10 metrics). The hover/pressed tints come
+         from ThemeService (palette-derived), never the system theme — a dark Windows
+         must not leave dark hover boxes on the light title bar. Glyphs are the same
+         geometries the Fluent drawn decorations use. -->
+    <ControlTheme x:Key="CaptionButton" TargetType="Button">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_CaptionBackground"
+                  Background="{TemplateBinding Background}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_CaptionBackground">
+        <Setter Property="Background" Value="{Binding CaptionButtonHover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#PART_CaptionBackground">
+        <Setter Property="Background" Value="{Binding CaptionButtonPressed, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+    </ControlTheme>
+  </Application.Resources>
+</Application>
