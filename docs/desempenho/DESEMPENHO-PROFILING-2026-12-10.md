@@ -1,6 +1,6 @@
-# Profiling de desempenho — SlinkyNotes 1.0.15 (2026-12-10)
+# Profiling de desempenho — SlinkyNotes 1.0.23.0 (2026-12-10)
 
-Medição em execução do SlinkyNotes (versão instalada `1.0.15.0`, Windows App SDK 1.8.25090401, MSIX self-contained x64, `46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj`) na máquina de desenvolvimento (Windows 10 19045, AMD Ryzen 7 5700X, 16 threads lógicas).
+Medição em execução do SlinkyNotes (versão instalada `1.0.23.0`, Windows App SDK 1.8.12 (WinUI 1.8.260803003, Runtime 1.8.260921001, DWrite 1.8.25122902), MSIX self-contained x64, `46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj`) na máquina de desenvolvimento (Windows 10 19045, AMD Ryzen 7 5700X, 16 threads lógicas).
 
 Objetivo: medir CPU, memória, I/O, threads e "I/O lógico" (JSON em `LocalState` = equivalente a consultas) em vez de apenas perceber lentidão. Não é uma auditoria de código; é a foto de desempenho com evidências de runtime.
 
@@ -39,7 +39,7 @@ Causa-raiz comum dos problemas: o documento inteiro vive num único `TextBox` co
 - **Variabilidade**: wall time varia ±30–50% entre execuções (abertura 10 MB: 9,1–17,8 s); CPU é estável (17,8 s ±0,1). Onde há divergência, o número de CPU prevalece.
 - **Restrição importante**: sem alterar o código do app; sem reiniciar o hardware; medições com o usuário logado (carga de fundo normal).
 
-Ambiente: Windows 10 19045 x64, .NET SDK 10.0.401, app `SlinkyNotes 1.0.15.0` (Release, x64), Windows App SDK 1.8 (granular: WinUI 1.8 + Runtime 1.8.25090401 + DWrite 1.8).
+Ambiente: Windows 10 19045 x64, .NET SDK 10.0.401, app `SlinkyNotes 1.0.23.0` (Release, x64), Windows App SDK 1.8.12 (granular: WinUI 1.8.260803003 + Runtime 1.8.260921001 + DWrite 1.8.25122902).
 
 ---
 

@@ -1,4 +1,4 @@
-# Análise estática — SlinkyNotes 1.0.15 (2026-12-11)
+# Análise estática — SlinkyNotes 1.0.23.0 (2026-12-11)
 
 Fase 2 do plano [`docs/TODO.md`](../TODO.md): linters, analisadores, dependências,
 complexidade, duplicação e padrões perigosos. Nenhum código de produção foi
@@ -21,7 +21,7 @@ Escopo: 30 arquivos `.cs` de produção, **4.608 LOC** (sem `obj/`), XAML à par
 | Padrões perigosos (`async void`, `.Wait()`, `GC.Collect`, `Thread.Sleep`, `unsafe`) | 1 achado real: `NotePage.Paste()` é `async void` público disparado fire-and-forget | **Corrigir (M)** |
 | Censo de `catch` (48 em produção) | 7 `catch { }` inline — todos limpeza best-effort de temporários; resto com comentário/retorno/`LastError`/diálogo | Ok |
 | Duplicação (janela de 5 linhas normalizadas, cru) | Sem duplicação relevante entre arquivos | Ok |
-| Suíte de regressão headless | **104/104 aprovados** (115 ms) | Ótimo |
+| Suíte de regressão headless | **416/416 aprovados** (156 ms) | Ótimo |
 
 Estado geral: código pequeno, analisadores limpos, sem dependências vulneráveis.
 Os achados são 1 de robustez (clipboard), higiene de formatação e observações
@@ -83,12 +83,12 @@ acumula. Recomendação R2 (§5).
 
 | Pacote | Atual | Mais recente | Decisão |
 |---|---|---|---|
-| `Microsoft.WindowsAppSDK.{WinUI,Runtime,DWrite}` | 1.8.x | 2.7.2 | **Rejeitado** — política do repositório: linha 1.8.x obrigatória; major bump isolado do DWrite já foi recusado em 18/11 (Runtime esperado 1.8.25090401 na CI) |
-| `Microsoft.NET.Test.Sdk` | 18.12.0 | 18.13.0 | Minor seguro, sem risco de runtime do app |
-| `xunit.runner.visualstudio` | 4.0.1 | 4.0.2 | Patch seguro |
+| `Microsoft.WindowsAppSDK.{WinUI,Runtime,DWrite}` | 1.8.12 (WinUI 1.8.260803003, Runtime 1.8.260921001, DWrite 1.8.25122902) | 2.7.2 | **Rejeitado** — política do repositório: linha 1.8.x obrigatória; major bump isolado do DWrite já foi recusado em 18/11 (Runtime esperado 1.8.25090401 na CI) |
+| `Microsoft.NET.Test.Sdk` | 18.13.0 | 18.13.0 | Atualizado na Fase 5 |
+| `xunit.runner.visualstudio` | 4.0.2 | 4.0.2 | Atualizado na Fase 5 |
 
 - `<Reference>` direto a `Microsoft.Windows.AppLifecycle.Projection.dll`
-  (`foundation/1.8.250906002`) está em sincronia com os pacotes 1.8.x — ok.
+  (`foundation/1.8.260803002`) está em sincronia com os pacotes 1.8.12 — ok.
 
 ### 3.4 Padrões perigosos
 

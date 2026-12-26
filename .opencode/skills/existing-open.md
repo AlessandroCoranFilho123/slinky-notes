@@ -1,21 +1,54 @@
-# Skills existentes do OpenCode aplicáveis ao Slinky Notes
+# Skill: existing-open — skills globais do OpenCode aplicáveis ao Slinky Notes
 
-Estas 4 skills já estão disponíveis no ambiente OpenCode. Não pertencem ao repositório Slinky Notes, mas são úteis para trabalhar nele.
+Documenta as 4 skills globais do ambiente OpenCode que são úteis para trabalhar no Slinky Notes. Não pertencem ao repositório; são listadas aqui para não ser necessário lembrar de cabeça.
 
 ## 1. opencode
-**Para que serve:** gerenciar sessões, worktrees, modelos e configuração do próprio OpenCode.  
-**Quando usar no Slinky Notes:** criar worktree para testar uma versão antiga do WindowsAppSDK sem tocar no branch master; criar sessão isolada para rodar build MSIX enquanto continua desenvolvendo no branch principal; trocar de modelo se precisar de contexto maior para ler docs longos.
+
+**Propósito:** gerenciar sessões, worktrees, modelos e configuração do próprio OpenCode.  
+**Quando usar no Slinky Notes:**
+- Criar worktree para testar uma versão antiga do WindowsAppSDK sem tocar no branch master:
+  `tools.opencode.worktree_create({ name: "test-winappsdk-1-8-1" })`
+- Criar sessão isolada para rodar build MSIX enquanto continua desenvolvendo no branch principal.
+- Trocar de modelo se precisar de contexto maior para ler docs longos.
+
+**Pré-requisito:** OpenCode instalado e autenticado.
 
 ## 2. report
-**Para que servir:** abrir issues e reportar bugs no GitHub com diagnósticos padrão.  
-**Quando usar no Slinky Notes:** reportar limitações do Windows que não dependem do app (ex.: `.bat`/`.cmd` rejeitados pelo MakeAppx, verbo **Editar** preso no Notepad, `UserChoice` não automatizável) ou bugs do WindowsAppSDK encontrados durante testes.
+
+**Propósito:** abrir issues e reportar bugs no GitHub com diagnósticos padrão.  
+**Quando usar no Slinky Notes:**
+- Reportar limitações do Windows que não dependem do app (ex.: `.bat`/`.cmd` rejeitados pelo MakeAppx, verbo **Editar** preso no Notepad, `UserChoice` não automatizável).
+- Reportar bugs do WindowsAppSDK encontrados durante testes (ex.: regressão de Aero Snap).
+
+**Comando:** `gh issue create --repo AlessandroCoranFilho123/slinky-notes --title "<título>" --body "<corpo>"`  
+**Token exigido:** escopo `repo` (a credencial git local não tem — tentativa de 29/10 falhou com 404).
 
 ## 3. browser
-**Para que serve:** abrir e ler páginas web no navegador in-app do OpenCode.  
-**Quando usar no Slinky Notes:** consultar release notes do WindowsAppSDK, issues do microsoft/microsoft-ui-xaml (ex.: #10374), documentação do WinUI 3 e nuget.org para versões dos pacotes granulares.
+
+**Propósito:** abrir e ler páginas web no navegador in-app do OpenCode.  
+**Quando usar no Slinky Notes:**
+- Consultar release notes do WindowsAppSDK: `https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-notes/windows-app-sdk-1-8`
+- Consultar issues do microsoft/microsoft-ui-xaml (ex.: #10374, #10427).
+- Consultar nuget.org para versões dos pacotes granulares.
+
+**Comando:** `browser.tabs.open({ url: "https://..." })`
 
 ## 4. browse:browse
-**Para que serve:** controlar o navegador real do usuário (tabs, snapshots, pacing, logins).  
-**Quando usar no Slinky Notes:** navegar no GitHub para publicar releases, acessar o painel do repositório `slinky-notes`, baixar assets ou verificar releases publicadas.
 
-**Não trazer para o Slinky Notes:** `link-eval`, `mod-audit` e `nim-probe` são específicas do projeto MinecraftAmigo / NIM e não resolvem dor deste editor.
+**Propósito:** controlar o navegador real do usuário (tabs, snapshots, pacing, logins).  
+**Quando usar no Slinky Notes:**
+- Navegar no GitHub para publicar releases do `slinky-notes`.
+- Acessar o painel do repositório `AlessandroCoranFilho123/slinky-notes`.
+- Verificar releases publicadas e assets.
+
+**Regras:** sempre confirmar com o usuário antes de fazer login ou fechar tabs.
+
+## Não trazer para o Slinky Notes
+
+- `link-eval`, `mod-audit`, `nim-probe`: específicas do projeto MinecraftAmigo / NIM, não resolvem dor deste editor.
+
+## Evidência de que a skill está correta
+
+- `gh --version` retorna o cliente GitHub CLI.
+- `browser.tabs.open({ url: "https://github.com/AlessandroCoranFilho123/slinky-notes" })` abre o repositório.
+- Cada comando acima pode ser executado sem alterar código do Slinky Notes.

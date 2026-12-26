@@ -1,4 +1,4 @@
-# Correção do vazamento de memória — SlinkyNotes 1.0.16.0 (2026-12-11)
+# Correção do vazamento de memória — SlinkyNotes 1.0.23.0 (2026-12-11)
 
 Correção do leak confirmado em
 [`docs/desempenho/PROFILING-MEMORIA-2026-12-11.md`](../desempenho/PROFILING-MEMORIA-2026-12-11.md):
@@ -34,9 +34,7 @@ de 100 abas do profiling de 10/12 não acusou.
 | `Models/Note.cs` | Novo `StopAutosave()` — para o debounce pendente no fechamento. |
 | `ThemeWindow.xaml.cs` | `Bindings.StopTracking()` no `Closed` (mesma exposição x:Bind ao singleton; a janela já removia o `ThemeChanged` próprio). |
 
-`RemoveTab` continua sendo o único caminho de fechamento de aba (garantia já
-existente). Build: 0 avisos (analisadores + code style); testes headless
-104/104.
+`RemoveTab` continua sendo o único caminho de fechamento de aba (garantia já existente). Build: 0 avisos (analisadores + code style); testes headless 416/416.
 
 ## 3. Evidência — antes vs depois (mesmo harness, mesma máquina)
 
@@ -84,7 +82,7 @@ empacotou XAML inconsistente.
 
 1. Build Release x64: 0 avisos/0 erros (`--no-incremental` +
    `EnforceCodeStyleInBuild`).
-2. Suíte headless: **104/104**.
+2. Suíte headless: **416/416**.
 3. MSIX assinado instalado (`Add-AppxPackage -ForceUpdateFromAnyVersion`);
    startup normal; LocalState do usuário preservado (backup SHA-256 antes,
    restauração verificada depois; MRU do usuário mantido, incluindo a entrada

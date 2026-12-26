@@ -1,4 +1,4 @@
-# Profiling de memória e armazenamento — SlinkyNotes 1.0.15 (2026-12-11)
+# Profiling de memória e armazenamento — SlinkyNotes 1.0.23.0 (2026-12-11)
 
 Fase 3 do plano [`docs/TODO.md`](../TODO.md): investigação de memory leaks, memória
 retida, composição de heap e armazenamento. A parte de CPU/latência por operação
@@ -56,7 +56,7 @@ profiling de 10/12 (§4.9) e o QA de 2026-10-30 não acusaram o problema.
   (`cycles3.csv`, `cycles-v2.csv`, `counters.csv`, `report-*.txt`, `gcroot-out.txt`).
 
 Ambiente: Windows 10 19045 x64, Ryzen 7 5700X (16 threads), 16 GB RAM, app
-instalado 1.0.15.0 (MSIX x64 self-contained, WindowsAppSDK 1.8), usuário
+instalado 1.0.23.0 (MSIX x64 self-contained, WindowsAppSDK 1.8.12), usuário
 utilizando a máquina normalmente durante a medição.
 
 ---

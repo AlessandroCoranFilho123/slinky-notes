@@ -2,7 +2,7 @@
 
 **Data:** 12/12/2026
 **Estado:** concluída com achados — relatório abaixo
-**Versão alvo:** SlinkyNotes 1.0.16.0 dev (build `0x6aff0000`) e 1.0.15.0 release instalado (`0x6ac20000`)
+**Versão alvo:** SlinkyNotes 1.0.23.0 dev e release instalado (`46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj`)
 
 ## Resumo executivo
 
@@ -21,7 +21,7 @@ Correção colateral: `SessionStateCodec.TryDeserialize` rejeita JSON nulo em ve
 
 ### 2. Fuzz E2E de ativação — `Tests/automation/activation-fuzz.ps1`
 
-Script criado nesta fase e executado contra o pacote instalado (1.0.15.0, AUMID `46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj!App`). 11 cenários:
+Script criado nesta fase e executado contra o pacote instalado (1.0.23.0, AUMID `46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj!App`). 11 cenários:
 
 | # | Cenário | Resultado |
 |---|---------|-----------|

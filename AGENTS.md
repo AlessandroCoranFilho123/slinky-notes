@@ -45,7 +45,7 @@ conteúdo não salvo. Detalhes: [`README.md`](README.md) e
 
 - Windows 10 19045 x64; shell Git Bash.
 - .NET SDKs locais: `10.0.401` (alvo), `11.0.101`, `10.0.301` e `8.0.428`; alvo `net10.0-windows10.0.19041.0` (mínimo 17763).
-- Apenas Windows PowerShell 5.1 (`powershell.exe`). **Não há `pwsh` nem `gh` instalados.**
+- Apenas Windows PowerShell 5.1 (`powershell.exe`). **Não há `pwsh` instalado.** `gh` está disponível em `C:\Program Files\GitHub CLI\gh.exe`.
 - Modo de desenvolvedor ativo (`AllowAllTrustedApps=1`); AppXSvc em execução.
 - Certificados de assinatura locais: dois `CN=Alessandro` em `CurrentUser\My` com
   chave privada e EKU de assinatura de código, válidos até 14/10/2027:
@@ -74,7 +74,7 @@ dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release --no-restore \
   -p:PublishTrimmed=false -p:WindowsAppSDKSelfContained=true \
   -p:AppxPackageSigningEnabled=true \
   -p:PackageCertificateThumbprint=307E3EC24E852C4588156FDB999433A1CCC11BC0
-# Saída: SlinkyNotes/AppPackages/SlinkyNotes_1.0.21.0_Test/*.msixbundle
+# Saída: SlinkyNotes/AppPackages/SlinkyNotes_1.0.23.0_Test/*.msixbundle
 ```
 
 **Armadilha de build do XamlCompiler**: se o XamlCompiler falhar em qualquer
@@ -254,6 +254,16 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - Nunca commitar `.cer`/`.pfx` (cobertos pelo `.gitignore`); a CI gera certificado
   efêmero por execução.
 - Ao trocar de tema/paleta, rodar os testes de contraste — AA é requisito.
+- **Regra global de documentação**: a cada vez que mexer no código (csproj, XAML, cs, manifesto, scripts, workflows), verificar se alguma documentação precisa ser atualizada (AGENTS.md, docs/correcoes/, docs/desempenho/, docs/auditorias/, docs/README.md, RELEASE-NOTES.md, Tests/automation/README.md, docs/PENDENCIAS.md, docs/TODO.md). Não marcar item como concluído sem evidência (código, teste aprovado ou registro de smoke com data). Nunca deixar versões, contagens de testes ou números de pacote desatualizados na documentação.
+- **Critérios globais de qualidade de skill (0–10)**:
+  1. **Propósito claro (20%)**: o que faz, quando usar, para quem é.
+  2. **Especificidade e acionabilidade (20%)**: comandos exatos, caminhos, exemplos copiáveis.
+  3. **Regras e restrições (20%)**: o que NÃO fazer, armadilhas conhecidas, pré-requisitos.
+  4. **Evidência e validação (15%)**: como provar que funciona, testes, saídas esperadas, fotos/JSON.
+  5. **Manutenibilidade (10%)**: quando revisar, o que muda com versões, dependências externas.
+  6. **Integração com o projeto (10%)**: referências a arquivos reais do repo, comandos que existem.
+  7. **Clareza e linguagem (5%)**: sem ambiguidade, PT-BR, bem escrito.
+  Qualquer skill <10 deve ser melhorada até 10, sem afrouxar o teste.
 
 ## Documentação de referência
 
