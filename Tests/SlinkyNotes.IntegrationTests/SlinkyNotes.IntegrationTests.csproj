@@ -24,16 +24,16 @@
       pasta temporária isolada — banco de teste real, sem tocar dados do usuário.
     -->
     <Compile Include="..\..\SlinkyNotes\StateFolders.cs" Link="Linked\StateFolders.cs" />
-    <Compile Include="..\..\SlinkyNotes\TextFileCodec.cs" Link="Linked\TextFileCodec.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\TextFileCodec.cs" Link="Linked\TextFileCodec.cs" />
     <Compile Include="..\..\SlinkyNotes\RecoveryService.cs" Link="Linked\RecoveryService.cs" />
-    <Compile Include="..\..\SlinkyNotes\RecoverySnapshot.cs" Link="Linked\RecoverySnapshot.cs" />
-    <Compile Include="..\..\SlinkyNotes\RecoveryLifecycle.cs" Link="Linked\RecoveryLifecycle.cs" />
-    <Compile Include="..\..\SlinkyNotes\RecoveryReattachPolicy.cs" Link="Linked\RecoveryReattachPolicy.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\RecoverySnapshot.cs" Link="Linked\RecoverySnapshot.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\RecoveryLifecycle.cs" Link="Linked\RecoveryLifecycle.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\RecoveryReattachPolicy.cs" Link="Linked\RecoveryReattachPolicy.cs" />
     <Compile Include="..\..\SlinkyNotes\SessionService.cs" Link="Linked\SessionService.cs" />
-    <Compile Include="..\..\SlinkyNotes\SessionStateCodec.cs" Link="Linked\SessionStateCodec.cs" />
-    <Compile Include="..\..\SlinkyNotes\SessionRestorePolicy.cs" Link="Linked\SessionRestorePolicy.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\SessionStateCodec.cs" Link="Linked\SessionStateCodec.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\SessionRestorePolicy.cs" Link="Linked\SessionRestorePolicy.cs" />
     <Compile Include="..\..\SlinkyNotes\RecentFilesService.cs" Link="Linked\RecentFilesService.cs" />
-    <Compile Include="..\..\SlinkyNotes\RecentFileListPolicy.cs" Link="Linked\RecentFileListPolicy.cs" />
+    <Compile Include="..\..\SlinkyNotes.Core\RecentFileListPolicy.cs" Link="Linked\RecentFileListPolicy.cs" />
   </ItemGroup>
 
 </Project>

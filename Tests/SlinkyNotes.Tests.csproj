@@ -22,28 +22,13 @@
 
   <ItemGroup>
     <!--
-      Linked, not referenced: these files have zero WinRT/XAML dependency by design, so
-      they compile in a plain net10.0 test project even though the app targets WinUI 3.
-      UI classes remain covered by the app build and the Windows smoke run.
+      The pure files (models, codecs, policies) live in SlinkyNotes.Core, shared by
+      the Windows WinUI app, the cross-platform Avalonia app and this headless suite.
+      UI classes remain covered by the app builds and the smoke runs.
     -->
     <Compile Remove=".\SlinkyNotes.IntegrationTests\**" />
     <Compile Remove=".\SlinkyNotes.UITests\**" />
-    <Compile Include="..\SlinkyNotes\AppTheme.cs" Link="Linked\AppTheme.cs" />
-    <Compile Include="..\SlinkyNotes\LaunchArgs.cs" Link="Linked\LaunchArgs.cs" />
-    <Compile Include="..\SlinkyNotes\ExternalOpenQueuePolicy.cs" Link="Linked\ExternalOpenQueuePolicy.cs" />
-    <Compile Include="..\SlinkyNotes\ThemePalette.cs" Link="Linked\ThemePalette.cs" />
-    <Compile Include="..\SlinkyNotes\ThemeSync.cs" Link="Linked\ThemeSync.cs" />
-    <Compile Include="..\SlinkyNotes\ContrastCalculator.cs" Link="Linked\ContrastCalculator.cs" />
-    <Compile Include="..\SlinkyNotes\TextSearch.cs" Link="Linked\TextSearch.cs" />
-    <Compile Include="..\SlinkyNotes\EditorTapRouting.cs" Link="Linked\EditorTapRouting.cs" />
-    <Compile Include="..\SlinkyNotes\TextFileCodec.cs" Link="Linked\TextFileCodec.cs" />
-    <Compile Include="..\SlinkyNotes\SessionStateCodec.cs" Link="Linked\SessionStateCodec.cs" />
-    <Compile Include="..\SlinkyNotes\RecoverySnapshot.cs" Link="Linked\RecoverySnapshot.cs" />
-    <Compile Include="..\SlinkyNotes\RecoveryLifecycle.cs" Link="Linked\RecoveryLifecycle.cs" />
-    <Compile Include="..\SlinkyNotes\RecoveryReattachPolicy.cs" Link="Linked\RecoveryReattachPolicy.cs" />
-    <Compile Include="..\SlinkyNotes\RecentFileListPolicy.cs" Link="Linked\RecentFileListPolicy.cs" />
-    <Compile Include="..\SlinkyNotes\SessionRestorePolicy.cs" Link="Linked\SessionRestorePolicy.cs" />
-    <Compile Include="..\SlinkyNotes\PrintPagination.cs" Link="Linked\PrintPagination.cs" />
+    <ProjectReference Include="..\SlinkyNotes.Core\SlinkyNotes.Core.csproj" />
   </ItemGroup>
 
 </Project>
