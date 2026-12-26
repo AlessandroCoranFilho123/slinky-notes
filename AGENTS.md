@@ -11,6 +11,11 @@ cinco temas com contraste WCAG AA, busca/substituição, impressão e recuperaç
 conteúdo não salvo. Detalhes: [`README.md`](README.md) e
 [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md).
 
+Está em andamento a **reescrita multiplataforma em Avalonia UI 12.2.2**
+(Windows + Linux, mesmo código, compartilhando `SlinkyNotes.Core`), preservando a
+aparência/behavior do app WinUI. Estado e evidências: [`docs/AVALONIA.md`](docs/AVALONIA.md).
+O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada.
+
 ## Nomes
 
 - GitHub: `slinky-notes` · diretório/projetos: `SlinkyNotes` · aplicação: **Slinky Notes** (com espaço).
@@ -18,8 +23,17 @@ conteúdo não salvo. Detalhes: [`README.md`](README.md) e
 
 ## Mapa do repositório
 
+- `SlinkyNotes.Core/` — núcleo **multiplataforma sem UI/WinRT** (`net10.0`):
+  `NoteDocument`, stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`,
+  `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`,
+  `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices`. Usado pelos
+  três apps (WinUI, Avalonia e testes).
 - `SlinkyNotes/` — app WinUI 3 (`SlinkyNotes.csproj`, `Package.appxmanifest`, serviços de
-  sessão, recovery, arquivos recentes e tema).
+  sessão, recovery, arquivos recentes e tema). Referencia `SlinkyNotes.Core`.
+- `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma
+  (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
+  customizada, strip de pills próprio, `NotePage`, `ThemeWindow`, `MessageDialog` +
+  `DialogCoordinator`, single-instancing por lock/pipe. Detalhes: [`docs/AVALONIA.md`](docs/AVALONIA.md).
 - `Tests/SlinkyNotes.Tests.csproj` — xUnit headless (`net10.0`, sem WinUI): persistência,
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
@@ -62,6 +76,14 @@ dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 
 # Build Release x64
 dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release -p:Platform=x64
+
+# Build + execução do app Avalonia (multiplataforma; 0 warnings)
+dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
+.\SlinkyNotes.Avalonia\bin\Release\net10.0\SlinkyNotes.exe
+
+# Solução inteira (WinUI exige plataforma explícita — empacotamento MSIX não
+# aceita AnyCPU; UITests também precisa de -p:Platform)
+dotnet build SlinkyNotes.slnx -c Release -p:Platform=x64
 ```
 
 MSIX assinado self-contained (receita idêntica à da CI; troque o thumbprint se o
@@ -95,7 +117,23 @@ Start-Process 'shell:AppsFolder\46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90
 Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
 
-## Estado atual (24/12/2026)
+## Estado atual (26/12/2026)
+
+- **Reescrita Avalonia em andamento (`docs/AVALONIA.md`)**: `SlinkyNotes.Core`
+  extraído (16 arquivos via `git mv`, WinUI + testes atualizados, 416/416) e
+  primeira versão funcional do app Avalonia 12.2.2 construída e verificada por
+  smoke UIA em 26/12: métricas de layout idênticas ao WinUI (title bar 32, menu
+  32, strip 36, pill 32), menus/atalhos/busca/temas/fechamento com diálogo de
+  alterações não salvas/recuperação — tudo funcionando; build 0 warnings/0 erros
+  nos cinco projetos. Faltam: testes headless UI (Avalonia.Headless), empacotamento
+  e CI Linux, drag & drop/zoom verificados em uso real. O app WinUI segue intacto
+  como produto publicado.
+- Correção de build pré-existente achada no caminho: pacotes WindowsAppSDK do
+  `Tests/SlinkyNotes.UITests` estavam desalinhados do conjunto 1.8.12 do app
+  (NU1605 desde o bump de 18/12) — realinhados; fontes linkadas do
+  IntegrationTests atualizadas para os novos caminhos do Core.
+
+## Estado anterior (24/12/2026)
 
 - Plano de correções (`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md`): **100% concluído**,
   incluindo o smoke UI completo (automação UIA/SendInput) e a correção de dois
@@ -278,6 +316,7 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md) | Auditoria completa da arquitetura e plano original |
 | [`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md`](docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md) | Checklist de execução com evidências por item |
 | [`docs/INSTALACAO-MSIX.md`](docs/INSTALACAO-MSIX.md) | Erros de MSIX: causas raiz, evidências e receita de instalação verificada |
+| [`docs/AVALONIA.md`](docs/AVALONIA.md) | Reescrita multiplataforma em Avalonia: mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
 | [`docs/CONVENCAO-NOMES.md`](docs/CONVENCAO-NOMES.md) | Checklist completo de uniformidade para renomeação/rebranding de projetos |
 | [`docs/SMOKE-UI.md`](docs/SMOKE-UI.md) | Roteiro de smoke test visual a executar no app instalado |
 | [`docs/arquivados/SMOKE-TESTES-2026-10-22.md`](docs/arquivados/SMOKE-TESTES-2026-10-22.md) | Registro da tentativa de 22/10 e dos bloqueios da época |
