@@ -16,6 +16,7 @@ versão Avalonia ser finalizada/empacotada. Os dois apps compartilham
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App Windows publicado (referencia `SlinkyNotes.Core`) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | Testes headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `MessageDialog` e `ThemeService`/`ThemeWindow`; `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -81,6 +82,12 @@ referenciando o Core; nada foi duplicado.
     então, com diálogo modal aberto, o método desiste sem enviar `WM_CLOSE`.
     Smoke tests precisam postar `WM_CLOSE` direto no HWND principal
     (`PostMessage(hwnd, 0x0010, ...)`).
+11. **`Avalonia.Headless.XUnit` 12.2.2 depende de `xunit.v3.extensibility.core`
+    `[3.2.2, 4.0.0)`** — o projeto de testes usa `xunit.v3` **3.2.2** (não 4.x) +
+    `Microsoft.NET.Test.Sdk` 18.13.0 + `xunit.runner.visualstudio` 4.0.2;
+    `[AvaloniaFact]`/`[AvaloniaTheory]` vêm de `Avalonia.Headless.XUnit`.
+    Em headless, setas pulam a quebra de linha como um único índice (contagem
+    de `ArrowRight` no teste Ln/Col leva isso em conta).
 
 ## Como compilar e executar
 
@@ -93,7 +100,20 @@ dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
 
 # Testes headless (Core + políticas, não dependem de UI)
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
+
+# Testes headless de UI do app Avalonia (Avalonia.Headless.XUnit 12.2.2)
+dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 ```
+
+## Testes headless de UI (Avalonia)
+
+O projeto `Tests/SlinkyNotes.Avalonia.Tests` (xUnit v3 + `Avalonia.Headless.XUnit`
+12.2.2) inicializa o `App` real em plataforma headless (`TestAppBuilder` +
+`[assembly: AvaloniaTestApplication]`), carregando os estilos/temas do app. Cada teste
+usa um `AppServices` isolado em pasta temporária (`AvaloniaUiTest`) e `DisableTestParallelization`
+porque o headless compartilha `Application`/Dispatcher e o singleton `ThemeService`.
+`ThemeService.Apply` grava `settings.json` real — os testes de tema guardam o tema
+original e restauram no `Dispose`.
 
 Linux (X11/Wayland via Avalonia.Desktop): mesmo código; o app usa as decorações
 do WM (sem title bar customizado). Empacotamento Linux (AppImage/deb/flatpak)
@@ -104,6 +124,11 @@ ainda não existe — ver Pendências.
 - Build Avalonia Release: **0 warnings, 0 erros**; build da solução
   (`-p:Platform=x64`): 0 erros (avisos pré-existentes do UITests/NETSDK1198).
 - `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: **416/416**.
+- `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
+  **45/45** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
+  salvar; busca/substituição com MatchCase/Enter/Esc; `MessageDialog` info/3 botões/
+  resultados; `ThemeService` pincéis estáveis + `ThemeWindow`).
 - WinUI x64 + IntegrationTests + UITests (`-p:Platform=x64`): buildam sem erro
   após a extração do Core (caminhos dos fontes linkados do IntegrationTests
   atualizados; pacotes WindowsAppSDK do UITests realinhados ao conjunto 1.8.12 —
@@ -135,16 +160,18 @@ ainda não existe — ver Pendências.
 
 ## Limitações conhecidas / próximos passos
 
-1. **Sem projeto de testes UI dedicado ainda** (`Avalonia.Headless.XUnit`):
-   o `InternalsVisibleTo SlinkyNotes.Avalonia.Tests` já está no csproj; criar o
-   projeto e portar os comportamentos cobertos pelos UITests WinUI.
+1. **`MainWindow`/strip de abas fora dos testes headless**: `MainWindow` lê/grava
+   `AppServices.Default` (estado real em `%APPDATA%`/`XDG`), então a cobertura headless
+   foca `NotePage`, diálogos e tema com `AppServices` isolado; abas, menus,
+   aceleradores e fluxo de fechamento continuam cobertos por smoke UIA. Para levar
+   `MainWindow` ao headless seria preciso injetar `AppServices`.
 2. **Sem empacotamento/CI Linux** (nem release): definir formato (AppImage?),
    workflow de build/test por plataforma e instalação.
 3. **Drag & drop** implementado (`DragDrop.SetAllowDrop` +
    `DataTransferExtensions.TryGetFiles`) mas não verificado com arraste real de
    Explorer nesta sessão.
-4. **Zoom (Ctrl++/-/0)** implementado espelhando o WinUI (10–40, passo 2), sem
-   verificação visual de fonte.
+4. **Zoom (Ctrl++/-/0)** implementado espelhando o WinUI (10–40, passo 2), com
+   cobertura headless dos métodos e sem verificação visual de fonte em uso real.
 5. Impressão reduzida ao diálogo informativo (sem equivalente nativo no
    Avalonia 12); se impressão voltar a ser requisito, avaliar
    `Avalonia.Fonts`/geração de PDF ou manter no app Windows.

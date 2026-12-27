@@ -28,6 +28,7 @@
     -->
     <Compile Remove=".\SlinkyNotes.IntegrationTests\**" />
     <Compile Remove=".\SlinkyNotes.UITests\**" />
+    <Compile Remove=".\SlinkyNotes.Avalonia.Tests\**" />
     <ProjectReference Include="..\SlinkyNotes.Core\SlinkyNotes.Core.csproj" />
   </ItemGroup>
 

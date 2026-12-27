@@ -34,6 +34,12 @@ jobs:
       - name: Rodar testes de integração
         run: dotnet test Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj --configuration Release --no-restore
 
+      - name: Restaurar testes headless Avalonia
+        run: dotnet restore Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj
+
+      - name: Rodar testes headless Avalonia
+        run: dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj --configuration Release --no-restore
+
       - name: Restaurar aplicativo WinUI x64
         run: dotnet restore SlinkyNotes/SlinkyNotes.csproj --runtime win-x64
 

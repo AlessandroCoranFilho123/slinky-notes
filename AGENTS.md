@@ -37,6 +37,10 @@ O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada
 - `Tests/SlinkyNotes.Tests.csproj` — xUnit headless (`net10.0`, sem WinUI): persistência,
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
+- `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
+  (`net10.0`): testes headless de UI do app Avalonia com `AppServices` isolado
+  (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
+  `MessageDialog`, `ThemeService`/`ThemeWindow`).
 - `Tests/SlinkyNotes.IntegrationTests/` — xUnit WinUI (`net10.0-windows10.0.19041.0`,
   sem `UseWinUI`): serviços de armazenamento WinRT reais contra pasta temporária
   isolada (recovery, sessão, arquivos recentes, código de texto). Não instancia
@@ -73,6 +77,7 @@ O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada
 ```bash
 # Testes (devem passar antes de qualquer commit)
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
+dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 
 # Build Release x64
 dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release -p:Platform=x64
@@ -125,9 +130,11 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   smoke UIA em 26/12: métricas de layout idênticas ao WinUI (title bar 32, menu
   32, strip 36, pill 32), menus/atalhos/busca/temas/fechamento com diálogo de
   alterações não salvas/recuperação — tudo funcionando; build 0 warnings/0 erros
-  nos cinco projetos. Faltam: testes headless UI (Avalonia.Headless), empacotamento
-  e CI Linux, drag & drop/zoom verificados em uso real. O app WinUI segue intacto
-  como produto publicado.
+  nos projetos. Testes headless de UI do Avalonia adicionados em 26/12
+  (`Tests/SlinkyNotes.Avalonia.Tests`, xUnit v3 3.2.2 + `Avalonia.Headless.XUnit`
+  12.2.2, **45/45**) cobrindo `NotePage`, busca/substituição, `MessageDialog` e
+  `ThemeService`/`ThemeWindow`. Faltam: empacotamento e CI Linux, drag & drop/zoom
+  verificados em uso real. O app WinUI segue intacto como produto publicado.
 - Correção de build pré-existente achada no caminho: pacotes WindowsAppSDK do
   `Tests/SlinkyNotes.UITests` estavam desalinhados do conjunto 1.8.12 do app
   (NU1605 desde o bump de 18/12) — realinhados; fontes linkadas do
