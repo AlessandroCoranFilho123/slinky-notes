@@ -28,7 +28,7 @@ referenciando o Core; nada foi duplicado.
 |---|---|---|
 | `ThemeService` (pincéis estáveis WinRT) | `ThemeService` com `SolidColorBrush` do Avalonia, mutados no lugar | Mesmo padrão de 20/11: bindings resolvem o pincel uma vez; `Apply` só muta `Color`. Mais dois pincéis: `CaptionButtonHover`/`CaptionButtonPressed` (tints 26/51 de preto/branco conforme o grupo do tema) |
 | `TitleBar` + `ExtendsContentIntoTitleBar` | `ExtendClientAreaToDecorationsHint=true` + `ExtendClientAreaTitleBarHeightHint=32` + title bar próprio | `WindowDrawnDecorations.SetTitleBarDecorations(win, TitleBarDecorations.None)` suprime título/botões desenhados pelo Avalonia (evita duplicidade); `WindowDecorationProperties.ElementRole`: `TitleBar` na linha (arrasto/HTCAPTION), `User` nos caption buttons (clique/HTCLIENT); caption buttons 46×32 com glifos Path (mesmas geometrias das drawn decorations do Fluent) |
-| `MenuBar`/`MenuFlyoutItem` | `Menu`/`MenuItem` (Fluent) | `InputGesture` exibe os aceleradores; foreground dos itens via override do recurso `MenuFlyoutItemForeground` apontando para o pincel estável (instalado uma vez em `App.OnFrameworkInitializationCompleted`) |
+| `MenuBar`/`MenuFlyoutItem` | `Menu`/`MenuItem` (Fluent) | `InputGesture` exibe os aceleradores; foreground dos itens via override do recurso `MenuFlyoutItemForeground` apontando para o pincel estável (instalado uma vez em `App.OnFrameworkInitializationCompleted`). Métricas dos itens de nível superior replicam o WinUI medido por UIA (recuo 4 px, gap 8 px, itens 69/56×32) via `Margin`/`Padding` explícitos no `MainWindow.axaml`, porque o `Menu` Fluent do Avalonia encosta os itens na borda sem espaço |
 | `TabView` + `NoteTabItemStyle` (pill) | Strip próprio: `StackPanel` de pills `Button` + `+` | `ControlTheme` `NoteTabPill`/`TabCloseButton`/`TabAddButton` em `App.axaml`: pill CornerRadius 8, margem `2,0,2,4`, MinHeight 32 (slot de 36 px como o WinUI), `MinWidth`/clamp de largura 100–240 replicando `TabWidthMode=Equal` (`UpdateTabWidths`); seleção mantém `Selection` sob hover/pressed (`:not(.selected)` nas regras de hover); hover do "x"/"+" = `ControlHover`. Sem animações no strip. **Largura das abas** replica `TabWidthMode=Equal`: `UpdateTabWidths` divide a largura útil do strip (descontando o slot do "+") igualmente entre as pills, clamp `100–240`, recalculando a cada troca de aba e no `SizeChanged` da janela. Medido no app WinUI (janela 1200 px): 1–2 abas ≈ 236 px, 10 abas ≈ 110 px; o Avalonia agora fica em ~240 px com 1–2 abas e encolhe com muitas |
 | `ContentDialog` + `DialogCoordinator` | `MessageDialog` (janela modal) + `DialogCoordinator` | Mesma guarda por processo (`Interlocked`); botões primário/secundário/OK com `IsDefault`/`IsCancel`; `DialogResult` espelha `ContentDialogResult` |
 | `Page` (`NotePage`) | `UserControl` (`Views/NotePage`) | Mesmas medidas (toolbar de caminho, barra de busca, editor, sublinhado de foco, status); `TextBox` monofspa com recursos locais `TextControl*` transparentes (mesmo truque do WinUI) |
@@ -180,3 +180,10 @@ ainda não existe — ver Pendências.
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
 7. `RELEASE-NOTES.md`/README ainda descrevem apenas o produto WinUI; atualizar
    quando a versão Avalonia for publicada.
+8. **Polimento visual fino pendente de conferência lado a lado**: largura das abas
+   (`TabWidthMode=Equal`) e espaçamento do menu (recuo 4 / gap 8 / itens 69×56×32)
+   foram equalizados aos valores medidos no WinUI (26/12). Falta ainda validar
+   visualmente **bordas arredondadas** (abas pill, botões, janela) e o espaçamento
+   fino restante — o usuário não lembra o elemento exato; abrir os dois apps
+   juntos (WinUI instalado + `SlinkyNotes.Avalonia/bin/Release/net10.0/SlinkyNotes.exe`)
+   e marcar as diferenças para fechar.

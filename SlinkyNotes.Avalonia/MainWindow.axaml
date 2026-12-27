@@ -87,11 +87,19 @@
         </StackPanel>
       </Grid>
 
-      <!-- Menu bar (Arquivo / Editar) -->
+      <!-- Menu bar (Arquivo / Editar). Valores replicando o MenuBar do WinUI,
+           medido por UIA nos dois apps: recuo de 4 px à esquerda, 8 px entre os
+           itens de nível superior, itens de 69 px ("Arquivo") / 56 px ("Editar")
+           por 32 px de altura. O WinUI obtém isso com os defaults do Fluent dele;
+           o Menu do Avalonia deixa os itens encostados na borda, sem espaço entre
+           eles e com padding interno ~2 px maior, então os mesmos números vão
+           explícitos (Margin = recuo/espaço, Padding = largura do item). A altura
+           de 32 px já é fixada pelo template Fluent, por isso o padding vertical
+           (6) não a altera. -->
       <Menu x:Name="MainMenuBar"
             Grid.Row="1"
             Background="{Binding Surface, Source={x:Static local:ThemeService.Instance}}">
-        <MenuItem Header="Arquivo">
+        <MenuItem Header="Arquivo" Margin="4,0,0,0" Padding="10,6,10,6">
           <MenuItem Header="Novo" InputGesture="Ctrl+N" Click="NovoMenuItem_Click"/>
           <MenuItem Header="Nova aba" InputGesture="Ctrl+T" Click="NovaAbaMenuItem_Click"/>
           <MenuItem Header="Nova janela" Click="NovaJanelaMenuItem_Click"/>
@@ -111,7 +119,7 @@
           <MenuItem Header="Sair" Click="SairMenuItem_Click"/>
         </MenuItem>
 
-        <MenuItem Header="Editar">
+        <MenuItem Header="Editar" Margin="8,0,0,0" Padding="10,6,10,6">
           <MenuItem Header="Desfazer" InputGesture="Ctrl+Z" Click="UndoMenuItem_Click"/>
           <Separator/>
           <MenuItem Header="Recortar" InputGesture="Ctrl+X" Click="CutMenuItem_Click"/>
