@@ -134,9 +134,10 @@ ainda não existe — ver Pendências.
   atualizados; pacotes WindowsAppSDK do UITests realinhados ao conjunto 1.8.12 —
   o NU1605 era pré-existente desde o bump de 18/12).
 - Smoke UIA do app Avalonia (medições via UIA + SendKeys):
-  - Métricas idênticas ao WinUI: title bar 32 px (ícone 16×16, margem
-    `0,0,16,0`), menu 32 px, strip 36 px, pill 32 px visível (margem `2,0,2,4`),
-    "x"/"+" 32×24, status FontSize 11 com margem `0,0,14,4`.
+  - Métricas idênticas ao WinUI: title bar 33 px desde 27/12 (antes 32 — conteúdo
+    1 px acima do WinUI; ver item 8; ícone 16×16, margem `0,0,16,0`), menu 32 px
+    (itens), strip 36 px, pill 32 px visível (margem `2,0,2,4`), "x"/"+" 32×24,
+    status FontSize 11 com margem `0,0,14,4`.
   - Menu Arquivo: 12 itens + 4 separadores na ordem/exato texto do WinUI
     (incl. "Abrir recente" com "(nenhum arquivo recente)" desabilitado).
   - Digitação → status `Ln 1, Col 4 · UTF-8 · CRLF · 3 caracteres`; bullet `•`
@@ -180,10 +181,24 @@ ainda não existe — ver Pendências.
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
 7. `RELEASE-NOTES.md`/README ainda descrevem apenas o produto WinUI; atualizar
    quando a versão Avalonia for publicada.
-8. **Polimento visual fino pendente de conferência lado a lado**: largura das abas
-   (`TabWidthMode=Equal`) e espaçamento do menu (recuo 4 / gap 8 / itens 69×56×32)
-   foram equalizados aos valores medidos no WinUI (26/12). Falta ainda validar
-   visualmente **bordas arredondadas** (abas pill, botões, janela) e o espaçamento
-   fino restante — o usuário não lembra o elemento exato; abrir os dois apps
-   juntos (WinUI instalado + `SlinkyNotes.Avalonia/bin/Release/net10.0/SlinkyNotes.exe`)
-   e marcar as diferenças para fechar.
+8. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
+   instalado, 26–27/12; UIA + amostragem de pixel como evidência)**: já equalizados
+   — fonte Segoe UI (override `ContentControlThemeFontFamily` **via código** em
+   `OnFrameworkInitializationCompleted`: os recursos do FluentTheme têm precedência
+   sobre o XAML — mesmo mecanismo do `MenuFlyoutItemForeground`); glifos vetoriais
+   "x"/"+" (Paths stroke 1.5; "x" em 8×8 para não pesar mais que o "+"); largura das
+   abas `TabWidthMode=Equal` (`UpdateTabWidths`, clamp 100–240); menu bar 40 px
+   (itens 32, recuo 4, gap 8, larguras 69/56) + hover arredondado (CornerRadius 4);
+   gap menu→tira 8 px via **padding** do `TabStripHost` (o Surface preenche o gap;
+   margin mostraria o Background da janela); **title bar 33 px** — a `TitleBar` auto
+   do WinUI ocupa 33 (caption 0..32, menu 33..73); com 32 todo o conteúdo do Avalonia
+   ficava 1 px acima do WinUI (o usuário percebeu o "+" 1 px mais alto); com 33 os
+   dois apps batem em posição absoluta (menu 33..73, pill 81..113, glifo do "+"
+   91..102, editor 125 — medido nos dois); card do flyout com raio 8 (override
+   `OverlayCornerRadius` via código; default do tema = 5) e separadores de ponta a
+   ponta (`MenuFlyoutSeparatorThemePadding=0,4,0,4`; default do tema = 12 em cada
+   lado). **Diferenças restantes**: cor do separador no dark (Avalonia 128,128,128 —
+   `SystemControlForegroundBaseMediumLowBrush` — vs WinUI 61,61,61; o brush é global,
+   o override exigiria pincel por tema); card do flyout um pouco mais largo no
+   Avalonia (item "Novo" ~207 vs ~181 no WinUI) e chevron ">" desalinhado à direita
+   do texto do gesto ("Ctrl+N").
