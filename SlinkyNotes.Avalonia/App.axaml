@@ -96,7 +96,10 @@
       <Setter Property="Height" Value="24"/>
       <Setter Property="Margin" Value="3,4,0,0"/>
       <Setter Property="CornerRadius" Value="4"/>
-      <Setter Property="FontSize" Value="14"/>
+      <!-- O glifo "+" (U+002B) ocupa menos altura que o "✕" (U+2715) no mesmo
+           FontSize; no WinUI os dois têm o mesmo tamanho visível. Compensa-se
+           com um FontSize maior para o "+" ficar igual ao "✕" do botão de fechar. -->
+      <Setter Property="FontSize" Value="16"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
       <Setter Property="Template">

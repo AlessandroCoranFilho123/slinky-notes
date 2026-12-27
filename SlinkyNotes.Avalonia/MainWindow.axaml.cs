@@ -592,13 +592,17 @@ public sealed partial class MainWindow : Window
         Activate();
     }
 
-    /// <summary>Atualiza o título da janela com o estado da aba ativa (nome + marcador de não salvo).</summary>
+    /// <summary>
+    /// Atualiza o título da janela (taskbar/Alt-Tab) com o estado da aba ativa
+    /// (nome + marcador de não salvo). O caption da title bar customizada fica
+    /// fixo em "Slinky Notes" (definido no XAML) — é o que o app WinUI mostra:
+    /// o nome do documento aparece no pill da aba e no título da janela, não no
+    /// caption da barra de título.
+    /// </summary>
     private void UpdateWindowTitle()
     {
         var page = GetActiveNotePage();
-        var title = page is null ? "Slinky Notes" : page.NoteDisplayName + " - Slinky Notes";
-        Title = title;
-        WindowTitleText.Text = title;
+        Title = page is null ? "Slinky Notes" : page.NoteDisplayName + " - Slinky Notes";
     }
 
     /// <summary>Abre um documento por caminho (ativação por arquivo / drag & drop), focando a aba se já estiver aberto.</summary>
