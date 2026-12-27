@@ -19,10 +19,16 @@
       <!-- Custom title bar: drawn over the extended client area on Windows (the
            drawn-decorations title text/caption buttons are suppressed via
            TitleBarDecorations.None so only these app-drawn controls remain). On
-           Linux the row is hidden and the window manager draws the title bar. -->
+           Linux the row is hidden and the window manager draws the title bar.
+           Altura 33 (não 32) medida por UIA/pixel no WinUI: a TitleBar nativa do
+           WinUI é auto e ocupa 33 px (caption buttons 46x32 em y=0..32, menu em
+           y=33..73, pill da aba em 81, editor em 125). Com 32, todo o conteúdo do
+           Avalonia ficava 1 px acima do WinUI — o usuário percebeu o "+" 1 px mais
+           alto que o do WinUI. Com 33 os dois apps batem em posição absoluta
+           (menu 33..73, pill 81..113, glifo do "+" 91..102, editor 125). -->
       <Grid x:Name="TitleBarRow"
             Grid.Row="0"
-            Height="32"
+            Height="33"
             Background="Transparent"
             PointerPressed="TitleBarRow_PointerPressed">
         <Grid.ColumnDefinitions>
@@ -148,15 +154,17 @@
 
         <!-- Tab strip: pills are managed in code-behind (AddNoteTab/RemoveTab);
              the "+" stays the last child so pills are inserted before it.
-             Margin top 8 = o gap entre a barra de menu e a tira de abas, medido
-             no WinUI por UIA (aba a 8 px abaixo do menu; no Avalonia a pill ficava
-             colada, gap 0). MinHeight 36 = altura da linha de abas (pill 32 + margem
+             Padding top 8 = o gap entre a barra de menu e a tira de abas (no WinUI
+             a aba fica 8 px abaixo do menu; no Avalonia a pill ficava colada, gap 0).
+             É PADDING e não MARGIN de propósito: o Background da tira (Surface, o
+             cinza claro) preenche o padding, então o gap fica com o mesmo cinza do
+             menu; com margin o espaço mostraria o Background da janela (a cor do
+             campo de texto). MinHeight 36 = altura da linha de abas (pill 32 + margem
              inferior 4), para a tira não colapsar quando não há abas. -->
         <Border x:Name="TabStripHost"
                 Grid.Row="0"
                 MinHeight="36"
-                Margin="0,8,0,0"
-                Padding="9,0,0,0"
+                Padding="9,8,0,0"
                 Background="{Binding Surface, Source={x:Static local:ThemeService.Instance}}">
           <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
             <StackPanel x:Name="TabStripPanel" Orientation="Horizontal" HorizontalAlignment="Left" MinHeight="36">
