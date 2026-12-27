@@ -41,6 +41,18 @@ public partial class App : Application
         // então isto cobre a UI toda; o editor mantém a monoespaçada própria.
         Resources["ContentControlThemeFontFamily"] = new FontFamily("Segoe UI");
 
+        // Card do flyout (dropdown) mais arredondado que o default do tema (5) e
+        // igual ao flyout do WinUI (8). Mesmos recursos consumidos via
+        // DynamicResource no MenuFlyoutPresenter — a atribuição aqui vence o tema
+        // (mesmo mecanismo das sobrescritas acima). Os demais overlays (ComboBox,
+        // ToolTip etc.) não são usados no app, então o alcance global é inócuo.
+        Resources["OverlayCornerRadius"] = new CornerRadius(8);
+
+        // Separadores dos menus ocupando toda a largura do card, como no WinUI: o
+        // tema Fluent defaulta MenuFlyoutSeparatorThemePadding=12,4,12,4 (12 px de
+        // recuo em cada lado); zerar o horizontal mantém o espaçamento vertical 4.
+        Resources["MenuFlyoutSeparatorThemePadding"] = new Thickness(0, 4, 0, 4);
+
         InstallCrashHandling();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
