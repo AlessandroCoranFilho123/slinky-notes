@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using Avalonia.Threading;
 using SlinkyNotes.Core;
 
@@ -30,6 +31,15 @@ public partial class App : Application
         // instance (ThemeService mutates its Color on theme change), so this one
         // install covers every later swap.
         Resources["MenuFlyoutItemForeground"] = ThemeService.Instance.Foreground;
+
+        // Fonte da UI = Segoe UI, igual ao app WinUI (o FluentTheme do Avalonia
+        // defaulta para Inter). Definir aqui — e não só no Application.Resources do
+        // XAML — porque os recursos do tema (FluentTheme) têm precedência sobre os
+        // definidos no XAML; aqui, depois do init do framework, a atribuição vence o
+        // tema (mesmo mecanismo do MenuFlyoutItemForeground acima). Window, PopupRoot
+        // (menus flyout) e EmbeddableControlRoot leem ContentControlThemeFontFamily,
+        // então isto cobre a UI toda; o editor mantém a monoespaçada própria.
+        Resources["ContentControlThemeFontFamily"] = new FontFamily("Segoe UI");
 
         InstallCrashHandling();
 

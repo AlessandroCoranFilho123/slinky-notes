@@ -5,9 +5,25 @@
              RequestedThemeVariant="Light">
   <Application.Styles>
     <FluentTheme />
+    <!-- Hover arredondado nos itens de menu, como no WinUI ("leve border radius").
+         O tema Fluent defaulta CornerRadius 0, então o hover interno (Novo, Nova
+         aba, ...) vira uma faixa quadrada de ponta a ponta; com 4 o destaque fica
+         arredondado. Os itens de nível superior (Arquivo/Editar) também ficam
+         arredondados (já tinham 4 explícito no MainWindow). -->
+    <Style Selector="MenuItem">
+      <Setter Property="CornerRadius" Value="4"/>
+    </Style>
   </Application.Styles>
 
   <Application.Resources>
+    <!-- Fonte da UI: o app WinUI usa Segoe UI (fonte default do Windows). O
+         FluentTheme do Avalonia defaulta para Inter (recurso
+         ContentControlThemeFontFamily, usado por Window/PopupRoot/Embeddable-
+         ControlRoot etc.). Sobreponho o recurso para igualar o WinUI no Windows.
+         No Linux "Segoe UI" não existe e o Avalonia cai no próprio fallback do
+         sistema. O editor continua com a fonte monoespaçada própria. -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI</FontFamily>
+
     <!--
         Tab header redesigned over the WinUI look (TEMA-ABAS-SELECAO-2026-12-18):
         - all four corners rounded (CornerRadius 8) with margin 2,0,2,4 and
@@ -57,15 +73,17 @@
       </Style>
     </ControlTheme>
 
-    <!-- Local replica of WinUI's TabViewCloseButtonStyle: 32x24, corner 4, glyph 12,
+    <!-- Local replica of WinUI's TabViewCloseButtonStyle: 32x24, corner 4,
          margin 4,0,0,0; hover/pressed use the ControlHover role so the "x" hover is
-         visible over the hovered, the unselected and the selected tab header. -->
+         visible over the hovered, the unselected and the selected tab header.
+         O "x" é um Path vetorial (não glifo de texto) para ter exatamente o mesmo
+         tamanho/espessura do "+" da nova aba — o glifo U+2715 renders maior que o
+         U+002B no mesmo FontSize, então como texto os dois nunca ficam iguais. -->
     <ControlTheme x:Key="TabCloseButton" TargetType="Button">
       <Setter Property="Width" Value="32"/>
       <Setter Property="Height" Value="24"/>
       <Setter Property="Margin" Value="4,0,0,0"/>
       <Setter Property="CornerRadius" Value="4"/>
-      <Setter Property="FontSize" Value="12"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
       <Setter Property="Template">
@@ -73,10 +91,15 @@
           <Border x:Name="PART_CloseBackground"
                   Background="{TemplateBinding Background}"
                   CornerRadius="{TemplateBinding CornerRadius}">
-            <TextBlock Text="{TemplateBinding Content}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Foreground="{TemplateBinding Foreground}"/>
+            <!-- X levemente menor que o "+" (que está no tamanho certo): a diagonal
+                 0→10 media ~14px e ficava maior que o braço de 10px do "+". 1→9 dá
+                 ~11,3px, próximo do "+" sem ficar desigual. -->
+            <Path Data="M1,1 L9,9 M9,1 L1,9"
+                  Stroke="{TemplateBinding Foreground}"
+                  StrokeThickness="1.5"
+                  StrokeLineCap="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"/>
           </Border>
         </ControlTemplate>
       </Setter>
@@ -96,10 +119,6 @@
       <Setter Property="Height" Value="24"/>
       <Setter Property="Margin" Value="3,4,0,0"/>
       <Setter Property="CornerRadius" Value="4"/>
-      <!-- O glifo "+" (U+002B) ocupa menos altura que o "✕" (U+2715) no mesmo
-           FontSize; no WinUI os dois têm o mesmo tamanho visível. Compensa-se
-           com um FontSize maior para o "+" ficar igual ao "✕" do botão de fechar. -->
-      <Setter Property="FontSize" Value="16"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
       <Setter Property="Template">
@@ -107,10 +126,14 @@
           <Border x:Name="PART_AddBackground"
                   Background="{TemplateBinding Background}"
                   CornerRadius="{TemplateBinding CornerRadius}">
-            <TextBlock Text="{TemplateBinding Content}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Foreground="{TemplateBinding Foreground}"/>
+            <!-- "+" vetorial, mesmo tamanho/espessura do "x" de fechar (ambos os
+                 glifos agora são Paths de 10x10 com stroke 1.5, então ficam idênticos). -->
+            <Path Data="M0,5 L10,5 M5,0 L5,10"
+                  Stroke="{TemplateBinding Foreground}"
+                  StrokeThickness="1.5"
+                  StrokeLineCap="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"/>
           </Border>
         </ControlTemplate>
       </Setter>
