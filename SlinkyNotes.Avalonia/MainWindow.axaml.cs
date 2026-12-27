@@ -512,11 +512,17 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// TabWidthMode=Equal do WinUI: todas as pills com a mesma largura (clamp
-    /// 100–240 como TabViewItemMinWidth/MaxWidth). Medido após o strip montar.
+    /// TabWidthMode=Equal do WinUI: todas as pills com a mesma largura. O WinUI
+    /// divide a largura útil do strip (descontando o botão "+") igualmente entre
+    /// as abas, com teto (~240) para não esticar demais; medido no app WinUI:
+    /// 1–2 abas ≈ 236 px, 10 abas ≈ 110 px numa janela de 1200 px. Replicado
+    /// abaixo recalculando a cada mudança de abas E de tamanho da janela.
     /// </summary>
     private void ScheduleTabWidthUpdate()
         => Dispatcher.UIThread.Post(UpdateTabWidths, DispatcherPriority.Background);
+
+    private void MainWindow_SizeChanged(object? sender, SizeChangedEventArgs e)
+        => ScheduleTabWidthUpdate();
 
     private void UpdateTabWidths()
     {
@@ -528,14 +534,18 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var max = 0.0;
-        foreach (var pill in pills)
+        var stripWidth = TabStripHost.Bounds.Width;
+        if (stripWidth <= 0)
         {
-            pill.Measure(new Avalonia.Size(double.PositiveInfinity, double.PositiveInfinity));
-            max = Math.Max(max, pill.DesiredSize.Width);
+            return; // ainda sem layout
         }
 
-        var width = Math.Clamp(max, 100, 240);
+        // Largura útil = strip menos o slot do "+" (32 + margem esquerda 3).
+        var addSlot = AddTabButton.Bounds.Width + 3;
+        const double gap = 4; // margem 2+2 entre pills vizinhas
+        var available = Math.Max(0, stripWidth - addSlot);
+        var perTab = (available - (pills.Count - 1) * gap) / pills.Count;
+        var width = Math.Clamp(perTab, 100, 240);
         foreach (var pill in pills)
         {
             pill.Width = width;
