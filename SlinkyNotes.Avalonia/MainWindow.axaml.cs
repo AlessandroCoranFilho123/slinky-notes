@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -716,7 +717,19 @@ public sealed partial class MainWindow : Window
         }
 
         closeConfirmed = true;
-        Close();
+
+        // WinUI usava Application.Current.Exit(): encerra o processo (e qualquer
+        // diálogo modal ainda aberto) sem depender do fechamento suave da janela.
+        // Shutdown() tem a mesma semântica (força o fechamento das janelas e para
+        // o loop de UI), inclusive com diálogo de recovery aberto no startup.
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+        else
+        {
+            Close();
+        }
     }
 
     // ----- Title bar ----------------------------------------------------------
@@ -825,7 +838,10 @@ public sealed partial class MainWindow : Window
             {
                 FileName = exePath,
                 Arguments = "--new-window",
-                UseShellExecute = true,
+                // false: caminho absoluto do exe — funciona via CreateProcess no
+                // Windows e via exec no Linux (UseShellExecute=true não é
+                // confiável em Unix).
+                UseShellExecute = false,
             });
         }
         catch (Exception ex)

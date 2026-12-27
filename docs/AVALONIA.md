@@ -34,7 +34,7 @@ referenciando o Core; nada foi duplicado.
 | `Note` (StorageFile) | `NoteDocument` (Core) | `Text` sempre LF internamente; status conta linhas varrendo `\n`; "Salvar" sem arquivo abre o "Salvar como" (`SaveFilePickerAsync` → `SaveToPathAsync`) |
 | `KeyboardAccelerator` no Grid raiz | `KeyDown` da janela (fase de bubbling) | Ctrl+Z/X/C/V/A ficam com o `TextBox` (como no WinUI); Ctrl+S/Ctrl+Shift+S/Ctrl+W guardados por `closePromptOpen`/`DialogCoordinator.IsOpen` |
 | `AppInstance`/redirect (AppLifecycle) | `SingleInstanceCoordinator` (Core): lock file + named pipe + fila `Pending/` | `--new-window` pula o lock (multi-janela intencional); secundário encaminha os caminhos e sai **antes** de criar UI (`Program.Main`) |
-| `AppWindow.Closing` + `OverlappedPresenter` | `Window.Closing` (cancelável) + `RestoreAndActivate` (`WindowState` + `Activate`) | `ShutdownMode.OnMainWindowClose` substitui `Application.Exit()` |
+| `AppWindow.Closing` + `OverlappedPresenter` | `Window.Closing` (cancelável) + `RestoreAndActivate` (`WindowState` + `Activate`) | Saída confirmada (`ConfirmAndExitAsync`) chama `IClassicDesktopStyleApplicationLifetime.Shutdown()` (semântica do `Application.Current.Exit()`: fecha janelas forçado e para o loop de UI, mesmo com diálogo modal aberto); `ShutdownMode.OnMainWindowClose` para o fechamento normal |
 | PrintManager/PrintDocument | Diálogo informativo | "Impressão" / "A impressão não está disponível neste dispositivo." (impressão nativa não existe no Avalonia 12) |
 | `crash.log` + diálogo único | Igual, via `Dispatcher.UIThread.UnhandledException` (+ `AppDomain` para log sem UI) | Rotação >512 KB → `crash-prev.log`, mesmo formato |
 
@@ -76,6 +76,11 @@ referenciando o Core; nada foi duplicado.
    `FluentTopLevelMenuItem` (foreground = `MenuFlyoutItemForeground`);
    separadores = `<Separator/>`; aceleradores exibidos via `InputGesture`
    (apenas exibição — o disparo é do `KeyDown` da janela).
+10. **`Process.CloseMainWindow()` retorna `false` com a janela principal
+    desabilitada** — `ShowDialog(owner)` desabilita o owner (`EnableWindow(false)`),
+    então, com diálogo modal aberto, o método desiste sem enviar `WM_CLOSE`.
+    Smoke tests precisam postar `WM_CLOSE` direto no HWND principal
+    (`PostMessage(hwnd, 0x0010, ...)`).
 
 ## Como compilar e executar
 
@@ -107,7 +112,7 @@ ainda não existe — ver Pendências.
   - Métricas idênticas ao WinUI: title bar 32 px (ícone 16×16, margem
     `0,0,16,0`), menu 32 px, strip 36 px, pill 32 px visível (margem `2,0,2,4`),
     "x"/"+" 32×24, status FontSize 11 com margem `0,0,14,4`.
-  - Menu Arquivo: 12 itens + 4 separadores na ordem/exatte texto do WinUI
+  - Menu Arquivo: 12 itens + 4 separadores na ordem/exato texto do WinUI
     (incl. "Abrir recente" com "(nenhum arquivo recente)" desabilitado).
   - Digitação → status `Ln 1, Col 4 · UTF-8 · CRLF · 3 caracteres`; bullet `•`
     de não salvo no pill e no título da janela (`Sem título • - Slinky Notes`).
@@ -121,11 +126,16 @@ ainda não existe — ver Pendências.
     aba), Ctrl+F (barra de busca; Esc fecha), Ctrl+W; Tab no editor insere `\t`
     mantendo o foco (status foi a 3 caracteres com `a<TAB>b`).
   - Autosave → snapshot de recovery escrito; saída limpa sem diálogo quando não
-    há alterações.
+    há alterações (`CloseMainWindow` → processo sai).
+  - Snapshot de recovery sobrando no startup → diálogo "Notas não salvas
+    encontradas" (owner desabilitado); `WM_CLOSE` no HWND principal encerra o
+    processo mesmo com o diálogo aberto e **preserva** o snapshot (sem decisão).
+  - "Nova janela" (Arquivo) → segundo processo com janela própria
+    (`UseShellExecute=false` + `--new-window`); ambos fecham sem diálogo.
 
 ## Limitações conhecidas / próximos passos
 
-1. **Sem projeto de testes UI dedicated ainda** (`Avalonia.Headless.XUnit`):
+1. **Sem projeto de testes UI dedicado ainda** (`Avalonia.Headless.XUnit`):
    o `InternalsVisibleTo SlinkyNotes.Avalonia.Tests` já está no csproj; criar o
    projeto e portar os comportamentos cobertos pelos UITests WinUI.
 2. **Sem empacotamento/CI Linux** (nem release): definir formato (AppImage?),
