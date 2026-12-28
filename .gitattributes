@@ -3,6 +3,9 @@
 ###############################################################################
 * text=auto
 
+# Shell scripts precisam de LF mesmo no checkout Windows (rodam em CI Linux).
+*.sh text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

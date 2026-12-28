@@ -53,6 +53,35 @@ jobs:
           --property:PublishReadyToRun=false
           --property:PublishTrimmed=false
 
+  avalonia-linux:
+    name: Avalonia Linux
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Rodar testes headless (Core)
+        run: dotnet test Tests/SlinkyNotes.Tests.csproj --configuration Release
+
+      - name: Rodar testes headless Avalonia
+        run: dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj --configuration Release
+
+      - name: Empacotar Linux x64
+        run: bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-ci
+
+      - name: Publicar artefato Linux
+        uses: actions/upload-artifact@v7
+        with:
+          name: slinkynotes-linux-x64
+          path: dist/*
+          if-no-files-found: error
+
   architecture-build:
     name: Build ${{ matrix.platform }}
     runs-on: windows-latest
