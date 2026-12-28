@@ -28,3 +28,19 @@ O MakeAppx rejeita essas extensões em `windows.fileTypeAssociation`
 (`Applications can't register for the ".bat" file type association`). Um item de
 menu de contexto próprio (item 1) também resolveria esse caso, desde que use o
 executável/ativação correta do Slinky Notes.
+
+## 3. Validação manual em Linux real (app Avalonia)
+
+O job `avalonia-linux` do CI (ubuntu-latest) roda os testes headless e gera o
+pacote, mas a janela real ainda não foi aberta em um Linux real: decorações do
+gerenciador de janelas, drag & drop, zoom e impressão CUPS precisam de uma
+passada manual. Sem fonte empacotada, `Segoe UI`/`Cascadia Mono`/`Consolas`
+caem para o fallback do sistema.
+
+## 4. Impressão nativa sem teste de ponta a ponta (app Avalonia)
+
+O diálogo de configurações é coberto por testes headless e o caminho Windows
+(PrintDlgEx + GDI) foi validado manualmente com "Microsoft Print to PDF" em
+28/12/2026 (PDF de 42.032 bytes gerado a partir do app); o envio CUPS no Linux
+depende de fila/spooler e ainda não foi validado em um Linux real. Não há teste
+automatizado de ponta a ponta.

@@ -5,9 +5,12 @@ com um único código-fonte para **Windows e Linux**, preservando a aparência e
 comportamento do app WinUI 3 existente. Iniciada em 25/12/2026; primeira versão
 funcional verificada em **26/12/2026**.
 
-O app WinUI 3 (`SlinkyNotes/`) permanece intacto e é o produto publicado até a
-versão Avalonia ser finalizada/empacotada. Os dois apps compartilham
-`SlinkyNotes.Core`.
+O app WinUI 3 (`SlinkyNotes/`) permanece no repositório e é o produto publicado
+até a publicação da release Avalonia. A versão Avalonia está pronta para
+substituí-lo: paridade visual/funcional, impressão nativa, drag & drop e zoom
+verificados em uso real, pacotes Windows/Linux e CI Linux. Falta publicar a tag
+(que gera os pacotes no workflow de release) e validar a execução em Linux real.
+Os dois apps compartilham `SlinkyNotes.Core`.
 
 ## Projetos
 
@@ -16,7 +19,7 @@ versão Avalonia ser finalizada/empacotada. Os dois apps compartilham
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App Windows publicado (referencia `SlinkyNotes.Core`) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | Testes headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `MessageDialog` e `ThemeService`/`ThemeWindow`; `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **70 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -36,21 +39,28 @@ referenciando o Core; nada foi duplicado.
 | `KeyboardAccelerator` no Grid raiz | `KeyDown` da janela (fase de bubbling) | Ctrl+Z/X/C/V/A ficam com o `TextBox` (como no WinUI); Ctrl+S/Ctrl+Shift+S/Ctrl+W guardados por `closePromptOpen`/`DialogCoordinator.IsOpen` |
 | `AppInstance`/redirect (AppLifecycle) | `SingleInstanceCoordinator` (Core): lock file + named pipe + fila `Pending/` | `--new-window` pula o lock (multi-janela intencional); secundário encaminha os caminhos e sai **antes** de criar UI (`Program.Main`) |
 | `AppWindow.Closing` + `OverlappedPresenter` | `Window.Closing` (cancelável) + `RestoreAndActivate` (`WindowState` + `Activate`) | Saída confirmada (`ConfirmAndExitAsync`) chama `IClassicDesktopStyleApplicationLifetime.Shutdown()` (semântica do `Application.Current.Exit()`: fecha janelas forçado e para o loop de UI, mesmo com diálogo modal aberto); `ShutdownMode.OnMainWindowClose` para o fechamento normal |
-| PrintManager/PrintDocument | Diálogo informativo | "Impressão" / "A impressão não está disponível neste dispositivo." (impressão nativa não existe no Avalonia 12) |
+| PrintManager/PrintDocument | `Printing/PrintService` + `PrintSettingsDialog` | Impressão nativa própria (Avalonia 12 não tem API de impressão): **Windows** `PrintDlgExW` + GDI (Consolas, orientação forçada no DEVMODE com `ResetDCW`); **Linux/Unix** CUPS via `lp`/`lpr` (A4 96 dpi, texto UTF-8 com form feeds); paginação compartilhada `PrintPagination`; diálogo replica Retrato/Paisagem, margens 0–3 (passo 0,25) e escala 25–200% (passo 5); mesmas mensagens de indisponível/falhou do WinUI |
 | `crash.log` + diálogo único | Igual, via `Dispatcher.UIThread.UnhandledException` (+ `AppDomain` para log sem UI) | Rotação >512 KB → `crash-prev.log`, mesmo formato |
 
 ### Plataformas
 
 - **Windows**: title bar customizado (cliente estendido na decoração), caption
-  buttons próprios, tudo igual ao app WinUI.
+  buttons próprios, tudo igual ao app WinUI. Impressão nativa Win32/GDI.
 - **Linux**: o gerenciador de janelas desenha a title bar; a linha customizada é
   oculta (`TitleBarRow.IsVisible=false`, `ExtendClientAreaToDecorationsHint=false`)
   para não duplicar a decoração do WM. O X11 sem CSD (`EnableDrawnDecorations`)
   ignora a extensão de cliente — evitar o modo experimental por enquanto.
-- **Diferença conhecida de memória**: o piso do Avalonia/Skia medido nesta
-  máquina foi ~180 MB de working set logo após a partida (vs ~45 MB do piso
-  WinUI). Ainda leves comparados a Electron, mas acima do WinUI; investigar se
-  virar bloqueio (Fase de desempenho própria).
+  Impressão via CUPS (`lp`/`lpr`); fontes `Segoe UI`/`Cascadia Mono`/`Consolas`
+  caem para fallback do sistema (sem fonte empacotada).
+- **Memória (medida controlada em 28/12/2026)**: publish self-contained win-x64
+  vs app WinUI 3 instalado, 2 rodadas de cada, 4 s após a partida, 5 amostras a
+  cada 500 ms:
+  - Avalonia: WS **158,5 / 157,6 MB**; Private **132,9 / 132,9 MB**;
+  - WinUI: WS **152,2 / 152,0 MB**; Private **90,9 / 91,7 MB**.
+  A diferença de WS é ~6 MB (~4%) e a de Private ~41 MB, explicada pelo runtime
+  Avalonia/Skia e pelo publish self-contained (não pelo app): mesma ordem de
+  grandeza do WinUI, sem mitigação de memória pendente. A leitura anterior de
+  "~180 MB vs ~45 MB" não se reproduziu nessa medição controlada.
 
 ## Armadilhas do Avalonia 12.2.2 encontradas no porto
 
@@ -115,27 +125,48 @@ porque o headless compartilha `Application`/Dispatcher e o singleton `ThemeServi
 `ThemeService.Apply` grava `settings.json` real — os testes de tema guardam o tema
 original e restauram no `Dispose`.
 
-Linux (X11/Wayland via Avalonia.Desktop): mesmo código; o app usa as decorações
-do WM (sem title bar customizado). Empacotamento Linux (AppImage/deb/flatpak)
-ainda não existe — ver Pendências.
+## Empacotamento e CI
 
-## Evidência da verificação (26/12/2026, Windows 10 19045)
+- `scripts/build-windows-package.ps1 [-Rid win-x64] [-OutputDir dist] [-Version ...]`:
+  publish self-contained (sem trimming) e gera `SlinkyNotes-<versao>-<rid>.zip`.
+- `scripts/build-linux-package.sh [linux-x64|linux-arm64] [dir_saida] [versao]`:
+  publish self-contained e gera `SlinkyNotes-<versao>-linux-<arch>.tar.gz` com
+  `install.sh` (instala em `~/.local/share/SlinkyNotes`, atalho
+  `~/.local/bin/slinky-notes`, `.desktop` e ícone hicolor 512×512) e, quando
+  `dpkg-deb` existe, `slinky-notes_<versao-sem-v>_<amd64|arm64>.deb`.
+- `.github/workflows/tests.yml`: job `avalonia-linux` (ubuntu-latest) roda os
+  testes Core e Avalonia headless e gera o pacote Linux (artefato
+  `slinkynotes-linux-x64`).
+- `.github/workflows/release.yml`: job `avalonia` (matriz `win-x64` e
+  `linux-x64`) gera os pacotes Avalonia e a release do GitHub publica junto com
+  os MSIXbundle do WinUI. `*.sh` usa EOL LF (`.gitattributes`).
+
+Tamanhos medidos no publish local (28/12/2026): Linux x64 101,6 MB
+(`tar.gz`), Windows x64 204,4 MB publicado, zip 70,1 MB (o zip comprime bem o
+runtime). Script Linux revisado e empacotado localmente só até onde o Windows
+permite (sem bash/WSL local); a execução de fato roda no job `avalonia-linux`.
+
+## Evidência da verificação (26–28/12/2026, Windows 10 19045)
 
 - Build Avalonia Release: **0 warnings, 0 erros**; build da solução
   (`-p:Platform=x64`): 0 erros (avisos pré-existentes do UITests/NETSDK1198).
 - `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: **416/416**.
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **45/45** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  **70/70** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
   digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
   salvar; busca/substituição com MatchCase/Enter/Esc; `MessageDialog` info/3 botões/
-  resultados; `ThemeService` pincéis estáveis + `ThemeWindow`).
+  resultados; `ThemeService` pincéis estáveis + `ThemeWindow`; `PrintSettingsDialog`
+  padrões/valores/Imprimir/Cancelar; `MainWindow` com `AppServices` injetado —
+  startup com aba em branco/arquivo pendente/sessão restaurada, abas, menus
+  Novo/Nova aba/zoom, atalhos Ctrl+T/W/+/-/0, abrir arquivo e recentes/sessão,
+  largura igual das abas, fechamento e drag & drop de arquivo roteado pelo editor).
 - WinUI x64 + IntegrationTests + UITests (`-p:Platform=x64`): buildam sem erro
   após a extração do Core (caminhos dos fontes linkados do IntegrationTests
   atualizados; pacotes WindowsAppSDK do UITests realinhados ao conjunto 1.8.12 —
   o NU1605 era pré-existente desde o bump de 18/12).
 - Smoke UIA do app Avalonia (medições via UIA + SendKeys):
   - Métricas idênticas ao WinUI: title bar 33 px desde 27/12 (antes 32 — conteúdo
-    1 px acima do WinUI; ver item 8; ícone 16×16, margem `0,0,16,0`), menu 32 px
+    1 px acima do WinUI; ver item 5; ícone 16×16, margem `0,0,16,0`), menu 32 px
     (itens), strip 36 px, pill 32 px visível (margem `2,0,2,4`), "x"/"+" 32×24,
     status FontSize 11 com margem `0,0,14,4`.
   - Menu Arquivo: 12 itens + 4 separadores na ordem/exato texto do WinUI
@@ -159,29 +190,56 @@ ainda não existe — ver Pendências.
   - "Nova janela" (Arquivo) → segundo processo com janela própria
     (`UseShellExecute=false` + `--new-window`); ambos fecham sem diálogo.
 
+## Evidência complementar (28/12/2026)
+
+- **Drag & drop real**: build `--no-incremental` do app Release; smoke UIA com
+  `%TEMP%\opencode\av-smoke.ps1` arrastou `arrastado.txt` do Explorer para o
+  centro do editor (alvo `windowLeft+width/2, windowTop+height*0.55`): abriu
+  `arrastado.txt - Slinky Notes` com o conteúdo do arquivo (685 caracteres,
+  14 linhas no editor). Coberto também por 3 testes headless de
+  `MainWindow` (DragOver de arquivo → Copy+Handled; Drop de arquivo roteado pelo
+  editor abre aba; Drop de texto não abre aba) usando `DataTransfer` +
+  `IStorageFile` real.
+- **Zoom real**: no mesmo smoke, `Ctrl+=` duas vezes elevou o pitch de linha de
+  16,23 → 20,92 px (razão 1,289 ≈ 18/14, fontes 14 → 18) e a altura dos glifos
+  de 10,21 → 17 px; `Ctrl+0` restaurou o pitch a 16,23 (razão 1,0).
+- **Impressão real no Windows**: smoke UIA (`%TEMP%\opencode\print-smoke.ps1`)
+  abriu um arquivo, acionou `Ctrl+P` → diálogo "Configurações de impressão" →
+  Imprimir → `PrintDlgEx` nativo (impressora padrão "Microsoft Print to PDF") →
+  diálogo "Salvar Saída de Impressão como" → PDF gerado em disco (42.032 bytes,
+  cabeçalho `%PDF-`, trailer `%%EOF`). No caminho foi encontrado e corrigido um
+  bug real: `nMaxPage = int.MaxValue` e `nStartPage = 0` faziam `PrintDlgExW`
+  devolver `E_INVALIDARG` (0x80070057) e o app mostrar "A impressão falhou.";
+  corrigido para `nMaxPage = 0xFFFF` e `nStartPage = START_PAGE_GENERAL`
+  (0xFFFFFFFF) (commit `36af244`).
+- **Memória**: ver [Plataformas](#plataformas) — WS ~158 MB (Avalonia) vs
+  ~152 MB (WinUI); Private ~133 MB vs ~91 MB.
+- **Pacotes**: publish/testes locais (Windows zip 70,1 MB; Linux tar.gz 101,6 MB);
+  ver [Empacotamento e CI](#empacotamento-e-ci).
+- **Armadilha do build incremental**: o build incremental do Avalonia pode
+  manter binário obsoleto e mascarar mudanças (inclusive C#); antes de smoke ou
+  medição, usar `dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release --no-incremental`.
+
 ## Limitações conhecidas / próximos passos
 
-1. **`MainWindow`/strip de abas fora dos testes headless**: `MainWindow` lê/grava
-   `AppServices.Default` (estado real em `%APPDATA%`/`XDG`), então a cobertura headless
-   foca `NotePage`, diálogos e tema com `AppServices` isolado; abas, menus,
-   aceleradores e fluxo de fechamento continuam cobertos por smoke UIA. Para levar
-   `MainWindow` ao headless seria preciso injetar `AppServices`.
-2. **Sem empacotamento/CI Linux** (nem release): definir formato (AppImage?),
-   workflow de build/test por plataforma e instalação.
-3. **Drag & drop** implementado (`DragDrop.SetAllowDrop` +
-   `DataTransferExtensions.TryGetFiles`) mas não verificado com arraste real de
-   Explorer nesta sessão.
-4. **Zoom (Ctrl++/-/0)** implementado espelhando o WinUI (10–40, passo 2), com
-   cobertura headless dos métodos e sem verificação visual de fonte em uso real.
-5. Impressão reduzida ao diálogo informativo (sem equivalente nativo no
-   Avalonia 12); se impressão voltar a ser requisito, avaliar
-   `Avalonia.Fonts`/geração de PDF ou manter no app Windows.
-6. No ambiente de testes, janelas do app foram observadas minimizadas por causas
+1. **Linux sem execução manual em ambiente real**: CI roda os testes headless
+   no ubuntu-latest e empacota; a janela real (decorações do WM, DnD, zoom,
+   impressão CUPS) ainda não foi aberta em um Linux real. Fontes `Segoe UI`/
+   `Cascadia Mono`/`Consolas` caem para o fallback do sistema (sem fonte
+   empacotada).
+2. **Impressão**: diálogo de configurações coberto por testes headless e o
+   caminho Windows (PrintDlgEx + GDI → PDF) validado em smoke UIA com
+   "Microsoft Print to PDF" (28/12); não há teste automatizado de ponta a ponta
+   (depende de impressora/spooler) e o envio CUPS no Linux ainda não foi
+   validado em um Linux real.
+3. No ambiente de testes, janelas do app foram observadas minimizadas por causas
    externas ao app (não reproduzido dentro do app em 12 s de idled + ciclos de
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
-7. `RELEASE-NOTES.md`/README ainda descrevem apenas o produto WinUI; atualizar
-   quando a versão Avalonia for publicada.
-8. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
+4. **Publicação pendente**: o app WinUI 3 continua sendo o produto publicado até
+   a tag de release da versão Avalonia gerar os pacotes (o workflow já os monta);
+   `README.md`/`RELEASE-NOTES.md` já mencionam a versão Avalonia, mas a troca
+   oficial de produto depende dessa release.
+5. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
    instalado, 26–27/12; UIA + amostragem de pixel como evidência)**: já equalizados
    — fonte Segoe UI (override `ContentControlThemeFontFamily` **via código** em
    `OnFrameworkInitializationCompleted`: os recursos do FluentTheme têm precedência
@@ -229,7 +287,7 @@ ainda não existe — ver Pendências.
    com o WinUI fica intacto): `ThemeService.ForegroundFor` eleva o foreground de temas
    escuros a um piso de pico 240 (preservando o matiz — DarkDefault 212→**240,240,240**;
    DarkBluish 241 e DarkDracula 248 já passam; temas claros inalterados); coberto por
-   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (46/46 testes). Medido
+   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 70/70). Medido
    após o ajuste: pico 240, ink médio 197 (era 171); ainda abaixo do WinUI (218/255),
    mas sem o aspecto apagado. **Diferenças restantes**: o submenu "Abrir recente"
    (194 px) ainda reserva ~26 px de colunas vazias de gesto/chevron (estrutural — as

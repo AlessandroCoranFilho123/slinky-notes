@@ -9,6 +9,25 @@ publicado vazio) — este caminho via GITHUB_OUTPUT evita o problema.
 `generate_release_notes: false` de propósito: na v2 ele também substituía o
 corpo curado pelo changelog automático (observado em v1.0.4).
 
+## v1.0.24
+
+**Slinky Notes em Avalonia (Windows e Linux)**
+
+- **App multiplataforma em Avalonia UI 12.2.2** (.NET 10), com o mesmo visual e
+  comportamento do app WinUI 3: abas de largura igual (100–240), cinco temas
+  com contraste WCAG AA, menus com aceleradores, busca/substituição, barra de
+  status, recuperação de conteúdo não salvo, instância única e drag & drop de
+  arquivos.
+- **Impressão nativa** no Avalonia (Windows via `PrintDlgEx`/GDI; Linux via
+  CUPS `lp`/`lpr`) com diálogo de orientação, margens e escala equivalente ao
+  WinUI.
+- **Pacotes novos**: `SlinkyNotes-<versão>-win-x64.zip` (Windows,
+  self-contained) e `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`
+  (e `.deb` quando disponível), além dos MSIXbundle do app WinUI.
+- **Testes**: 70 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  drag & drop e diálogo de impressão) e job de CI Linux que roda os testes e
+  empacota.
+
 ## v1.0.23
 
 **Correções**

@@ -11,10 +11,12 @@ cinco temas com contraste WCAG AA, busca/substituição, impressão e recuperaç
 conteúdo não salvo. Detalhes: [`README.md`](README.md) e
 [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md).
 
-Está em andamento a **reescrita multiplataforma em Avalonia UI 12.2.2**
-(Windows + Linux, mesmo código, compartilhando `SlinkyNotes.Core`), preservando a
-aparência/behavior do app WinUI. Estado e evidências: [`docs/AVALONIA.md`](docs/AVALONIA.md).
-O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada.
+A **reescrita multiplataforma em Avalonia UI 12.2.2** (Windows + Linux, mesmo
+código, compartilhando `SlinkyNotes.Core`) está pronta com paridade visual/funcional,
+impressão nativa, pacotes Windows/Linux e CI Linux; falta criar a tag de release
+(que gera os pacotes) e validar a execução em um Linux real. Estado e evidências:
+[`docs/AVALONIA.md`](docs/AVALONIA.md). O app WinUI permanece o produto publicado
+até a release Avalonia.
 
 ## Nomes
 
@@ -33,14 +35,19 @@ O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada
 - `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma
   (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
   customizada, strip de pills próprio, `NotePage`, `ThemeWindow`, `MessageDialog` +
-  `DialogCoordinator`, single-instancing por lock/pipe. Detalhes: [`docs/AVALONIA.md`](docs/AVALONIA.md).
+  `DialogCoordinator`, single-instancing por lock/pipe, `Printing/PrintService` +
+  `WindowsPrintJob` (impressão nativa Win32/GDI e CUPS `lp`/`lpr`) e
+  `PrintSettingsDialog`; `MainWindow` aceita `AppServices` injetado para testes.
+  Detalhes: [`docs/AVALONIA.md`](docs/AVALONIA.md).
 - `Tests/SlinkyNotes.Tests.csproj` — xUnit headless (`net10.0`, sem WinUI): persistência,
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): testes headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **70 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
-  `MessageDialog`, `ThemeService`/`ThemeWindow`).
+  `MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`, `MainWindow`
+  com `AppServices` injetado — startup/abas/menus/atalhos/sessão/fechamento/drag &
+  drop de arquivo pelo editor).
 - `Tests/SlinkyNotes.IntegrationTests/` — xUnit WinUI (`net10.0-windows10.0.19041.0`,
   sem `UseWinUI`): serviços de armazenamento WinRT reais contra pasta temporária
   isolada (recovery, sessão, arquivos recentes, código de texto). Não instancia
@@ -50,14 +57,18 @@ O app WinUI permanece o produto publicado até a versão Avalonia ser finalizada
   (Tab, Ctrl+V, Shift+Insert), colagem (Paste/Copy/Cut), zoom (FontSize), busca,
   foco. Cobrem regressões de comportamento que o headless não alcança.
 - `scripts/` — `Prepare-DevelopmentCertificate.ps1` (cert local `CN=Alessandro`),
-  `Install-SlinkyNotes.ps1` (instala bundle de release, exige UAC — publicado como asset `Install-SlinkyNotes.ps1`)
-  e `Remove-StaleSlinkyNotesOpenWith.ps1` (limpa entradas antigas do SlinkyNotes em “Abrir com”).
+  `Install-SlinkyNotes.ps1` (instala bundle de release, exige UAC — publicado como asset `Install-SlinkyNotes.ps1`),
+  `Remove-StaleSlinkyNotesOpenWith.ps1` (limpa entradas antigas do SlinkyNotes em “Abrir com”),
+  `build-windows-package.ps1` (publish self-contained + zip do Avalonia) e
+  `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb` se houver `dpkg-deb`).
 - `instalar-slinkynotes.bat` — fluxo local completo: cert + build assinado self-contained +
   registro do cert nas stores de máquina (UAC) + `Add-AppxPackage`.
 - `.github/workflows/tests.yml` — CI: testes, builds x86/x64/ARM64, MSIX x64 assinado
-  com cert efêmero, smoke de instalação e build trimmed diagnóstico.
+  com cert efêmero, smoke de instalação, build trimmed diagnóstico e job
+  `avalonia-linux` (ubuntu-latest: testes Core + Avalonia headless + pacote Linux).
 - `.github/workflows/release.yml` — packages assinados por arquitetura
-  (cert efêmero `CN=SlinkyNotes Release`) publicados como release com `SlinkyNotes-Release.cer`.
+  (cert efêmero `CN=SlinkyNotes Release`) publicados como release com `SlinkyNotes-Release.cer`;
+  job `avalonia` publica também os pacotes Avalonia Windows (zip) e Linux (tar.gz/deb).
 
 ## Ambiente (máquina do Alessandro, verificado em 22/12/2026)
 
@@ -89,7 +100,15 @@ dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
 # Solução inteira (WinUI exige plataforma explícita — empacotamento MSIX não
 # aceita AnyCPU; UITests também precisa de -p:Platform)
 dotnet build SlinkyNotes.slnx -c Release -p:Platform=x64
+
+# Pacotes do app Avalonia
+powershell -File scripts\build-windows-package.ps1 -OutputDir dist
+bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-dev
 ```
+
+**Armadilha do Avalonia**: o build incremental pode manter binário obsoleto e
+mascarar mudanças (inclusive C#); antes de smoke ou medição, use
+`dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release --no-incremental`.
 
 MSIX assinado self-contained (receita idêntica à da CI; troque o thumbprint se o
 certificado mudou):
@@ -122,19 +141,46 @@ Start-Process 'shell:AppsFolder\46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90
 Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
 
-## Estado atual (26/12/2026)
+## Estado atual (28/12/2026)
 
-- **Reescrita Avalonia em andamento (`docs/AVALONIA.md`)**: `SlinkyNotes.Core`
-  extraído (16 arquivos via `git mv`, WinUI + testes atualizados, 416/416) e
-  primeira versão funcional do app Avalonia 12.2.2 construída e verificada por
-  smoke UIA em 26/12: métricas de layout idênticas ao WinUI (title bar 32, menu
-  32, strip 36, pill 32), menus/atalhos/busca/temas/fechamento com diálogo de
-  alterações não salvas/recuperação — tudo funcionando; build 0 warnings/0 erros
-  nos projetos. Testes headless de UI do Avalonia adicionados em 26/12
-  (`Tests/SlinkyNotes.Avalonia.Tests`, xUnit v3 3.2.2 + `Avalonia.Headless.XUnit`
-  12.2.2, **45/45**) cobrindo `NotePage`, busca/substituição, `MessageDialog` e
-  `ThemeService`/`ThemeWindow`. Faltam: empacotamento e CI Linux, drag & drop/zoom
-  verificados em uso real. O app WinUI segue intacto como produto publicado.
+- **Avalonia com paridade (`docs/AVALONIA.md`)**: `SlinkyNotes.Core` extraído
+  (416/416), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
+  (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
+  separadores sutis, foreground escuro elevado a 240). Testes headless
+  **70/70** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  `MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog` e
+  `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
+  fechamento, drag & drop de arquivo pelo editor).
+- **Impressão nativa** (Avalonia 12 não tem API de impressão):
+  `Printing/PrintService` + `WindowsPrintJob` (`PrintDlgExW` + GDI/Consolas,
+  orientação via `ResetDCW`), `UnixPrintJob` (CUPS `lp`/`lpr`), paginação
+  compartilhada `PrintPagination`; diálogo replica o WinUI (orientação, margens
+  0–3 passo 0,25, escala 25–200% passo 5). Caminho Windows validado em smoke UIA
+  com "Microsoft Print to PDF" (PDF de 42 KB); `nStartPage`/`nMaxPage` do
+  `PRINTDLGEX` precisam ser `START_PAGE_GENERAL`/`0xFFFF` (senão `E_INVALIDARG`).
+- **Empacotamento/CI**: `scripts/build-windows-package.ps1` (zip) e
+  `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`); job
+  `avalonia-linux` no `tests.yml`; job `avalonia` no `release.yml` publica os
+  pacotes junto com os MSIXbundle. Tamanhos locais: zip Windows 70,1 MB,
+  tar.gz Linux 101,6 MB. Script Linux não executado localmente (sem bash/WSL);
+  roda na CI.
+- **Smoke real (28/12, build `--no-incremental`)**: drag & drop de
+  `arrastado.txt` do Explorer sobre o editor abriu a aba com o conteúdo
+  (685 caracteres); zoom `Ctrl+=` 2× pitch 16,23 → 20,92 px (razão 1,289) e
+  `Ctrl+0` de volta a 16,23.
+- **Memória (medida controlada, 2 rodadas)**: Avalonia publish win-x64 WS
+  ~158 MB / Private ~133 MB vs WinUI instalado WS ~152 MB / Private ~91 MB —
+  mesma ordem de grandeza; sem mitigação pendente.
+- **Pendente para publicar**: criar tag de release (gera os pacotes) e validar
+  execução em Linux real (fontes caem para fallback; impressão CUPS não
+  validada); impressão sem teste automatizado de ponta a ponta.
+
+## Estado anterior (26/12/2026)
+
+- Reescrita Avalonia iniciada: `SlinkyNotes.Core` extraído (16 arquivos via
+  `git mv`), primeira versão funcional do app Avalonia 12.2.2 verificada por
+  smoke UIA e 45/45 testes headless. O app WinUI segue intacto como produto
+  publicado.
 - Correção de build pré-existente achada no caminho: pacotes WindowsAppSDK do
   `Tests/SlinkyNotes.UITests` estavam desalinhados do conjunto 1.8.12 do app
   (NU1605 desde o bump de 18/12) — realinhados; fontes linkadas do

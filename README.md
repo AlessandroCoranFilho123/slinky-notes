@@ -6,6 +6,8 @@
 
 Um editor de texto leve para Windows, feito com WinUI 3. Nasceu da vontade de ter algo do tamanho e da simplicidade do Bloco de Notas clássico, com suporte nativo a `.txt` e abas, em vez de uma janela por arquivo.
 
+A reescrita multiplataforma em **Avalonia UI 12.2.2** (Windows e Linux, mesmo código-fonte, compartilhando `SlinkyNotes.Core`) preserva a aparência e o comportamento do app WinUI e está pronta para publicação com pacotes próprios; o app WinUI 3 continua sendo o produto publicado até a release dessa versão. Detalhes técnicos e evidências: [`docs/AVALONIA.md`](docs/AVALONIA.md).
+
 ![Janela principal do Slinky Notes: abas, superfície de edição e barra de status](docs/assets/readme/editor-claro.png)
 
 ## Funcionalidades
@@ -45,6 +47,30 @@ Requer Windows 10 versão 1809 (build 17763) ou mais recente e Visual Studio
 o empacotado (`SlinkyNotes (Package)`); o perfil sem pacote foi removido porque a
 persistência usa APIs de armazenamento com identidade de pacote.
 
+### Versão Avalonia (Windows e Linux)
+
+Requer apenas o SDK .NET 10 (não precisa do workload WinUI):
+
+```bash
+# Compilar e executar
+dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
+./SlinkyNotes.Avalonia/bin/Release/net10.0/SlinkyNotes.exe   # no Linux: SlinkyNotes
+
+# Testes (Core e UI headless do Avalonia)
+dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
+dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
+
+# Gerar pacotes
+powershell -File scripts/build-windows-package.ps1 -OutputDir dist
+bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-dev
+```
+
+No Windows o pacote é um `.zip` self-contained (`SlinkyNotes-<versão>-win-x64.zip`).
+No Linux o `tar.gz` traz `install.sh`, que instala em `~/.local/share/SlinkyNotes`
+com atalho em `~/.local/bin/slinky-notes`, entrada no menu de aplicativos e ícone;
+quando há `dpkg-deb`, também é gerado um `.deb`. O workflow de release publica
+esses pacotes junto com os MSIXbundle.
+
 ## Como instalar localmente
 
 No Windows, execute `instalar-slinkynotes.bat` na raiz do repositório. O script restaura as dependências, gera um pacote MSIX self-contained para a arquitetura da máquina, assina-o com um certificado de desenvolvimento local e instala o Slinky Notes para o usuário atual. Na primeira instalação, o Windows pode solicitar elevação para confiar no certificado de desenvolvimento; isso também é necessário para reinstalações.
@@ -62,12 +88,13 @@ Durante a instalação local, o certificado autoassinado é registrado em
 Esse certificado é apenas de desenvolvimento; não é usado nos pacotes de distribuição.
 
 Para instalar um pacote publicado, baixe na [release mais recente](https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest) o `.msixbundle`, `SlinkyNotes-Release.cer` e `Install-SlinkyNotes.ps1` na mesma pasta. Execute `Install-SlinkyNotes.ps1` e aceite o UAC: ele valida que o certificado é o signatário do pacote, registra-o em `TrustedPeople` (não em `Root` — comprovado suficiente para MSIX; ver `docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md`), remove somente o pacote de identidade do Slinky Notes e instala.
+Para a versão Avalonia, use o `.zip` para Windows (extraia e execute `SlinkyNotes.exe`) ou o `tar.gz`/`.deb` para Linux (extraia e execute `install.sh`, ou instale o `.deb`).
 Para removê-lo, abra `certmgr.msc` ou o Gerenciador de Certificados do computador e
 remova os certificados `CN=Alessandro` que foram criados para o Slinky Notes.
 
 ## Testes
 
-Os testes automatizados (`SlinkyNotes.Tests`, xUnit) cobrem busca/substituição, contraste WCAG, estados de abas, transições entre temas e leitura/escrita de texto com diferentes codificações e finais de linha. O workflow do GitHub Actions executa os testes e também compila o aplicativo WinUI x64 em Release.
+Os testes automatizados (`SlinkyNotes.Tests`, xUnit) cobrem busca/substituição, contraste WCAG, estados de abas, transições entre temas e leitura/escrita de texto com diferentes codificações e finais de linha. O projeto `Tests/SlinkyNotes.Avalonia.Tests` (xUnit v3 + `Avalonia.Headless.XUnit`) cobre a UI do app Avalonia sem abrir janela: `NotePage`, busca, diálogos, tema, impressão e `MainWindow` (abas, menus, atalhos, sessão, drag & drop). O workflow do GitHub Actions executa os testes e também compila o aplicativo WinUI x64 em Release; um job em Linux roda os testes headless e empacota a versão Avalonia.
 
 O CI também valida builds x86, x64 e ARM64, gera e inspeciona o MSIX x64, executa
 um smoke test de instalação do pacote e compila o aplicativo com trimming habilitado.
