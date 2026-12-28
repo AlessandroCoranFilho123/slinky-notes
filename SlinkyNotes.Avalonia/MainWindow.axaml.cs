@@ -34,6 +34,16 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<NoteDocument, NoteTab> tabs = new();
     private Button? _selectedPill;
 
+    /// <summary>Estado (sessão, recentes, recovery, settings) desta janela; injetável nos testes headless.</summary>
+    private readonly AppServices services;
+
+    /// <summary>True quando a restauração inicial (recovery, sessão, recentes, arquivo de launch) terminou.</summary>
+    internal bool IsStartupCompleted { get; private set; }
+
+    internal int OpenTabCount => tabs.Count;
+    internal NoteDocument? ActiveNote => GetActiveNote();
+    internal NotePage? ActivePage => GetActiveNotePage();
+
     private sealed class NoteTab
     {
         public required NoteDocument Note { get; init; }
@@ -44,8 +54,13 @@ public sealed partial class MainWindow : Window
         public PropertyChangedEventHandler? FileHandler { get; set; }
     }
 
-    public MainWindow()
+    public MainWindow() : this(AppServices.Default)
     {
+    }
+
+    public MainWindow(AppServices services)
+    {
+        this.services = services ?? throw new ArgumentNullException(nameof(services));
         InitializeComponent();
 
         RequestedThemeVariant = ThemeService.Instance.Variant;
@@ -180,10 +195,11 @@ public sealed partial class MainWindow : Window
             // file that failed to open, so the window is never empty.
             if (tabs.Count == 0)
             {
-                AddNoteTab(new NoteDocument());
+                AddNoteTab(new NoteDocument(services));
             }
 
             UpdateWindowTitle();
+            IsStartupCompleted = true;
         }
     }
 
@@ -191,7 +207,7 @@ public sealed partial class MainWindow : Window
     private async Task<HashSet<string>> CheckForRecoverableNotesAsync()
     {
         var recoveredPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var leftovers = await AppServices.Default.Recovery.FindLeftoverSnapshotsAsync();
+        var leftovers = await services.Recovery.FindLeftoverSnapshotsAsync();
 
         if (leftovers.Count == 0)
         {
@@ -212,7 +228,7 @@ public sealed partial class MainWindow : Window
         {
             foreach (var (_, snapshot) in leftovers)
             {
-                var note = new NoteDocument();
+                var note = new NoteDocument(services);
                 note.RestoreFromSnapshot(snapshot);
 
                 if (result == DialogResult.Primary)
@@ -254,11 +270,11 @@ public sealed partial class MainWindow : Window
     /// <summary>Reopens whatever real files were open last time — a plain convenience, unrelated to crash recovery.</summary>
     private async Task RestoreSessionAsync(HashSet<string> excludePaths)
     {
-        var files = await AppServices.Default.Session.LoadAndClearAsync();
+        var files = await services.Session.LoadAndClearAsync();
 
         foreach (var file in SessionRestorePolicy.Filter(files, file => file, excludePaths))
         {
-            var note = new NoteDocument();
+            var note = new NoteDocument(services);
             if (await note.OpenAsync(file))
             {
                 AddNoteTab(note);
@@ -273,12 +289,12 @@ public sealed partial class MainWindow : Window
             .Where(path => path is not null)
             .Select(path => path!);
 
-        await AppServices.Default.Session.SaveOpenFilesAsync(openFiles);
+        await services.Session.SaveOpenFilesAsync(openFiles);
     }
 
     private async Task RefreshRecentFilesMenuAsync()
     {
-        var entries = await AppServices.Default.RecentFiles.LoadAsync();
+        var entries = await services.RecentFiles.LoadAsync();
 
         RecentFilesMenuItem.Items.Clear();
 
@@ -298,13 +314,13 @@ public sealed partial class MainWindow : Window
 
     private async Task OpenRecentFileAsync(RecentFileEntry entry)
     {
-        var resolved = AppServices.Default.RecentFiles.TryResolveExistingPath(entry);
+        var resolved = services.RecentFiles.TryResolveExistingPath(entry);
         if (resolved is null)
         {
             await DialogCoordinator.ShowInfoAsync(
                 "Não foi possível abrir",
                 $"\"{entry.DisplayName}\" não foi encontrado — pode ter sido movido ou excluído.");
-            await AppServices.Default.RecentFiles.RemoveAsync(entry.Path);
+            await services.RecentFiles.RemoveAsync(entry.Path);
             await RefreshRecentFilesMenuAsync();
             return;
         }
@@ -315,7 +331,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var note = new NoteDocument();
+        var note = new NoteDocument(services);
         if (!await note.OpenAsync(resolved))
         {
             await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.");
@@ -365,9 +381,14 @@ public sealed partial class MainWindow : Window
         };
 
         // O clique no "x" não pode vazar para a pill (que trocaria de aba).
+        // PointerPressed só cobre o aperto; o Click é um evento roteado que
+        // borbulha do "x" para a pill e o handler pill.Click selecionaria a
+        // pill removida (deixando _selectedPill obsoleto). Marcar Handled no
+        // handler do "x" bloqueia a bolha (achado dos testes headless).
         close.PointerPressed += (s, e) => e.Handled = true;
         close.Click += async (s, e) =>
         {
+            e.Handled = true;
             if (await ConfirmCloseNoteAsync(note))
             {
                 RemoveTab(note);
@@ -617,7 +638,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var note = new NoteDocument();
+            var note = new NoteDocument(services);
             if (!await note.OpenAsync(normalized))
             {
                 await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.");
@@ -832,10 +853,10 @@ public sealed partial class MainWindow : Window
 
         var index = _selectedPill is not null ? TabStripPanel.Children.IndexOf(_selectedPill) : -1;
         RemoveTab(currentNote);
-        AddNoteTab(new NoteDocument(), index >= 0 ? index : null);
+        AddNoteTab(new NoteDocument(services), index >= 0 ? index : null);
     }
 
-    private void NovaAbaMenuItem_Click(object? sender, RoutedEventArgs e) => AddNoteTab(new NoteDocument());
+    internal void NovaAba() => AddNoteTab(new NoteDocument(services));
 
     private async void NovaJanelaMenuItem_Click(object? sender, RoutedEventArgs e)
     {
@@ -987,7 +1008,7 @@ public sealed partial class MainWindow : Window
                 break;
             case Key.T:
                 e.Handled = true;
-                AddNoteTab(new NoteDocument());
+                NovaAba();
                 break;
             case Key.O:
                 e.Handled = true;
@@ -1056,7 +1077,7 @@ public sealed partial class MainWindow : Window
             RemoveTab(note);
             if (tabs.Count == 0)
             {
-                AddNoteTab(new NoteDocument());
+                NovaAba();
             }
         }
     }
@@ -1075,5 +1096,7 @@ public sealed partial class MainWindow : Window
         await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
     }
 
-    private void AddTabButton_Click(object? sender, RoutedEventArgs e) => AddNoteTab(new NoteDocument());
+    private void NovaAbaMenuItem_Click(object? sender, RoutedEventArgs e) => NovaAba();
+
+    private void AddTabButton_Click(object? sender, RoutedEventArgs e) => NovaAba();
 }

@@ -89,6 +89,25 @@ public abstract class AvaloniaUiTest : IDisposable
 
     protected static void Pump() => Dispatcher.UIThread.RunJobs();
 
+    /// <summary>
+    /// Synchronous wait that keeps pumping the headless dispatcher: continuations of
+    /// awaited file/UI operations are posted to it, so Thread.Sleep alone would stall.
+    /// </summary>
+    protected static void WaitFor(Func<bool> condition, int timeoutMs = 3000)
+    {
+        var deadline = Environment.TickCount64 + timeoutMs;
+        while (!condition())
+        {
+            if (Environment.TickCount64 > deadline)
+            {
+                throw new TimeoutException("Condition was not met before the timeout.");
+            }
+
+            Thread.Sleep(10);
+            Pump();
+        }
+    }
+
     protected static async Task WaitForAsync(Func<bool> condition, int timeoutMs = 3000)
     {
         var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
