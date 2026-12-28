@@ -78,13 +78,12 @@ public class ThemeService : INotifyPropertyChanged
     public SolidColorBrush CaptionButtonPressed => captionButtonPressed;
 
     /// <summary>
-    /// Menu separator lines. The Fluent theme uses SystemControlForegroundBaseMediumLow
-    /// (128,128,128 in dark), which reads faint next to the WinUI app; the user asked
-    /// for clearer, slightly higher-contrast dividers. Kept as a stable brush mutated
-    /// in Apply (like the caption tints) so it follows the theme: brighter than the
-    /// default in dark, a touch darker in light so it stays visible on the light card.
+    /// Menu separator lines. Kept as a stable brush mutated in Apply (like the
+    /// caption tints) so it follows the theme. First attempt at 160,160,160 in dark
+    /// still read too strong next to the WinUI dividers (61,61,61); dialed down to a
+    /// subtle gray (dark 96,96,96 / light 180,180,180).
     /// </summary>
-    private readonly SolidColorBrush separator = new(Color.FromArgb(255, 0x80, 0x80, 0x80));
+    private readonly SolidColorBrush separator = new(Color.FromArgb(255, 0x60, 0x60, 0x60));
     public SolidColorBrush Separator => separator;
 
     /// <summary>Whether the app chrome (and the Fluent variant of native parts) should run Light or Dark.</summary>
@@ -120,7 +119,7 @@ public class ThemeService : INotifyPropertyChanged
         // Recolor the stable brushes IN PLACE instead of replacing them. Replacing
         // them would orphan every binding a template already resolved.
         background.Color = ToColor(ThemePalette.Background(theme));
-        foreground.Color = ToColor(ThemePalette.Foreground(theme));
+        foreground.Color = ToColor(ForegroundFor(theme));
         surface.Color = ToColor(ThemePalette.Surface(theme));
         accent.Color = ToColor(ThemePalette.Accent(theme));
         hover.Color = ToColor(ThemePalette.Hover(theme));
@@ -131,9 +130,10 @@ public class ThemeService : INotifyPropertyChanged
         captionButtonHover.Color = dark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(26, 0, 0, 0);
         captionButtonPressed.Color = dark ? Color.FromArgb(51, 255, 255, 255) : Color.FromArgb(51, 0, 0, 0);
 
-        // Separators: brighter than the Fluent default in dark (more contrast on the
-        // dark card), a medium gray in light (visible on the light card).
-        separator.Color = dark ? Color.FromArgb(255, 0xA0, 0xA0, 0xA0) : Color.FromArgb(255, 0x8C, 0x8C, 0x8C);
+        // Separators: subtle dividers (the 160,160,160 dark attempt still read too
+        // strong; the WinUI reference is 61,61,61). Light equivalent is a soft gray
+        // slightly above the default so it stays visible without calling attention.
+        separator.Color = dark ? Color.FromArgb(255, 0x60, 0x60, 0x60) : Color.FromArgb(255, 0xB4, 0xB4, 0xB4);
 
         // Publish the enum only after the brushes carry the new palette.
         Current = theme;
@@ -144,6 +144,35 @@ public class ThemeService : INotifyPropertyChanged
         ThemeChanged?.Invoke(this, EventArgs.Empty);
 
         AppServices.Default.Settings.SaveTheme(theme);
+    }
+
+    /// <summary>
+    /// Avalonia-only foreground tuning: the WinUI ClearType rasterizer overshoots to
+    /// 255 (text average ink 218) while Avalonia stays at the nominal ink (average
+    /// 171) and reads washed out side by side. Lift dark-theme foregrounds to a
+    /// minimum peak channel of 240 (preserving the hue of tinted dark themes) so
+    /// DarkDefault 212,212,212 becomes 240,240,240. The shared ThemePalette stays
+    /// untouched for WinUI; light themes already have dark ink and are unchanged.
+    /// </summary>
+    private static (byte R, byte G, byte B) ForegroundFor(AppTheme theme)
+    {
+        var rgb = ThemePalette.Foreground(theme);
+        if (!ThemePalette.IsDark(theme))
+        {
+            return rgb;
+        }
+
+        var max = Math.Max(rgb.R, Math.Max(rgb.G, rgb.B));
+        if (max >= 240 || max == 0)
+        {
+            return rgb;
+        }
+
+        var scale = 240.0 / max;
+        return (
+            (byte)Math.Min(255, Math.Round(rgb.R * scale)),
+            (byte)Math.Min(255, Math.Round(rgb.G * scale)),
+            (byte)Math.Min(255, Math.Round(rgb.B * scale)));
     }
 
     private static Color ToColor((byte R, byte G, byte B) rgb) => Color.FromArgb(255, rgb.R, rgb.G, rgb.B);

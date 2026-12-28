@@ -98,6 +98,25 @@ public sealed class ThemeServiceTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            service.Apply(AppTheme.DarkDefault);
+            Assert.Equal(Color.FromArgb(255, 240, 240, 240), service.Foreground.Color);
+
+            service.Apply(AppTheme.LightDefault);
+            Assert.Equal(ToColor(ThemePalette.Foreground(AppTheme.LightDefault)), service.Foreground.Color);
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
+    [AvaloniaFact]
     public void ThemeWindow_RadioSelectionAppliesThemeAndVariant()
     {
         var service = ThemeService.Instance;
