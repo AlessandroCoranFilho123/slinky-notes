@@ -197,8 +197,24 @@ ainda não existe — ver Pendências.
    91..102, editor 125 — medido nos dois); card do flyout com raio 8 (override
    `OverlayCornerRadius` via código; default do tema = 5) e separadores de ponta a
    ponta (`MenuFlyoutSeparatorThemePadding=0,4,0,4`; default do tema = 12 em cada
-   lado). **Diferenças restantes**: cor do separador no dark (Avalonia 128,128,128 —
-   `SystemControlForegroundBaseMediumLowBrush` — vs WinUI 61,61,61; o brush é global,
-   o override exigiria pincel por tema); card do flyout um pouco mais largo no
-   Avalonia (item "Novo" ~207 vs ~181 no WinUI) e chevron ">" desalinhado à direita
-   do texto do gesto ("Ctrl+N").
+   lado); **hover dos itens do flyout recuado das bordas do card** (medido no WinUI:
+   item a 4 px da borda esq / 3 px da dir; no Avalonia o item preenchia o card e o
+   hover ficava "colado na parede") via `Margin=4,0,4,0` no `Style Selector="MenuItem"`
+   — os itens da barra de menu têm Margin local e não são afetados (Arquivo/Editar
+   seguem 69×56×32 com recuo 4/8, reverificado) — compensado com padding horizontal
+   11→7 (`MenuFlyoutItemThemePaddingNarrow`): 4+7 = 11 mantém o texto e a largura no
+   lugar (troca neutra); **largura dos cards ≈ WinUI** (WinUI 189 px; Avalonia estava
+   207): `MenuInputGestureTextMargin` 24→12 e `MenuFlyoutItemChevronMargin` 12→6 —
+   descoberta mediada: a largura do card principal era determinada pelo item do
+   submenu "Abrir recente" (cujo item reserva 24+20 px de colunas de gesto/chevron
+   **vazias**, SharedSizeGroup do template) — 188+1 = 207; depois: card principal
+   **189 = WinUI** (exato), item do flyout a 17..198 no card 13..201 (recuo 4/3 =
+   WinUI), submenu 206→**194**. **Diferenças restantes**: cor do separador no dark
+   (Avalonia 128,128,128 — `SystemControlForegroundBaseMediumLowBrush` — vs WinUI
+   61,61,61; o brush é global, o override exigiria pincel por tema); o submenu
+   "Abrir recente" (194 px) ainda reserva ~26 px de colunas vazias de gesto/chevron
+   (estrutural: as colunas SharedSizeGroup do template do MenuItem ficam no layout
+   mesmo sem gesto/chevron; colapsá-las exigiria retheme do MenuItem — evitado para
+   não refazer o design); por isso o texto do gesto fica ~24 px da borda direita do
+   card no Avalonia vs ~13 px no WinUI (o tema do Avalonia compartilha a coluna do
+   chevron entre todos os itens; o WinUI não).
