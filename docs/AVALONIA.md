@@ -209,12 +209,28 @@ ainda não existe — ver Pendências.
    submenu "Abrir recente" (cujo item reserva 24+20 px de colunas de gesto/chevron
    **vazias**, SharedSizeGroup do template) — 188+1 = 207; depois: card principal
    **189 = WinUI** (exato), item do flyout a 17..198 no card 13..201 (recuo 4/3 =
-   WinUI), submenu 206→**194**. **Diferenças restantes**: cor do separador no dark
-   (Avalonia 128,128,128 — `SystemControlForegroundBaseMediumLowBrush` — vs WinUI
-   61,61,61; o brush é global, o override exigiria pincel por tema); o submenu
-   "Abrir recente" (194 px) ainda reserva ~26 px de colunas vazias de gesto/chevron
-   (estrutural: as colunas SharedSizeGroup do template do MenuItem ficam no layout
-   mesmo sem gesto/chevron; colapsá-las exigiria retheme do MenuItem — evitado para
-   não refazer o design); por isso o texto do gesto fica ~24 px da borda direita do
-   card no Avalonia vs ~13 px no WinUI (o tema do Avalonia compartilha a coluna do
-   chevron entre todos os itens; o WinUI não).
+   WinUI), submenu 206→**194**. **Texto do gesto a 13 px da borda do card = WinUI**: a borda direita da coluna de
+   gesto (IGT) fica recuada pela coluna do chevron (14 px, SharedSizeGroup reservada
+   em todos os itens), empurrando o gesto para ~24 px; corrigido com
+   `MenuInputGestureTextMargin=(29,0,-17,0)` — a margem direita negativa projeta o
+   gesto sobre o espaço vazio do chevron (relações medidas por pixel em dois pontos:
+   overflow = |dir|-5 e card = 177+esq+dir, logo esq+dir=12 mantém o card em 189
+   enquanto dir=-17 dá inset 13); nenhum item do app tem gesto+chevron juntos, não há
+   sobreposição. **Separadores mais claros/contrastados** (pedido do usuário; o tema
+   Fluent pinta 128,128,128 no dark — apagado ao lado do WinUI 61): um
+   `Style Selector="Separator"` em `Application.Styles` (precede o setter do
+   ControlTheme) usa o pincel estável `ThemeService.Separator`, mutado por tema em
+   `Apply` (dark 160,160,160 / light 140,140,140) — os únicos Separators do app estão
+   nos menus. **Diferenças restantes**: (a) o submenu "Abrir recente" (194 px) ainda
+   reserva ~26 px de colunas vazias de gesto/chevron (estrutural — as colunas
+   SharedSizeGroup do template do MenuItem ficam no layout sem conteúdo; colapsá-las
+   exigiria retheme do MenuItem, evitado para não refazer o design); (b) **fonte
+   "apagada" na Avalonia** (impressão do usuário, confirmada por medição): o mesmo
+   texto ("Abrir recente", 79 px de largura nos dois) tem luminância média de ink 171
+   / pico 212 na Avalonia vs 218 / pico 255 no WinUI — o ClearType do WinUI faz
+   overshoot além da cor nominal (pico 255), o rasterizador da Avalonia fica no
+   foreground (212) sem esse boost. O valor de cor é idêntico nos dois (212); a
+   diferença é de rasterização. Igualar exigiria empurrar o foreground da Avalonia
+   para perto de branco (~250) — clarearia todo o texto (inclusive o editor) e
+   desviaria do palette compartilhado fixado por `ThemeServiceTests` — pendente de
+   decisão do usuário.
