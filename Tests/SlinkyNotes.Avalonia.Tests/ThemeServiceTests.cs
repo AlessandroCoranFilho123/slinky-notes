@@ -160,4 +160,72 @@ public sealed class ThemeServiceTests : IDisposable
 
         window.Close();
     }
+
+    [AvaloniaFact]
+    public void DialogBrushes_FollowSystemGroups_NotTheAppPalette()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            // WinUI ContentDialog uses the system theme base (#202020/#F3F3F3),
+            // not the app palette - the Avalonia dialog brushes replicate that.
+            service.Apply(AppTheme.DarkDefault);
+            Assert.Equal(Color.FromArgb(255, 0x20, 0x20, 0x20), service.DialogCard.Color);
+            Assert.Equal(Colors.White, service.DialogForeground.Color);
+            Assert.Equal(13, service.DialogContentOverlay.Color.A);
+            Assert.Equal(77, service.DialogSmoke.Color.A);
+            Assert.Equal(102, service.DialogBorder.Color.A);
+
+            service.Apply(AppTheme.LightDefault);
+            Assert.Equal(Color.FromArgb(255, 0xF3, 0xF3, 0xF3), service.DialogCard.Color);
+            Assert.Equal(Color.FromArgb(228, 0, 0, 0), service.DialogForeground.Color);
+            Assert.Equal(255, service.DialogContentOverlay.Color.A);
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
+    [AvaloniaFact]
+    public void AccentButton_ForegroundKeepsAAContrast_InEveryTheme()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            foreach (AppTheme theme in Enum.GetValues<AppTheme>())
+            {
+                service.Apply(theme);
+                var ratio = SystemAccent.ContrastRatio(
+                    service.AccentButtonFill.Color,
+                    service.AccentButtonForeground.Color);
+                Assert.True(ratio >= 4.5, $"{theme}: contrast {ratio:F2}");
+            }
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
+    [AvaloniaFact]
+    public void AccentButton_FillDiffersBetweenLightAndDarkGroups()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            service.Apply(AppTheme.DarkDefault);
+            var dark = service.AccentButtonFill.Color;
+            service.Apply(AppTheme.LightDefault);
+            var light = service.AccentButtonFill.Color;
+            Assert.NotEqual(dark, light);
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
 }

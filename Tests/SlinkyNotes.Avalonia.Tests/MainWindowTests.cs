@@ -411,5 +411,54 @@ public sealed class MainWindowTests : AvaloniaUiTest
 
         Assert.Equal(1, window.OpenTabCount);
     }
+
+    // ----- In-window dialogs (ContentDialog parity) --------------------------
+
+    private void ClickTabCloseButton(MainWindow window)
+        => CloseButtonOf(Pills(window).Single()).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+    [AvaloniaFact]
+    public void DirtyTabClose_OpensTheDialogInsideTheMainWindowHost()
+    {
+        var window = ShowMainWindow();
+        window.ActiveNote!.Text = "alterado";
+
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+
+        var card = Assert.IsType<MessageDialog>(window.DialogHost.CurrentCard);
+        Assert.Equal("Alterações não salvas", card.TitleText.Text);
+
+        // Parity with the published WinUI app: ConfirmCloseNoteAsync treats the
+        // Close result (Cancelar/Esc) as "keep going", so the tab closes and the
+        // unsaved text is discarded; only DialogResult.None (light dismiss) or a
+        // failed save keeps it open. Asserted here so the port stays faithful.
+        card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Cancelar
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen);
+
+        Assert.Equal(0, window.OpenTabCount);
+    }
+
+    [AvaloniaFact]
+    public void OpenDialog_BlocksShortcutsBehindTheOverlay()
+    {
+        var window = ShowMainWindow();
+        window.ActiveNote!.Text = "alterado";
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+
+        // Ctrl+T must not reach the window while the modal is up.
+        Press(window, PhysicalKey.T, RawInputModifiers.Control);
+        Pump();
+        Assert.Equal(1, window.OpenTabCount);
+
+        var card = (MessageDialog)window.DialogHost.CurrentCard!;
+        card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen);
+    }
 }
 
