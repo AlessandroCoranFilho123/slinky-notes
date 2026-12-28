@@ -161,9 +161,9 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - **Empacotamento/CI**: `scripts/build-windows-package.ps1` (zip) e
   `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`); job
   `avalonia-linux` no `tests.yml`; job `avalonia` no `release.yml` publica os
-  pacotes junto com os MSIXbundle. Tamanhos locais: zip Windows 70,1 MB,
-  tar.gz Linux 101,6 MB. Script Linux não executado localmente (sem bash/WSL);
-  roda na CI.
+  pacotes junto com os MSIXbundle. Tamanhos locais: publish Linux 101,6 MB,
+  publish Windows 204,4 MB, zip Windows 70,1 MB. Script Linux não executado
+  localmente (sem bash/WSL): o tar.gz/`.deb` saem no job `avalonia-linux`.
 - **Smoke real (28/12, build `--no-incremental`)**: drag & drop de
   `arrastado.txt` do Explorer sobre o editor abriu a aba com o conteúdo
   (685 caracteres); zoom `Ctrl+=` 2× pitch 16,23 → 20,92 px (razão 1,289) e

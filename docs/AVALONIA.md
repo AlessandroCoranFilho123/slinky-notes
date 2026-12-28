@@ -141,10 +141,10 @@ original e restauram no `Dispose`.
   `linux-x64`) gera os pacotes Avalonia e a release do GitHub publica junto com
   os MSIXbundle do WinUI. `*.sh` usa EOL LF (`.gitattributes`).
 
-Tamanhos medidos no publish local (28/12/2026): Linux x64 101,6 MB
-(`tar.gz`), Windows x64 204,4 MB publicado, zip 70,1 MB (o zip comprime bem o
-runtime). Script Linux revisado e empacotado localmente só até onde o Windows
-permite (sem bash/WSL local); a execução de fato roda no job `avalonia-linux`.
+Medições locais (28/12/2026): Linux x64 publish **101,6 MB** (o script
+`build-linux-package.sh` não foi executado no Windows — sem bash/WSL local —,
+então o `tar.gz`/`.deb` são gerados no job `avalonia-linux`); Windows x64
+publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
 
 ## Evidência da verificação (26–28/12/2026, Windows 10 19045)
 
@@ -214,8 +214,9 @@ permite (sem bash/WSL local); a execução de fato roda no job `avalonia-linux`.
   (0xFFFFFFFF) (commit `36af244`).
 - **Memória**: ver [Plataformas](#plataformas) — WS ~158 MB (Avalonia) vs
   ~152 MB (WinUI); Private ~133 MB vs ~91 MB.
-- **Pacotes**: publish/testes locais (Windows zip 70,1 MB; Linux tar.gz 101,6 MB);
-  ver [Empacotamento e CI](#empacotamento-e-ci).
+- **Pacotes**: medições locais — Windows publish 204,4 MB / zip 70,1 MB; Linux
+  publish 101,6 MB (tar.gz/`.deb` gerados no job `avalonia-linux`); ver
+  [Empacotamento e CI](#empacotamento-e-ci).
 - **Armadilha do build incremental**: o build incremental do Avalonia pode
   manter binário obsoleto e mascarar mudanças (inclusive C#); antes de smoke ou
   medição, usar `dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release --no-incremental`.
