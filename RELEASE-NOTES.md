@@ -21,12 +21,16 @@ corpo curado pelo changelog automático (observado em v1.0.4).
 - **Impressão nativa** no Avalonia (Windows via `PrintDlgEx`/GDI; Linux via
   CUPS `lp`/`lpr`) com diálogo de orientação, margens e escala equivalente ao
   WinUI.
+- **Diálogos no estilo do WinUI**: confirmações e configurações aparecem como
+  overlays na janela principal (camada de smoke, cartão arredondado, botão padrão
+  com a cor de accent do sistema), com Enter/Esc e clique fora do cartão
+  funcionando como no `ContentDialog` do WinUI.
 - **Pacotes novos**: `SlinkyNotes-<versão>-win-x64.zip` (Windows,
   self-contained) e `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`
   (e `.deb` quando disponível), além dos MSIXbundle do app WinUI.
-- **Testes**: 70 testes headless de UI do Avalonia (incluindo `MainWindow`,
-  drag & drop e diálogo de impressão) e job de CI Linux que roda os testes e
-  empacota.
+- **Testes**: 82 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  drag & drop, diálogos in-window e diálogo de impressão) e job de CI Linux que
+  roda os testes e empacota.
 
 ## v1.0.23
 

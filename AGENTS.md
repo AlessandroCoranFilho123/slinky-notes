@@ -34,7 +34,8 @@ até a release Avalonia.
   sessão, recovery, arquivos recentes e tema). Referencia `SlinkyNotes.Core`.
 - `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma
   (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
-  customizada, strip de pills próprio, `NotePage`, `ThemeWindow`, `MessageDialog` +
+  customizada, strip de pills próprio, `NotePage`, `ThemeWindow`, `DialogHost` +
+  `MessageDialog`/`PrintSettingsDialog` (modais in-window, sem title bar própria) +
   `DialogCoordinator`, single-instancing por lock/pipe, `Printing/PrintService` +
   `WindowsPrintJob` (impressão nativa Win32/GDI e CUPS `lp`/`lpr`) e
   `PrintSettingsDialog`; `MainWindow` aceita `AppServices` injetado para testes.
@@ -43,11 +44,12 @@ até a release Avalonia.
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **70 testes** headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **82 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
-  `MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`, `MainWindow`
-  com `AppServices` injetado — startup/abas/menus/atalhos/sessão/fechamento/drag &
-  drop de arquivo pelo editor).
+  `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
+  dismiss, swallow de teclas), `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`,
+  `MainWindow` com `AppServices` injetado — startup/abas/menus/atalhos/sessão/
+  fechamento/drag & drop de arquivo pelo editor, diálogo no host da janela).
 - `Tests/SlinkyNotes.IntegrationTests/` — xUnit WinUI (`net10.0-windows10.0.19041.0`,
   sem `UseWinUI`): serviços de armazenamento WinRT reais contra pasta temporária
   isolada (recovery, sessão, arquivos recentes, código de texto). Não instancia
@@ -146,11 +148,12 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - **Avalonia com paridade (`docs/AVALONIA.md`)**: `SlinkyNotes.Core` extraído
   (416/416), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
-  separadores sutis, foreground escuro elevado a 240). Testes headless
-  **70/70** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
-  `MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog` e
-  `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
-  fechamento, drag & drop de arquivo pelo editor).
+  separadores sutis, foreground escuro elevado a 240, diálogos como modais
+  in-window sem chrome com accent do sistema). Testes headless
+  **82/82** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`
+  e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
+  fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
 - **Impressão nativa** (Avalonia 12 não tem API de impressão):
   `Printing/PrintService` + `WindowsPrintJob` (`PrintDlgExW` + GDI/Consolas,
   orientação via `ResetDCW`), `UnixPrintJob` (CUPS `lp`/`lpr`), paginação
