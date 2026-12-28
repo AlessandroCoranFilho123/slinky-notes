@@ -17,7 +17,7 @@ Este documento é o checklist de execução da revisão dos problemas levantados
 
 - [x] **5. Busca:** preservar foco no campo durante busca incremental; falta apenas validação UI automatizada.
 - [x] **9. Impressão:** foreground explícito, paginação sem margem duplicada e quebra de palavras longas, com testes puros.
-- [x] **11. Foco e cliques:** edição, seleção de palavras, caret e navegação por Tab preservados; cobertura pura e roteiro em `SMOKE-UI.md` adicionados. A execução visual continua pendente no critério de conclusão.
+- [x] **11. Foco e cliques:** edição, seleção de palavras, caret e navegação por Tab preservados; cobertura pura e roteiro em `SMOKE-UI.MD` adicionados. A execução visual continua pendente no critério de conclusão.
 - [x] **12. Tipos de arquivo:** abertura ampla para documentos de texto e opções alinhadas no `Save As`.
 - [x] **14. Atalhos:** adicionados os códigos OEM do `+`/`-` principal, `NumberPad0`, `Ctrl+W` e `Ctrl+Shift+S`, com bloqueio durante confirmação de fechamento.
 - [x] **16. Diálogo de fechamento (defeito encontrado no smoke de 28/10):** `Ctrl+W` com confirmação aberta lançava `0x80000019` ("Only a single ContentDialog can be open at any time"). Corrigido com bloqueio compartilhado `contentDialogOpen` em todos os `ShowAsync` (`ConfirmCloseNoteAsync`, `ShowInfoDialogAsync`) e guardas nos aceleradores `Ctrl+S`, `Ctrl+Shift+S` e `Ctrl+W`. Reprodução pós-fix no app instalado: segundo `Ctrl+W` ignorado, sem entrada nova no `crash.log` e cancelamento preservando a aba.
@@ -25,7 +25,7 @@ Este documento é o checklist de execução da revisão dos problemas levantados
 ## Acessibilidade e qualidade visual
 
 - [x] **10. Contraste:** testes para superfície, texto com opacidade efetiva e accent; opacidades ajustadas para cumprir AA.
-- [x] **11. Indicador de foco:** confirmado visualmente nos cinco temas em 29/10/2026 — com correção: o indicador original (borda da `TextBox`) era sobrescrito pelos visual states e nunca renderizava; substituído por `Rectangle` dedicado (`FocusUnderline`) que aparece só com foco de teclado. Evidência: 1184 pixels accent por tema na faixa inferior, ver `SMOKE-TESTES-2026-10-28.md` (seção 29/10).
+- [x] **11. Indicador de foco:** confirmado visualmente nos cinco temas em 29/10/2026 — com correção: o indicador original (borda da `TextBox`) era sobrescrito pelos visual states e nunca renderizava; substituído por `Rectangle` dedicado (`FocusUnderline`) que aparece só com foco de teclado. Evidência: 1184 pixels accent por tema na faixa inferior, ver `SMOKE-TESTES-2026-10-28.MD` (seção 29/10).
 
 ## Build, documentação e higiene
 
@@ -40,9 +40,9 @@ Este documento é o checklist de execução da revisão dos problemas levantados
 
 ## Critério de conclusão
 
-- [x] `dotnet test` aprovado com todos os testes novos (72/72 em 28/10/2026, ver `SMOKE-TESTES-2026-10-28.md`).
+- [x] `dotnet test` aprovado com todos os testes novos (72/72 em 28/10/2026, ver `SMOKE-TESTES-2026-10-28.MD`).
 - [x] Build Release do app aprovado para pelo menos x64, sem depender de arquivos ignorados.
 - [x] Build/publicação com trimming aprovado ou trimming removido deliberadamente: produção fica sem trimming por usar JSON baseado em reflexão (`PublishTrimmed=False` no `.csproj`); CI mantém build trimmed apenas como diagnóstico.
 - [x] Testes de persistência, concorrência, contraste e paginação executados.
-- [x] Smoke test UI executado em 28–29/10/2026: roteiro de `SMOKE-UI.md` coberto por automação (UIA + SendInput + capturas de tela) e verificação visual por pixel — digitação, cliques, busca, atalhos (incl. numpad), diálogos nativos abrir/cancelar, isolamento de processos, recovery pós-kill determinístico e cinco temas com indicador de foco. Registros completos em `SMOKE-TESTES-2026-10-28.md`.
+- [x] Smoke test UI executado em 28–29/10/2026: roteiro de `SMOKE-UI.MD` coberto por automação (UIA + SendInput + capturas de tela) e verificação visual por pixel — digitação, cliques, busca, atalhos (incl. numpad), diálogos nativos abrir/cancelar, isolamento de processos, recovery pós-kill determinístico e cinco temas com indicador de foco. Registros completos em `SMOKE-TESTES-2026-10-28.MD`.
 - [x] Commits separados por grupo funcional, com documentação atualizada e `git status` revisado.

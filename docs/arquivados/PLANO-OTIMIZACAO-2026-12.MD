@@ -1,17 +1,22 @@
 # Auditoria de otimizações
 
+> Registro histórico: plano completo (10 análises + Fases 1–6, todas concluídas
+> em 12/12/2026) com o progresso por fase. Os itens que continuaram em aberto
+> migraram para [`../TODO.MD`](../TODO.MD); os relatórios de cada fase ficam em
+> `docs/desempenho/` e `docs/correcoes/`.
+
 Abaixo foram listados 10 análises que precisam ser realizadas em lotes. 
 
 ## Progresso
 
 | Fase | Estado | Relatório |
 |---|---|---|
-| 1 — Baseline e diagnóstico | ✅ concluída (10/12) | [`DESEMPENHO-PROFILING-2026-12-10.md`](desempenho/DESEMPENHO-PROFILING-2026-12-10.md) |
-| 2 — Análise estática | ✅ concluída (11/12) | [`ANALISE-ESTATICA-2026-12-11.md`](desempenho/ANALISE-ESTATICA-2026-12-11.md) |
-| 3 — Profiling (memória/heap dump, armazenamento) | ✅ concluída (11/12) | [`PROFILING-MEMORIA-2026-12-11.md`](desempenho/PROFILING-MEMORIA-2026-12-11.md) — **leak confirmado**: ~105–123 MB retidos por abrir/fechar de aba de 10 MB (gerenciado via `PropertyChanged` nunca removido + nativo WinRT/DWrite) |
-| 4 — Testes avançados (stress/soak/fuzz/concorrência) | ✅ concluída (12/12) | [`TESTES-AVANCADOS-2026-12-12.md`](desempenho/TESTES-AVANCADOS-2026-12-12.md) — fuzz headless 252 casos (commit 4cbb169) + fuzz E2E 11 cenários (11/11 PASS; armadilha de build `0xc000027b`/`0x39dce5` corrigida com rebuild `--no-incremental`); resta soak prolongado e WinDbg (sem cdb na máquina) |
-| 5 — Otimização | ✅ concluída (12/12) | **leak corrigido** (F1–F3: [`FIX-LEAK-MEMORIA-2026-12-11.md`](correcoes/FIX-LEAK-MEMORIA-2026-12-11.md)); A1–A3 da estática corrigidos ([`ANALISE-ESTATICA-2026-12-11.md`](desempenho/ANALISE-ESTATICA-2026-12-11.md)): `Paste()` virou `async Task` com try/catch, 49 violações de formatação zeradas via `dotnet format`, `.editorconfig` adicionado; pacotes de teste atualizados (Test.Sdk 18.13, xunit.runner 4.0.2) |
-| 6 — Validação pós-otimização | ✅ concluída (12/12) | [`VALIDACAO-POS-OTIMIZACAO-2026-12-12.md`](desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.md) — benchmarks da Fase 1 repetidos; sem regressão; 416/416 testes aprovados; build limpo; 0 violações de formatação; 0 pacotes vulneráveis |
+| 1 — Baseline e diagnóstico | ✅ concluída (10/12) | [`DESEMPENHO-PROFILING-2026-12-10.MD`](../desempenho/DESEMPENHO-PROFILING-2026-12-10.MD) |
+| 2 — Análise estática | ✅ concluída (11/12) | [`ANALISE-ESTATICA-2026-12-11.MD`](../desempenho/ANALISE-ESTATICA-2026-12-11.MD) |
+| 3 — Profiling (memória/heap dump, armazenamento) | ✅ concluída (11/12) | [`PROFILING-MEMORIA-2026-12-11.MD`](../desempenho/PROFILING-MEMORIA-2026-12-11.MD) — **leak confirmado**: ~105–123 MB retidos por abrir/fechar de aba de 10 MB (gerenciado via `PropertyChanged` nunca removido + nativo WinRT/DWrite) |
+| 4 — Testes avançados (stress/soak/fuzz/concorrência) | ✅ concluída (12/12) | [`TESTES-AVANCADOS-2026-12-12.MD`](../desempenho/TESTES-AVANCADOS-2026-12-12.MD) — fuzz headless 252 casos (commit 4cbb169) + fuzz E2E 11 cenários (11/11 PASS; armadilha de build `0xc000027b`/`0x39dce5` corrigida com rebuild `--no-incremental`); resta soak prolongado e WinDbg (sem cdb na máquina) |
+| 5 — Otimização | ✅ concluída (12/12) | **leak corrigido** (F1–F3: [`FIX-LEAK-MEMORIA-2026-12-11.MD`](../correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD)); A1–A3 da estática corrigidos ([`ANALISE-ESTATICA-2026-12-11.MD`](../desempenho/ANALISE-ESTATICA-2026-12-11.MD)): `Paste()` virou `async Task` com try/catch, 49 violações de formatação zeradas via `dotnet format`, `.editorconfig` adicionado; pacotes de teste atualizados (Test.Sdk 18.13, xunit.runner 4.0.2) |
+| 6 — Validação pós-otimização | ✅ concluída (12/12) | [`VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD`](../desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD) — benchmarks da Fase 1 repetidos; sem regressão; 416/416 testes aprovados; build limpo; 0 violações de formatação; 0 pacotes vulneráveis |
 
 
 

@@ -1,0 +1,14 @@
+# Rodadas do roteiro de smoke — Slinky Notes
+
+Registro histórico das rodadas do [`SMOKE-UI.MD`](../SMOKE-UI.MD) (datas,
+versões e evidências). O roteiro ativo com o status por item fica na raiz de
+`docs/`.
+
+| Data | Versão do Windows | Arquitetura | Commit/pacote | Resultado | Falhas e evidências |
+|---|---|---|---|---|---|
+| 28/10/2026 | 10.0.19045 | x64 | pacote `…_1xsa4dc8b90qj` (dev, commits até `68a0f52`) | Executado em parte (automação UIA) | 15 PASS; zoom numpad e cenários visuais/manuais pendentes; defeito `Ctrl+W` com diálogo aberto — ver `SMOKE-TESTES-2026-10-28.MD` |
+| 29/10/2026 | 10.0.19045 | x64 | pacote dev pós-fix de foco | Roteiro completo (UIA + SendInput + capturas) | Clipes/numpad/diálogos/recovery 5.5/paletas PASS; indicador de foco não renderizava — corrigido com `FocusUnderline` e revalidado nos cinco temas — ver `SMOKE-TESTES-2026-10-28.MD` (seção 29/10) |
+| 10/11/2026 | 10.0.19045 | x64 | pacote dev 1.0.7.0 | Itens 5.6 (tema entre janelas) e 6.1 (associação) validados por E2E automatizado | Tema: `Tests/automation/theme-sync.ps1` — A/B sincronizadas pixel-exato (`FFFFFF` → `1E1E1E`). Associação: `ShellExecuteEx` + ProgId `AppXhawrr43…` abriu o `.txt` em aba (título `slinkynotes-fua-teste.txt - SlinkyNotes`); causa raiz e rota em `docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`. Demais itens do roteiro pendentes de rodada completa |
+| 11/11/2026 | 10.0.19045 | x64 | pacote dev 1.0.8.0 | Item 4.x (tooltip de acelerador) validado por E2E automatizado | `Tests/automation/accelerators.ps1`: 457 px no 1.0.7.0 (tooltip visível) → 0 px no 1.0.8.0 (corrigido), atalhos vivos no mesmo script; `theme-sync.ps1` PASS como regressão. Causa raiz em `docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD` |
+| 11/11/2026 | 10.0.19045 | x64 | pacote dev 1.0.9.0 | Item 1.0 (barra de status) validado por E2E automatizado com fotos | `Tests/automation/statusbar.ps1`: 6 cenários PASS (novo doc, digitação, LF, Windows-1252, >2 MB, tema escuro), fotos em `docs/smoke-fotos/2026-11-11/`; `theme-sync.ps1` PASS como regressão |
+| 20/11/2026 | 10.0.19045 | x64 | pacote dev 1.0.12.0 (pincéis estáveis + fix do "x" selecionada) | Itens 6.x (tema) validados por matriz 5×5 automatizada com hovers reais | `Tests/automation/tab-hover.ps1` (v2: geometria UIA + `mouse_event`/WM_POINTER + 3 abas garantidas): 25/25 transições PASS — header não-sel hover = cor de hover, "x" mistura com o header nos estados, hover do "x" = cor de hover, pós-leave = fundo da aba (±5), "+" e strip corretos, 0 px azul-sistema, 0 px resíduo (fotos `docs/smoke-fotos/2026-11-20/`); `theme-sync.ps1` PASS (pixel-exato); 104 headless PASS. Design + armadilhas em `docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD` |

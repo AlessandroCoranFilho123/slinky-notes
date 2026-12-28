@@ -81,7 +81,7 @@ comportamento correto (M7).
 2. **Ícone na barra de tarefas**: desatualizado — os assets `targetsize-16/32/48/256`
    e `altform-unplated` correspondentes JÁ EXISTEM em `Assets/`.
 3. **Distribuição/README**: desatualizado — README tem seção de instalação com
-   certificado e script; `docs/INSTALACAO-MSIX.md` documenta causas raiz; release
+   certificado e script; `docs/INSTALACAO-MSIX.MD` documenta causas raiz; release
    workflow existe e foi verificado (v1.0.3/v1.0.4).
 4. **Dependabot, rotação do crash.log, contadores de busca, associação de arquivo,
    barra de status, Ctrl+Y/roda**: melhorias futuras legítimas — mantidas na lista

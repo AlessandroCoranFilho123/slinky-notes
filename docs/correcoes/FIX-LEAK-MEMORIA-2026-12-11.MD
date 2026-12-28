@@ -1,7 +1,7 @@
 # Correção do vazamento de memória — SlinkyNotes 1.0.23.0 (2026-12-11)
 
 Correção do leak confirmado em
-[`docs/desempenho/PROFILING-MEMORIA-2026-12-11.md`](../desempenho/PROFILING-MEMORIA-2026-12-11.md):
+[`docs/desempenho/PROFILING-MEMORIA-2026-12-11.MD`](../desempenho/PROFILING-MEMORIA-2026-12-11.MD):
 cada abrir/fechar de aba com arquivo retinha ~105–123 MB para sempre.
 
 ---

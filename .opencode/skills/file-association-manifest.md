@@ -59,7 +59,7 @@ Get-AppxPackageManifest -Name '46cebc95-b2f1-4e6a-819f-0227204d1c62' |
 
 | Limitação | Motivo | Workaround |
 |---|---|---|
-| `.bat`/`.cmd` não associáveis | MakeAppx rejeita | Item de contexto próprio (pendente em `PENDENCIAS.md`) |
+| `.bat`/`.cmd` não associáveis | MakeAppx rejeita | Item de contexto próprio (pendente em `PENDENCIAS.MD`) |
 | Verbo **Editar** = Notepad | Windows registra em `SystemFileAssociations` | Não contornável por pacote MSIX |
 | `UserChoice` não automatizável | Protegido por hash pelo sistema | Usuário define nas Configurações → Aplicativos padrão |
 
@@ -71,6 +71,6 @@ Get-AppxPackageManifest -Name '46cebc95-b2f1-4e6a-819f-0227204d1c62' |
 
 ## Histórico
 
-- Associação `.txt` funcionando desde 10/11/2026 (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md`).
-- Lista ampliada para tipos de texto/configuração/código em 08/12/2026 (`docs/correcoes/FIXES-2026-12-08.md`).
+- Associação `.txt` funcionando desde 10/11/2026 (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`).
+- Lista ampliada para tipos de texto/configuração/código em 08/12/2026 (`docs/correcoes/FIXES-2026-12-08.MD`).
 - Script `scripts/Remove-StaleSlinkyNotesOpenWith.ps1` limpa entradas antigas do `.exe` avulso.

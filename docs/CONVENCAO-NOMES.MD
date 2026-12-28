@@ -144,7 +144,7 @@ O nome de exibição tem espaço; diretório, namespaces, executável e paths N�
 ## 7. Documentação
 
 - [ ] README (título e prosa)
-- [ ] `docs/README.md` (índice completo)
+- [ ] `docs/README.MD` (índice completo)
 - [ ] `AGENTS.md` / `CLAUDE.md`
 - [ ] `RELEASE-NOTES.md`
 - [ ] CHANGELOG

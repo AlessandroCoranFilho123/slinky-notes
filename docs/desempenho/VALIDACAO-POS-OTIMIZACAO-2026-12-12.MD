@@ -1,6 +1,6 @@
 # Validação pós-otimização — Fase 6 (2026-12-12)
 
-Objetivo: repetir benchmarks da Fase 1 (baseline, `DESEMPENHO-PROFILING-2026-12-10.md`) para
+Objetivo: repetir benchmarks da Fase 1 (baseline, `DESEMPENHO-PROFILING-2026-12-10.MD`) para
 confirmar que não houve regressão de desempenho após as correções da Fase 5 (A1–A3, R3) e
 que o aplicativo continua estável.
 

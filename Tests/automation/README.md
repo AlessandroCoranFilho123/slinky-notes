@@ -1,8 +1,8 @@
-﻿# Automação de interface — SlinkyNotes
+# Automação de interface — SlinkyNotes
 
 Scripts de validação de interface executados contra o **pacote de desenvolvimento
 instalado** (família `46cebc95-…_1xsa4dc8b90qj`). Requisitos: Windows com o pacote
-instalado (`Add-AppxPackage` — ver `docs/INSTALACAO-MSIX.md`), PowerShell 5.1
+instalado (`Add-AppxPackage` — ver `docs/INSTALACAO-MSIX.MD`), PowerShell 5.1
 (nativo do Windows), resolução com a janela visível.
 
 ## Isolamento — o que cada script toca de fato

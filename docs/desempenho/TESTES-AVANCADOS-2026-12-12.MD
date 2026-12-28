@@ -6,7 +6,7 @@
 
 ## Resumo executivo
 
-A Fase 4 do plano de otimização (`docs/TODO.md`) foi executada. Os testes de fuzz headless (unidade) e o fuzz E2E de ativação passaram em todos os cenários críticos, exceto um cenário de recovery afetado pela conhecida **armadilha de build do XamlCompiler** (`0xc000027b`, offset `0x39dce5`), que não é bug de código. Nenhum regressão funcional foi encontrada.
+A Fase 4 do plano de otimização (`docs/TODO.MD`) foi executada. Os testes de fuzz headless (unidade) e o fuzz E2E de ativação passaram em todos os cenários críticos, exceto um cenário de recovery afetado pela conhecida **armadilha de build do XamlCompiler** (`0xc000027b`, offset `0x39dce5`), que não é bug de código. Nenhum regressão funcional foi encontrada.
 
 ## O que foi executado
 
@@ -66,7 +66,7 @@ Inicialmente o cenário 11 falhava: após "Restaurar", o editor reportava 0 char
 
 O crash `0xc000027b` / offset `0x39dce5` no `Microsoft.UI.Xaml.dll` (dump `SlinkyNotes.exe.18832.dmp` durante este run) permanece como a **armadilha de build** já documentada no `AGENTS.md` — não é bug de código do SlinkyNotes. Todos os 11 cenários passaram mesmo com o dump aparecendo (o crash ocorre fora dos caminhos funcionais testados, possivelmente durante encerramento). Não há `cdb.exe`/`windbg.exe` na máquina para análise WinDbg; a análise foi feita por Event Log + código.
 
-## O que ainda não foi feito da Fase 4 (escopo original do TODO.md)
+## O que ainda não foi feito da Fase 4 (escopo original do TODO.MD)
 
 - **Soak test prolongado (12–24 h):** não executado. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
 - **Análise com WinDbg dos dumps do WER:** não possível — não há `cdb.exe`/`windbg.exe` instalado na máquina. Análise feita por Event Log + código (caminho `RestoreFromSnapshot` → `TryReattachSavedFileAsync` → `AddNoteTab` em `MainWindow.xaml.cs:400-451`).
@@ -87,7 +87,7 @@ O crash `0xc000027b` / offset `0x39dce5` no `Microsoft.UI.Xaml.dll` (dump `Slink
 
 O crash `0xc000027b` / `0x39dce5` no `Microsoft.UI.Xaml.dll` permanece como a **armadilha de build** conhecida (não bug de código do SlinkyNotes). Não há `cdb.exe`/`windbg.exe` na máquina para análise WinDbg; a análise foi feita por Event Log + código-fonte.
 
-O que ainda não foi feito da Fase 4 (escopo original do TODO.md):
+O que ainda não foi feito da Fase 4 (escopo original do TODO.MD):
 - **Soak test prolongado (12–24 h):** não executado. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
 - **Análise com WinDbg dos dumps do WER:** não possível — não há `cdb.exe`/`windbg.exe` instalado na máquina.
 - **Testes de concorrência:** não executados separadamente (cobertos indiretamente pelo cenário 8/9 do fuzz E2E).

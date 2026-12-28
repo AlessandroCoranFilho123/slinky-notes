@@ -206,7 +206,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   em vez de criar uma janela nova por arquivo (single-instancing com
   redirecionamento via AppLifecycle). **Nova janela** (menu Arquivo) continua
   funcionando e criando janelas de propósito
-  (`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.md`).
+  (`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`).
 
 ## v1.0.9
 
@@ -227,7 +227,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   parado sobre uma área sem controles (barra de título, margens) exibia a tooltip
   do acelerador ali. A tooltip foi suprimida (`KeyboardAcceleratorPlacementMode=
   "Hidden"`) sem alterar nenhum atalho. Causa raiz e evidência:
-  `docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.md`.
+  `docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`.
 
 ## v1.0.7
 
@@ -237,7 +237,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   arquivo do Explorer abre a aba com o documento. A causa raiz do bloqueio anterior
   não era o empacotador — o contêiner sob `<Application>` deve ser `<Extensions>`
   (namespace foundation) e o arquivo chega via `FileActivatedEventArgs`, não via
-  linha de comando (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md`).
+  linha de comando (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`).
 - **Barra de status do editor** (canto inferior direito): posição do caret (Ln/Col),
   codificação e fim de linha do arquivo. Documentos acima de 2 MB mostram só
   codificação/fim de linha para não custar O(n) por tecla.
@@ -271,7 +271,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
 - A associação de arquivos por duplo clique (abrir .txt do Explorer) ainda não
   funcionava nesta versão; a investigação concluída na v1.0.7 mostrou que a
   hipótese do empacotador descartar extensões `uap:` estava errada
-  (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md`).
+  (`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`).
 
 ## v1.0.5
 
@@ -311,7 +311,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   determinísticos de corrida/sessão/recovery contra pasta de estado real isolada
   (386 testes headless + 8 de integração, todos verdes no .NET 10).
 - Auditoria de codificações, arquivos grandes, stress e segurança registrada em
-  `docs/auditorias/QA-2026-10-30.md`.
+  `docs/auditorias/QA-2026-10-30.MD`.
 
 ## v1.0.4
 
@@ -323,7 +323,7 @@ corpo curado pelo changelog automático (observado em v1.0.4).
 
 - Correção do indicador de foco por teclado (era sobrescrito pelos visual states) e
   do diálogo duplo; smoke UI completo (28–29/10) com 20+ cenários validados;
-  instalação MSIX com causas raiz documentadas (`docs/INSTALACAO-MSIX.md`).
+  instalação MSIX com causas raiz documentadas (`docs/INSTALACAO-MSIX.MD`).
 
 ## v1.0.2
 

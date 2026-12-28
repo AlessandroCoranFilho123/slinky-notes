@@ -33,9 +33,9 @@ símbolos) e não afeta o aplicativo.
 
 ## Instalação MSIX e lançamento (complemento da mesma data)
 
-O bloqueio registrado em `SMOKE-TESTES-2026-10-22.md` foi resolvido no mesmo dia
+O bloqueio registrado em `SMOKE-TESTES-2026-10-22.MD` foi resolvido no mesmo dia
 28/10, com diagnóstico pelo log de eventos do AppX. Resumo (detalhes e causas raiz
-em [`INSTALACAO-MSIX.md`](../INSTALACAO-MSIX.md)):
+em [`INSTALACAO-MSIX.MD`](../INSTALACAO-MSIX.MD)):
 
 1. Build assinado com a receita da CI (`WindowsAppSDKSelfContained=true` +
    `PackageCertificateThumbprint` do certificado local `CN=Alessandro`).
@@ -54,7 +54,7 @@ Executados no app instalado, via Windows UI Automation + SendKeys do PowerShell 
 (scripts efêmeros em `%TEMP%`, sem alteração do repositório). Onde o roteiro pede
 observação visual (contraste, indicador de foco), ficou pendente.
 
-| Cenário (`SMOKE-UI.md`) | Resultado | Evidência |
+| Cenário (`SMOKE-UI.MD`) | Resultado | Evidência |
 |---|---|---|
 | 1.1 Digitar sem clicar após abrir | PASS | texto digitado direto no editor |
 | 1.2 Múltiplas linhas com `Enter` | PASS | `ValuePattern` devolve `\r` (cód. 13) entre linhas — o WinUI reporta CR, não CRLF |
@@ -106,7 +106,7 @@ Executados com `SendInput` (cliques/teclas reais) + UIA + capturas de tela
 (`PrintWindow`/`CopyFromScreen`) analisadas por pixel. Mesmo app instalado, pacote
 recompilado após a correção do indicador de foco (abaixo).
 
-| Cenário (`SMOKE-UI.md`) | Resultado | Evidência |
+| Cenário (`SMOKE-UI.MD`) | Resultado | Evidência |
 |---|---|---|
 | 1.2 Clique posiciona o caret (linha 2, digitar `X`) | PASS | 'X' inserido no ponto clicado ('meio Xda linha dois') |
 | 1.3 Duplo clique seleciona só a palavra | PASS | `Ctrl+C` após duplo clique devolveu 'palavra ' (apenas a palavra clicada, com o separador) |

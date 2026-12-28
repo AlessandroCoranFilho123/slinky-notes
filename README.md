@@ -6,7 +6,7 @@
 
 Um editor de texto leve para Windows, feito com WinUI 3. Nasceu da vontade de ter algo do tamanho e da simplicidade do Bloco de Notas clássico, com suporte nativo a `.txt` e abas, em vez de uma janela por arquivo.
 
-A reescrita multiplataforma em **Avalonia UI 12.2.2** (Windows e Linux, mesmo código-fonte, compartilhando `SlinkyNotes.Core`) preserva a aparência e o comportamento do app WinUI e está pronta para publicação com pacotes próprios; o app WinUI 3 continua sendo o produto publicado até a release dessa versão. Detalhes técnicos e evidências: [`docs/AVALONIA.md`](docs/AVALONIA.md).
+A reescrita multiplataforma em **Avalonia UI 12.2.2** (Windows e Linux, mesmo código-fonte, compartilhando `SlinkyNotes.Core`) preserva a aparência e o comportamento do app WinUI e está pronta para publicação com pacotes próprios; o app WinUI 3 continua sendo o produto publicado até a release dessa versão. Detalhes técnicos e evidências: [`docs/AVALONIA.MD`](docs/AVALONIA.MD).
 
 ![Janela principal do Slinky Notes: abas, superfície de edição e barra de status](docs/assets/readme/editor-claro.png)
 
@@ -77,17 +77,17 @@ No Windows, execute `instalar-slinkynotes.bat` na raiz do repositório. O script
 
 Para apenas gerar o pacote sem instalar, execute `instalar-slinkynotes.bat --build-only`. O arquivo será criado em `SlinkyNotes/AppPackages`.
 
-Se a instalação falhar, consulte [`docs/INSTALACAO-MSIX.md`](docs/INSTALACAO-MSIX.md): ele mapeia os erros do AppX (confiança de certificado, conflito de identidade entre builds locais e de release) às causas raiz verificadas e à receita de instalação que funciona. Orientação de trabalho para agentes de IA está em [`AGENTS.md`](AGENTS.md).
+Se a instalação falhar, consulte [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD): ele mapeia os erros do AppX (confiança de certificado, conflito de identidade entre builds locais e de release) às causas raiz verificadas e à receita de instalação que funciona. Orientação de trabalho para agentes de IA está em [`AGENTS.md`](AGENTS.md).
 
 O certificado de desenvolvimento é criado ou reutilizado no armazenamento do usuário atual (`CN=Alessandro`) e não é enviado para nenhum lugar. O script usa um certificado compatível com assinatura de pacotes, registra-o em `TrustedPeople` por meio do instalador de desenvolvimento do Windows e pode solicitar confirmação do UAC. Se o Windows bloquear sideloading, habilite o **Modo de Desenvolvedor** em **Configurações → Sistema → Para desenvolvedores**.
 
 Durante a instalação local, o certificado autoassinado é registrado em
 `TrustedPeople` do computador para que o Windows aceite a assinatura do MSIX
 (`Root` não é necessário — comprovado por experimento em
-[`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md)).
+[`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD)).
 Esse certificado é apenas de desenvolvimento; não é usado nos pacotes de distribuição.
 
-Para instalar um pacote publicado, baixe na [release mais recente](https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest) o `.msixbundle`, `SlinkyNotes-Release.cer` e `Install-SlinkyNotes.ps1` na mesma pasta. Execute `Install-SlinkyNotes.ps1` e aceite o UAC: ele valida que o certificado é o signatário do pacote, registra-o em `TrustedPeople` (não em `Root` — comprovado suficiente para MSIX; ver `docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md`), remove somente o pacote de identidade do Slinky Notes e instala.
+Para instalar um pacote publicado, baixe na [release mais recente](https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest) o `.msixbundle`, `SlinkyNotes-Release.cer` e `Install-SlinkyNotes.ps1` na mesma pasta. Execute `Install-SlinkyNotes.ps1` e aceite o UAC: ele valida que o certificado é o signatário do pacote, registra-o em `TrustedPeople` (não em `Root` — comprovado suficiente para MSIX; ver `docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD`), remove somente o pacote de identidade do Slinky Notes e instala.
 Para a versão Avalonia, use o `.zip` para Windows (extraia e execute `SlinkyNotes.exe`) ou o `tar.gz`/`.deb` para Linux (extraia e execute `install.sh`, ou instale o `.deb`).
 Para removê-lo, abra `certmgr.msc` ou o Gerenciador de Certificados do computador e
 remova os certificados `CN=Alessandro` que foram criados para o Slinky Notes.
@@ -137,7 +137,7 @@ O `Package.appxmanifest` pede a capability `runFullTrust`. Isso é esperado: é 
 ## Contribuições
 
 Para a auditoria completa da arquitetura, decisões pendentes, testes, CI e histórico
-de implementação, consulte [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md).
+de implementação, consulte [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD).
 
 Este é um projeto pessoal — código aberto para leitura e uso, mas **não estou aceitando pull requests** no momento. Issues relatando bugs são bem-vindas, só não esperem PR de correção sendo aceito.
 

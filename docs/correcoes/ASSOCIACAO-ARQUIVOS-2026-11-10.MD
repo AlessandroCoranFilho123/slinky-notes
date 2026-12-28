@@ -73,7 +73,7 @@ app abria "Sem título". O arquivo chega pelo contrato de ativação empacotada:
   a aba ativa).
 - Regressão: 86 testes headless + 8 de integração verdes; CodeQL sem alertas.
 - Duplo clique manual no Explorer segue como item do smoke visual
-  (`docs/SMOKE-UI.md`) — o E2E acima usa a mesma rota de shell.
+  (`docs/SMOKE-UI.MD`) — o E2E acima usa a mesma rota de shell.
 
 ## Atualização (08/12/2026): tipos de texto além do `.txt`
 
@@ -82,4 +82,4 @@ configuração e código mais comuns (`.json`, `.md`, `.xml`, `.yaml`, `.ps1`, `
 `.cs`, `.sql`, `.sln`, `.gitignore`, etc.), para que o SlinkyNotes apareça em
 **Abrir com** e possa ser escolhido como padrão. Detalhes, limitações do verbo
 **Editar** e a rejeição de `.bat`/`.cmd` pelo MakeAppx estão em
-[`FIXES-2026-12-08.md`](FIXES-2026-12-08.md).
+[`FIXES-2026-12-08.MD`](FIXES-2026-12-08.MD).

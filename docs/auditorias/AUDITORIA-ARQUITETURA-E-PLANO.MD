@@ -1,4 +1,4 @@
-﻿# Auditoria de arquitetura, implementação e plano do SlinkyNotes
+# Auditoria de arquitetura, implementação e plano do SlinkyNotes
 
 ## 1. Escopo
 
@@ -381,21 +381,21 @@ O script `instalar-slinkynotes.bat`:
 > **Fechamento de 29/10/2026 — todos os itens resolvidos.** Os comportamentos de
 > referência do Bloco de Notas foram definidos por experimento no `notepad.exe`
 > clássico desta máquina (automação real; evidências e medidas em
-> `DESEMPENHO-E-TAMANHO.md`, seção "Comportamentos de referência").
+> `DESEMPENHO-E-TAMANHO.MD`, seção "Comportamentos de referência").
 
 1. ~~"Nova janela": novo processo ou múltiplas janelas?~~ **Resolvido: novo processo** (Notepad clássico abre 2 processos para 2 janelas — confirmado por medição; implementado e validado com isolamento de sessão/recovery por PID).
 2. ~~Reconexão automática do recovery ao arquivo original.~~ **Resolvido: implementada** (`RecoverySnapshot.FileToken` + `Note.TryReattachSavedFileAsync` via FutureAccessList; validado ponta a ponta — kill → Restaurar → aba volta com o nome do arquivo e Ctrl+S grava no original). Paridade com o modelo de recuperação do Notepad moderno.
 3. ~~Política para arquivo modificado externamente.~~ **Resolvido: sobrescrita silenciosa, sem recarga/aviso** (comportamento observado no Notepad: buffer local vence). Sem watcher/polling — preserva CPU ociosa 0%.
 4. ~~Suporte oficial a Windows-1252.~~ **Resolvido: round-trip oficial** — `SaveAsync` preserva a codificação detectada (1252 incluído), como o ANSI do Notepad; sem seletor manual de codificação (diferença deliberada de escopo).
 5. ~~Desfazer até o conteúdo salvo limpa `IsDirty`?~~ **Resolvido: não — flag pegajoso**, paridade com o Notepad clássico (evidência: após salvar 'abcd', undo para 'abc' e fechar, o título permaneceu `*a.txt`).
-6. ~~Infraestrutura de testes UI Windows.~~ **Resolvida: `SMOKE-UI.md` + automação** (UIA + SendInput), com registros completos de 28–29/10.
+6. ~~Infraestrutura de testes UI Windows.~~ **Resolvida: `SMOKE-UI.MD` + automação** (UIA + SendInput), com registros completos de 28–29/10.
 7. ~~Trimming em produção.~~ **Decisão final deliberada: sem trimming** enquanto os codecs JSON forem reflexivos; build trimmed permanece apenas como diagnóstico na CI.
 8. ~~Fixar SDK por `global.json`.~~ **Decisão: não fixar, com justificativa registrada** — as máquinas de desenvolvimento desta utilizam SDKs 10.0.x/11.0.100-rc (um `global.json` que fixe uma versão ausente quebraria o ambiente local); a CI fixa o SDK via `setup-dotnet` (10.0.x) e o `TargetFramework net10.0-windows10.0.19041.0` já fixa o alvo independentemente do SDK.
 
 ## 16. Status consolidado das oito áreas originais
 
 > **Atualização de 29/10/2026**: a tabela abaixo foi concluída pelo plano de
-> correções (`PLANO-CORRECOES-E-CHECKLIST.md`, 100% com evidência) e pelos smokes
+> correções (`PLANO-CORRECOES-E-CHECKLIST.MD`, 100% com evidência) e pelos smokes
 > de 28–29/10 — incluindo teste multi-processo real (duas janelas, kill e recovery
 > determinístico), automação da UI de busca, recovery após encerramento forçado e
 > verificação visual dos cinco temas com indicador de foco.

@@ -9,19 +9,19 @@ completa. Mantenha-o atualizado ao mudar o ambiente, os comandos ou o estado do 
 Slinky Notes é um editor de texto leve para Windows em WinUI 3 (C#/.NET 10), com abas,
 cinco temas com contraste WCAG AA, busca/substituição, impressão e recuperação de
 conteúdo não salvo. Detalhes: [`README.md`](README.md) e
-[`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md).
+[`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD).
 
 A **reescrita multiplataforma em Avalonia UI 12.2.2** (Windows + Linux, mesmo
 código, compartilhando `SlinkyNotes.Core`) está pronta com paridade visual/funcional,
 impressão nativa, pacotes Windows/Linux e CI Linux; falta criar a tag de release
 (que gera os pacotes) e validar a execução em um Linux real. Estado e evidências:
-[`docs/AVALONIA.md`](docs/AVALONIA.md). O app WinUI permanece o produto publicado
+[`docs/AVALONIA.MD`](docs/AVALONIA.MD). O app WinUI permanece o produto publicado
 até a release Avalonia.
 
 ## Nomes
 
 - GitHub: `slinky-notes` · diretório/projetos: `SlinkyNotes` · aplicação: **Slinky Notes** (com espaço).
-- Checklist completo de uniformidade: [`docs/CONVENCAO-NOMES.md`](docs/CONVENCAO-NOMES.md).
+- Checklist completo de uniformidade: [`docs/CONVENCAO-NOMES.MD`](docs/CONVENCAO-NOMES.MD).
 
 ## Mapa do repositório
 
@@ -39,7 +39,7 @@ até a release Avalonia.
   `DialogCoordinator`, single-instancing por lock/pipe, `Printing/PrintService` +
   `WindowsPrintJob` (impressão nativa Win32/GDI e CUPS `lp`/`lpr`) e
   `PrintSettingsDialog`; `MainWindow` aceita `AppServices` injetado para testes.
-  Detalhes: [`docs/AVALONIA.md`](docs/AVALONIA.md).
+  Detalhes: [`docs/AVALONIA.MD`](docs/AVALONIA.MD).
 - `Tests/SlinkyNotes.Tests.csproj` — xUnit headless (`net10.0`, sem WinUI): persistência,
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
@@ -130,9 +130,9 @@ build (aviso MSB3073), NÃO gere o pacote sobre o `obj/` existente — ele será
 empacotado com XAML inconsistente e crashará no startup (`0xc000027b`,
 offset `0x39dce5`). Sempre rode `--no-incremental` (ou limpe `obj/`) após
 qualquer falha do XamlCompiler antes de gerar o MSIX. Veja
-`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.md` seção 4.
+`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD` seção 4.
 
-Instalação e lançamento (PowerShell) — leia [`docs/INSTALACAO-MSIX.md`](docs/INSTALACAO-MSIX.md)
+Instalação e lançamento (PowerShell) — leia [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD)
 antes de instalar pela primeira vez:
 
 ```powershell
@@ -145,7 +145,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 
 ## Estado atual (28/12/2026)
 
-- **Avalonia com paridade (`docs/AVALONIA.md`)**: `SlinkyNotes.Core` extraído
+- **Avalonia com paridade (`docs/AVALONIA.MD`)**: `SlinkyNotes.Core` extraído
   (416/416), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
@@ -191,7 +191,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 
 ## Estado anterior (24/12/2026)
 
-- Plano de correções (`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md`): **100% concluído**,
+- Plano de correções (`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.MD`): **100% concluído**,
   incluindo o smoke UI completo (automação UIA/SendInput) e a correção de dois
   defeitos encontrados por ele (diálogo duplo `Ctrl+W`, indicador de foco).
 - Versão atual: **1.0.23.0** (dev, instalada na máquina). A release `v1.0.15`
@@ -201,7 +201,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   atualizar RELEASE-NOTES.md antes de criar a tag. A tag `v1.0.6` ficou fixada no commit
   `6207625`, anterior às melhorias de 10/11; mover tag publicada não é opção, por
   isso as versões avançam sem mover tags.
-- **Leak de memória CORRIGIDO (11/12, `docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.md`)**:
+- **Leak de memória CORRIGIDO (11/12, `docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`)**:
   abrir/fechar aba com arquivo retinha ~105–123 MB para sempre (x:Bind inscrevia
   cada `NotePage` no singleton `ThemeService` + 2 lambdas de `PropertyChanged` no
   MainWindow sem unsubscribe). Fix: `NotePage.ReleaseForClose()` (StopTracking +
@@ -212,7 +212,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   (`0xc000027b`, offset `0x39dce5`) — sempre rebuild `--no-incremental` depois de
   qualquer falha do XamlCompiler. Dumps do WER em `%LOCALAPPDATA%\CrashDumps`
   (inclui o crash do usuário das 12:54; analisar com WinDbg na Fase 4).
-- **Snap/maximizar pela barra de título (24/12, `docs/correcoes/JANELA-SNAP-MAXIMIZAR-2026-12-24.md`)**:
+- **Snap/maximizar pela barra de título (24/12, `docs/correcoes/JANELA-SNAP-MAXIMIZAR-2026-12-24.MD`)**:
   arrastar a janela ao topo/bordas deixava o frame maximizado/snapado mas o conteúdo
   XAML no tamanho antigo (faixa preta ao redor, texto cortado). Causa: bug do
   Windows App SDK 1.8.1 com `TitleBar.IconSource` (#10374; `CompositionIsland.StateChanged`
@@ -222,7 +222,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   não rebaixar para <1.8.5. Regressão em `Tests/automation/window-snap.ps1`
   (topo/esquerda/direita via arrasto real; o conteúdo precisa acompanhar o frame);
   `tab-hover.ps1` 25/25 PASS pós-bump.
-- **Correções de uso (08/12, `docs/correcoes/FIXES-2026-12-08.md`)**: (a) Tab no editor
+- **Correções de uso (08/12, `docs/correcoes/FIXES-2026-12-08.MD`)**: (a) Tab no editor
   insere `\t` (antes movia o foco; Shift+Tab continua saindo); (b) ativação
   externa com a janela minimizada usa `RestoreAndActivate` (presenter + Win32
   `IsIconic`/`SW_RESTORE`/`SetForegroundWindow`); (c) a associação de arquivos foi
@@ -230,15 +230,15 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `.xml`, `.yaml`, `.ps1`, `.js`, `.cs`, `.sql`, etc.). Limitações registradas:
   o MakeAppx rejeita `.bat`/`.cmd` e o verbo **Editar** do Windows continua
   apontando para o Notepad; `UserChoice` não pode ser automatizado.
-- **Plano de otimização (`docs/TODO.md`, 11/12)**: Fases 1–3 concluídas —
-  baseline/profiling (`DESEMPENHO-PROFILING-2026-12-10.md`), análise estática
-  (`ANALISE-ESTATICA-2026-12-11.md`: 0 warnings, 0 pacotes vulneráveis, 386/386
-  testes) e profiling de memória (`PROFILING-MEMORIA-2026-12-11.md`).
+- **Plano de otimização (`docs/TODO.MD`, 11/12)**: Fases 1–3 concluídas —
+  baseline/profiling (`DESEMPENHO-PROFILING-2026-12-10.MD`), análise estática
+  (`ANALISE-ESTATICA-2026-12-11.MD`: 0 warnings, 0 pacotes vulneráveis, 386/386
+  testes) e profiling de memória (`PROFILING-MEMORIA-2026-12-11.MD`).
   **Leak confirmado** (Fase 3): cada abrir/fechar de aba com arquivo retém
   ~105–123 MB (string UTF-16 + visual tree WinRT) porque `Note.PropertyChanged`
   nunca é removido (`MainWindow.xaml.cs:529/555` + x:Bind em `NotePage.g.cs`);
   abas em branco não disparam. Correção aplicada na Fase 5 (F1–F3,
-  `docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.md`): `NotePage.ReleaseForClose()`,
+  `docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`): `NotePage.ReleaseForClose()`,
   handlers nomeados com `-=` no `RemoveTab`, `Note.StopAutosave()`,
   `GC.Collect` não-bloqueante para docs >5 MB. Gerenciado ocioso pós-ciclos:
   62–82 MB → **1,4 MB**; residual nativo é platô (não linear). Harness de ciclos
@@ -250,7 +250,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `async Task` com `try/catch`, 49 violações zeradas via `dotnet format`,
   `.editorconfig` adicionado. Crash 0xc000027b observado às 12:54 sem crash.log
   (não reproduzido — fuzz na Fase 4).
-- **Tema: pincéis estáveis (20/11, `docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.md`)**:
+- **Tema: pincéis estáveis (20/11, `docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`)**:
   causa raiz dos bugs de cor (hover do "X" preso, "+" com paleta velha, transições
   no mesmo grupo claro/escuro) era `ThemeService.Apply` criar pincéis novos a cada
   troca — os `{ThemeResource}` dos templates ficam órfãos sem mudança de
@@ -267,7 +267,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `mouse_event`/SendInput ABSOLUTE em passos); estados de hover com janela inativa
   pintam cores erradas; geometria sempre via UIA `BoundingRectangle` (a janela se
   move entre rodadas e coordenadas fixas medem lugar errado).
-- **Abas redesenhadas: seleção × hover × "x" × foco (18/12, `docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.md`)**:
+- **Abas redesenhadas: seleção × hover × "x" × foco (18/12, `docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`)**:
   pill de 4 cantos (`CornerRadius=8`, margem `2,0,2,4`, `MinHeight=36`) e título
   centralizado; **hierarquia de cores ControlHover > Hover > Selection** (papéis
   separados; hover não é mais `Background`), com o hover do "x" e do "+" no papel
@@ -275,10 +275,10 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   centro do "x"; trocar de aba foca o editor (o TabView reanexa o conteúdo,
   `Loaded` dispara de novo + foco agendado no `SelectionChanged`). O strip tem
   `ItemContainerTransitions` zeradas (sem animação de entrada de aba; latência
-  em `docs/desempenho/LATENCIA-ABA-2026-12-18.md`). Evidência:
+  em `docs/desempenho/LATENCIA-ABA-2026-12-18.MD`). Evidência:
   416 testes headless, diagonais + sweep da matriz em `tab-hover.ps1` e
   `tab-focus.ps1`.
-- **Auditoria da single-instancing (17/11, `docs/auditorias/QA-2026-11-17.md`)**: 7 achados
+- **Auditoria da single-instancing (17/11, `docs/auditorias/QA-2026-11-17.MD`)**: 7 achados
   corrigidos (redirect com timeout+fallback, fila drenada no startup, GUID na
   chave, seleção múltipla, token exato, mutex na fila, **arquivo de 0 bytes
   abre**). Bateria: smoke-e2e reescrito como **orquestrador + powershell filho**
@@ -296,18 +296,18 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   + fila em LocalSettings); **Nova janela** usa `--new-window` (argv —
   `args.Arguments` da WinUI vem VAZIO em launches por Process.Start do exe).
   Chave fixa órfã fazia o app sair sem abrir (0 processos, sem crash.log).
-  `docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.md`; E2E `Tests/automation/single-instance.ps1`.
+  `docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`; E2E `Tests/automation/single-instance.ps1`.
 - **Tooltip de acelerador suprimida (11/11)**: os aceleradores globais vivem no
   Grid raiz; com `KeyboardAcceleratorPlacementMode` padrão, o hover sobre áreas
   nuas (barra de título) exibia "Ctrl+N" flutuando. Fix = `Hidden` no RootGrid;
   E2E em `Tests/automation/accelerators.ps1` (detalhe: a tooltip NÃO é elemento
   UIA ToolTip e sai quase toda acima do topo da janela — detectar por pixel-diff
-  de captura com margem). `docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.md`.
+  de captura com margem). `docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`.
 - **Associação de arquivos `.txt` FUNCIONANDO** (10/11): causa raiz do bloqueio
   anterior não era o empacotador — o contêiner sob `<Application>` precisa ser
   `<Extensions>` do namespace foundation (`uap:Extensions` não existe nesse nível,
   C00CE014) e o arquivo chega via `FileActivatedEventArgs` (AppLifecycle), não via
-  argv. Correção + evidência E2E: `docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md`. Os
+  argv. Correção + evidência E2E: `docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`. Os
   pacotes granulares não projetam o AppLifecycle — há uma `<Reference>` direta a
   `Microsoft.Windows.AppLifecycle.Projection.dll` no csproj (sincronizar versão
   com os pacotes ao atualizar).
@@ -322,7 +322,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   reconectada ao arquivo original** (tokens FAL nos snapshots).
 - O `.csproj` usa **referências granulares do Windows App SDK** (WinUI + Runtime +
   DWrite), sem AI/ML/Widgets — não voltar ao metapacote (~40 MB de payload não
-  usado). Fundamento e números: `docs/desempenho/DESEMPENHO-E-TAMANHO.md`.
+  usado). Fundamento e números: `docs/desempenho/DESEMPENHO-E-TAMANHO.MD`.
 - Linha de base de desempenho (máquina local): CPU ociosa 0%, Private Working Set
   ~51–67 MB conforme sessão (piso do WinUI 3 medido: 44,7 MB com app vazio),
   partida aquecida ~0,4 s até janela / ~0,65 s até editor; 204 MB instalados
@@ -331,7 +331,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `46cebc95-b2f1-4e6a-819f-0227204d1c62_1.0.23.0_x64__1xsa4dc8b90qj`
   (publisher `CN=Alessandro`, assinatura Developer). O AUMID da seção anterior
   corresponde a essa família.
-- Histórico e causas raiz dos erros de instalação: `docs/INSTALACAO-MSIX.md`.
+- Histórico e causas raiz dos erros de instalação: `docs/INSTALACAO-MSIX.MD`.
 
 ## Regras e convenções
 
@@ -348,7 +348,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - Nunca commitar `.cer`/`.pfx` (cobertos pelo `.gitignore`); a CI gera certificado
   efêmero por execução.
 - Ao trocar de tema/paleta, rodar os testes de contraste — AA é requisito.
-- **Regra global de documentação**: a cada vez que mexer no código (csproj, XAML, cs, manifesto, scripts, workflows), verificar se alguma documentação precisa ser atualizada (AGENTS.md, docs/correcoes/, docs/desempenho/, docs/auditorias/, docs/README.md, RELEASE-NOTES.md, Tests/automation/README.md, docs/PENDENCIAS.md, docs/TODO.md). Não marcar item como concluído sem evidência (código, teste aprovado ou registro de smoke com data). Nunca deixar versões, contagens de testes ou números de pacote desatualizados na documentação.
+- **Regra global de documentação**: a cada vez que mexer no código (csproj, XAML, cs, manifesto, scripts, workflows), verificar se alguma documentação precisa ser atualizada (AGENTS.md, docs/correcoes/, docs/desempenho/, docs/auditorias/, docs/README.MD, RELEASE-NOTES.md, Tests/automation/README.md, docs/PENDENCIAS.MD, docs/TODO.MD). Não marcar item como concluído sem evidência (código, teste aprovado ou registro de smoke com data). Nunca deixar versões, contagens de testes ou números de pacote desatualizados na documentação.
 - **Critérios globais de qualidade de skill (0–10)**:
   1. **Propósito claro (20%)**: o que faz, quando usar, para quem é.
   2. **Especificidade e acionabilidade (20%)**: comandos exatos, caminhos, exemplos copiáveis.
@@ -362,40 +362,42 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 ## Documentação de referência
 
 A documentação vive em `docs/` organizada por categoria: ativos/operacionais na
-raiz (`TODO.md`, `PENDENCIAS.md`, `INSTALACAO-MSIX.md`, `SMOKE-UI.md`),
+raiz (`TODO.MD`, `PENDENCIAS.MD`, `INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`),
 `desempenho/`, `auditorias/`, `correcoes/` e registros históricos em
-`arquivados/` — índice completo em [`docs/README.md`](docs/README.md). Evidências
+`arquivados/` — índice completo em [`docs/README.MD`](docs/README.MD). Evidências
 visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.md) | Auditoria completa da arquitetura e plano original |
-| [`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md`](docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.md) | Checklist de execução com evidências por item |
-| [`docs/INSTALACAO-MSIX.md`](docs/INSTALACAO-MSIX.md) | Erros de MSIX: causas raiz, evidências e receita de instalação verificada |
-| [`docs/AVALONIA.md`](docs/AVALONIA.md) | Reescrita multiplataforma em Avalonia: mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
-| [`docs/CONVENCAO-NOMES.md`](docs/CONVENCAO-NOMES.md) | Checklist completo de uniformidade para renomeação/rebranding de projetos |
-| [`docs/SMOKE-UI.md`](docs/SMOKE-UI.md) | Roteiro de smoke test visual a executar no app instalado |
-| [`docs/arquivados/SMOKE-TESTES-2026-10-22.md`](docs/arquivados/SMOKE-TESTES-2026-10-22.md) | Registro da tentativa de 22/10 e dos bloqueios da época |
-| [`docs/arquivados/SMOKE-TESTES-2026-10-28.md`](docs/arquivados/SMOKE-TESTES-2026-10-28.md) | Registro de 28–29/10: testes, build, MSIX, instalação e lançamento |
-| [`docs/arquivados/VISTORIA-2026-11-19.md`](docs/arquivados/VISTORIA-2026-11-19.md) | Vistoria técnica da janela Codex → GLM (19–20/11) |
-| [`docs/desempenho/DESEMPENHO-E-TAMANHO.md`](docs/desempenho/DESEMPENHO-E-TAMANHO.md) | Medições de CPU/RAM/partida/tamanho, experimentos (FDD, GC) e decisões |
-| [`docs/desempenho/DESEMPENHO-PROFILING-2026-12-10.md`](docs/desempenho/DESEMPENHO-PROFILING-2026-12-10.md) | Profiling em runtime: abertura/digitação/busca/autosave, evidências (traces, counters) e recomendações P0–P3 |
-| [`docs/desempenho/ANALISE-ESTATICA-2026-12-11.md`](docs/desempenho/ANALISE-ESTATICA-2026-12-11.md) | Análise estática (Fase 2 do TODO): 0 warnings, 0 pacotes vulneráveis; `Paste()` async void e 49 violações de formatação |
-| [`docs/desempenho/PROFILING-MEMORIA-2026-12-11.md`](docs/desempenho/PROFILING-MEMORIA-2026-12-11.md) | Profiling de memória (Fase 3 do TODO): **leak confirmado** (~105–123 MB por abrir/fechar aba de 10 MB; raiz = `PropertyChanged` sem unsubscribe; crash 0xc000027b sem crash.log) |
-| [`docs/desempenho/TESTES-AVANCADOS-2026-12-12.md`](docs/desempenho/TESTES-AVANCADOS-2026-12-12.md) | Fase 4 do TODO: fuzz headless 252 casos + fuzz E2E 11 cenários |
-| [`docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.md`](docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.md) | Fase 6 do TODO: validação pós-otimização, sem regressão de desempenho |
-| [`docs/desempenho/LATENCIA-ABA-2026-12-18.md`](docs/desempenho/LATENCIA-ABA-2026-12-18.md) | Criação de aba: transições do strip removidas e latência medida (UIA, seleção lógica, quadros) |
-| [`docs/TODO.md`](docs/TODO.md) | Plano de auditoria de otimizações (Fases 1–6) com progresso por fase |
-| [`docs/auditorias/QA-2026-10-30.md`](docs/auditorias/QA-2026-10-30.md) | QA profundo: codificações, arquivos grandes (limites), stress, integridade de dados, segurança |
-| [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.md) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
-| [`docs/correcoes/FIXES-2026-12-08.md`](docs/correcoes/FIXES-2026-12-08.md) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
-| [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.md`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.md) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
-| [`docs/PENDENCIAS.md`](docs/PENDENCIAS.md) | Pendências conhecidas: item “Editar com SlinkyNotes” no menu de contexto e associação de `.bat`/`.cmd` |
-| [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.md`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.md) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
-| [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.md`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.md) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
-| [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.md`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.md) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |
-| [`docs/auditorias/QA-2026-11-17.md`](docs/auditorias/QA-2026-11-17.md) | Auditoria da single-instancing: 7 achados corrigidos + bateria completa (byte a byte) |
-| [`docs/auditorias/RACE-AUDIT-2026-10-30.md`](docs/auditorias/RACE-AUDIT-2026-10-30.md) | Auditoria de corridas: R1/R2 (snapshot ressuscitado), R5 (tmp órfão) |
-| [`docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.md`](docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.md) | Revisão cruzada de auditoria externa: achados M/H corrigidos |
-| [`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.md) | Certificados: decisões, stores, rejeição de major bump isolado |
-| [`docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.md`](docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.md) | Tooltip "Ctrl+N" flutuante: causa raiz e correção |
+| [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD) | Auditoria completa da arquitetura e plano original |
+| [`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.MD`](docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.MD) | Checklist de execução com evidências por item |
+| [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD) | Erros de MSIX: causas raiz, evidências e receita de instalação verificada |
+| [`docs/AVALONIA.MD`](docs/AVALONIA.MD) | Reescrita multiplataforma em Avalonia: mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
+| [`docs/CONVENCAO-NOMES.MD`](docs/CONVENCAO-NOMES.MD) | Checklist completo de uniformidade para renomeação/rebranding de projetos |
+| [`docs/SMOKE-UI.MD`](docs/SMOKE-UI.MD) | Roteiro de smoke test visual a executar no app instalado |
+| [`docs/arquivados/SMOKE-TESTES-2026-10-22.MD`](docs/arquivados/SMOKE-TESTES-2026-10-22.MD) | Registro da tentativa de 22/10 e dos bloqueios da época |
+| [`docs/arquivados/SMOKE-TESTES-2026-10-28.MD`](docs/arquivados/SMOKE-TESTES-2026-10-28.MD) | Registro de 28–29/10: testes, build, MSIX, instalação e lançamento |
+| [`docs/arquivados/VISTORIA-2026-11-19.MD`](docs/arquivados/VISTORIA-2026-11-19.MD) | Vistoria técnica da janela Codex → GLM (19–20/11) |
+| [`docs/arquivados/PLANO-OTIMIZACAO-2026-12.MD`](docs/arquivados/PLANO-OTIMIZACAO-2026-12.MD) | Plano completo da auditoria de otimizações (10 análises + Fases 1–6 concluídas) e progresso por fase |
+| [`docs/arquivados/SMOKE-UI-RODADAS.MD`](docs/arquivados/SMOKE-UI-RODADAS.MD) | Registro de rodadas do roteiro de smoke (datas, versões e evidências) |
+| [`docs/desempenho/DESEMPENHO-E-TAMANHO.MD`](docs/desempenho/DESEMPENHO-E-TAMANHO.MD) | Medições de CPU/RAM/partida/tamanho, experimentos (FDD, GC) e decisões |
+| [`docs/desempenho/DESEMPENHO-PROFILING-2026-12-10.MD`](docs/desempenho/DESEMPENHO-PROFILING-2026-12-10.MD) | Profiling em runtime: abertura/digitação/busca/autosave, evidências (traces, counters) e recomendações P0–P3 |
+| [`docs/desempenho/ANALISE-ESTATICA-2026-12-11.MD`](docs/desempenho/ANALISE-ESTATICA-2026-12-11.MD) | Análise estática (Fase 2 do TODO): 0 warnings, 0 pacotes vulneráveis; `Paste()` async void e 49 violações de formatação |
+| [`docs/desempenho/PROFILING-MEMORIA-2026-12-11.MD`](docs/desempenho/PROFILING-MEMORIA-2026-12-11.MD) | Profiling de memória (Fase 3 do TODO): **leak confirmado** (~105–123 MB por abrir/fechar aba de 10 MB; raiz = `PropertyChanged` sem unsubscribe; crash 0xc000027b sem crash.log) |
+| [`docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD`](docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD) | Fase 4 do TODO: fuzz headless 252 casos + fuzz E2E 11 cenários |
+| [`docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD`](docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD) | Fase 6 do TODO: validação pós-otimização, sem regressão de desempenho |
+| [`docs/desempenho/LATENCIA-ABA-2026-12-18.MD`](docs/desempenho/LATENCIA-ABA-2026-12-18.MD) | Criação de aba: transições do strip removidas e latência medida (UIA, seleção lógica, quadros) |
+| [`docs/TODO.MD`](docs/TODO.MD) | Itens abertos da auditoria de otimizações (soak prolongado, heap com depurador, observabilidade, mutation testing) |
+| [`docs/auditorias/QA-2026-10-30.MD`](docs/auditorias/QA-2026-10-30.MD) | QA profundo: codificações, arquivos grandes (limites), stress, integridade de dados, segurança |
+| [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
+| [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
+| [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências conhecidas: item “Editar com SlinkyNotes” no menu de contexto e associação de `.bat`/`.cmd` |
+| [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
+| [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
+| [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |
+| [`docs/auditorias/QA-2026-11-17.MD`](docs/auditorias/QA-2026-11-17.MD) | Auditoria da single-instancing: 7 achados corrigidos + bateria completa (byte a byte) |
+| [`docs/auditorias/RACE-AUDIT-2026-10-30.MD`](docs/auditorias/RACE-AUDIT-2026-10-30.MD) | Auditoria de corridas: R1/R2 (snapshot ressuscitado), R5 (tmp órfão) |
+| [`docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.MD`](docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.MD) | Revisão cruzada de auditoria externa: achados M/H corrigidos |
+| [`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD) | Certificados: decisões, stores, rejeição de major bump isolado |
+| [`docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`](docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD) | Tooltip "Ctrl+N" flutuante: causa raiz e correção |
