@@ -19,6 +19,8 @@ internal static class WindowsPrintJob
     private const uint PD_NOCURRENTPAGE = 0x00800000;
 
     private const uint PD_RESULT_PRINT = 1;
+    private const uint START_PAGE_GENERAL = 0xFFFFFFFF;
+    private const uint MAX_PAGE_NUMBER = 0xFFFF;
 
     private const int DM_ORIENTATION = 0x00000001;
     private const short DMORIENT_PORTRAIT = 1;
@@ -43,7 +45,9 @@ internal static class WindowsPrintJob
             Flags = PD_RETURNDC | PD_NOSELECTION | PD_NOPAGENUMS | PD_USEDEVMODECOPIESANDCOLLATE | PD_NOCURRENTPAGE,
             nCopies = 1,
             nMinPage = 1,
-            nMaxPage = int.MaxValue,
+            nMaxPage = MAX_PAGE_NUMBER,
+            // PrintDlgEx rejects nMaxPage=int.MaxValue/nStartPage=0 with E_INVALIDARG.
+            nStartPage = START_PAGE_GENERAL,
         };
 
         var hr = PrintDlgExW(ref dialog);
