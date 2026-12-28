@@ -21,6 +21,18 @@
       <Setter Property="CornerRadius" Value="4"/>
       <Setter Property="Margin" Value="4,0,4,0"/>
     </Style>
+
+    <!-- Separadores dos menus mais claros/contrastados (pedido do usuário). O tema
+         Fluent pinta o Separator com SystemControlForegroundBaseMediumLowBrush
+         (128,128,128 no dark — apagado ao lado do WinUI). Este Style (Application.Styles,
+         precedência maior que o setter do ControlTheme) troca pelo pincel estável
+         ThemeService.Separator, que Apply muta por tema (dark 160,160,160 / light
+         140,140,140). Os únicos Separators do app estão nos menus (MainWindow.axaml),
+         então o alcance é só eles. -->
+    <Style Selector="Separator">
+      <Setter Property="Background"
+              Value="{Binding Separator, Source={x:Static local:ThemeService.Instance}}"/>
+    </Style>
   </Application.Styles>
 
   <Application.Resources>

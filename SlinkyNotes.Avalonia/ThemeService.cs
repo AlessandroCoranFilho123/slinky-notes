@@ -77,6 +77,16 @@ public class ThemeService : INotifyPropertyChanged
     private readonly SolidColorBrush captionButtonPressed = new(Color.FromArgb(51, 0, 0, 0));
     public SolidColorBrush CaptionButtonPressed => captionButtonPressed;
 
+    /// <summary>
+    /// Menu separator lines. The Fluent theme uses SystemControlForegroundBaseMediumLow
+    /// (128,128,128 in dark), which reads faint next to the WinUI app; the user asked
+    /// for clearer, slightly higher-contrast dividers. Kept as a stable brush mutated
+    /// in Apply (like the caption tints) so it follows the theme: brighter than the
+    /// default in dark, a touch darker in light so it stays visible on the light card.
+    /// </summary>
+    private readonly SolidColorBrush separator = new(Color.FromArgb(255, 0x80, 0x80, 0x80));
+    public SolidColorBrush Separator => separator;
+
     /// <summary>Whether the app chrome (and the Fluent variant of native parts) should run Light or Dark.</summary>
     public bool IsDark => ThemePalette.IsDark(Current);
 
@@ -120,6 +130,10 @@ public class ThemeService : INotifyPropertyChanged
         var dark = ThemePalette.IsDark(theme);
         captionButtonHover.Color = dark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(26, 0, 0, 0);
         captionButtonPressed.Color = dark ? Color.FromArgb(51, 255, 255, 255) : Color.FromArgb(51, 0, 0, 0);
+
+        // Separators: brighter than the Fluent default in dark (more contrast on the
+        // dark card), a medium gray in light (visible on the light card).
+        separator.Color = dark ? Color.FromArgb(255, 0xA0, 0xA0, 0xA0) : Color.FromArgb(255, 0x8C, 0x8C, 0x8C);
 
         // Publish the enum only after the brushes carry the new palette.
         Current = theme;
