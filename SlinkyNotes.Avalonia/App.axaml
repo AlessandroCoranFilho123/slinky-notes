@@ -9,9 +9,17 @@
          O tema Fluent defaulta CornerRadius 0, então o hover interno (Novo, Nova
          aba, ...) vira uma faixa quadrada de ponta a ponta; com 4 o destaque fica
          arredondado. Os itens de nível superior (Arquivo/Editar) também ficam
-         arredondados (já tinham 4 explícito no MainWindow). -->
+         arredondados (já tinham 4 explícito no MainWindow).
+         Margin 4,0,4,0: no flyout (itens de menu e submenu), o fundo do hover fica
+         recuado 4 px das bordas do card, como no WinUI (medido: item do WinUI a
+         4 px da borda esquerda / 3 px da direita do card; no Avalonia o item
+         preenchia o card e o hover ficava "colado na parede"). Os itens da barra de
+         menu (Arquivo/Editar) têm Margin local no MainWindow e não são afetados.
+         O padding horizontal dos itens cai de 11 para 7 (App.axaml.cs) para
+         compensar: 4 + 7 = 11 mantém o texto na mesma posição e a largura do card. -->
     <Style Selector="MenuItem">
       <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Margin" Value="4,0,4,0"/>
     </Style>
   </Application.Styles>
 

@@ -53,6 +53,21 @@ public partial class App : Application
         // recuo em cada lado); zerar o horizontal mantém o espaçamento vertical 4.
         Resources["MenuFlyoutSeparatorThemePadding"] = new Thickness(0, 4, 0, 4);
 
+        // Largura dos cards de flyout aproximada da do WinUI (medida: WinUI 189 px,
+        // Avalonia 207 px). Composição do item no tema Fluent: padding + texto +
+        // coluna de gesto (gesto largo + MenuInputGestureTextMargin=24) + coluna do
+        // chevron (8 + MenuFlyoutItemChevronMargin=12) — as duas últimas compartilhadas
+        // (SharedSizeGroup) entre todos os itens do flyout, e o card do submenu
+        // "Abrir recente" (cujo item reserva 24+20 px de colunas vazias) determinava a
+        // largura do card principal. Reduzir os dois margins encolhe todos os cards;
+        // o padding horizontal dos itens cai de 11 para 7 porque o App.axaml passou a
+        // dar Margin 4,0,4,0 aos itens (hover recuado) — 4+7 = 11 mantém o texto e a
+        // largura dos itens no lugar (troca neutra). Valores: gesto 24→12 e chevron
+        // 12→6 => card principal ≈ 189 (alvo WinUI) e submenu 206→~188.
+        Resources["MenuInputGestureTextMargin"] = new Thickness(12, 0, 0, 0);
+        Resources["MenuFlyoutItemChevronMargin"] = new Thickness(6, 0, 0, 0);
+        Resources["MenuFlyoutItemThemePaddingNarrow"] = new Thickness(7, 4, 7, 7);
+
         InstallCrashHandling();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
