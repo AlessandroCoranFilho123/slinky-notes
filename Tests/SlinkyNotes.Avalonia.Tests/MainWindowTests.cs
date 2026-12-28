@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using SlinkyNotes.Core;
 using SlinkyNotes.Views;
 
@@ -338,6 +340,76 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Assert.Equal(2, widths.Count);
         Assert.True(widths[0] > 0 && widths[0] <= 240);
         Assert.Equal(widths[0], widths[1]);
+    }
+
+    // ----- Drag & drop -------------------------------------------------------
+
+    /// <summary>
+    /// Real Avalonia local-file wrapper (BclStorageFile) for DataTransferItem. IStorageFile
+    /// is not client-implementable, and the headless platform has no StorageProvider, so
+    /// build it through Avalonia's own internal factory.
+    /// </summary>
+    private static IStorageFile StorageFileFor(string path)
+    {
+        var helpers = typeof(DataFormat).Assembly.GetType(
+            "Avalonia.Platform.Storage.FileIO.StorageProviderHelpers", throwOnError: true)!;
+        var factory = helpers.GetMethod(
+            "TryCreateBclStorageItem",
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!;
+        return (IStorageFile)factory.Invoke(null, new object?[] { path })!;
+    }
+
+    private static DataTransfer FileTransfer(string path)
+    {
+        var transfer = new DataTransfer();
+        transfer.Add(DataTransferItem.Create(DataFormat.File, StorageFileFor(path)));
+        return transfer;
+    }
+
+    private static DragEventArgs DragArgs(RoutedEvent<DragEventArgs> routedEvent, IDataTransfer transfer, Interactive target)
+        => new(routedEvent, transfer, target, new Point(10, 10), KeyModifiers.None);
+
+    [AvaloniaFact]
+    public void DragOver_FileOverEditor_ReportsCopyAndHandles()
+    {
+        var path = Path.Combine(TestDirectory, "arrastado.txt");
+        File.WriteAllText(path, "conteudo");
+        var window = ShowMainWindow();
+        var editor = window.ActivePage!.NoteEditor;
+
+        var args = DragArgs(DragDrop.DragOverEvent, FileTransfer(path), editor);
+        editor.RaiseEvent(args);
+
+        Assert.True(args.Handled);
+        Assert.Equal(DragDropEffects.Copy, args.DragEffects);
+    }
+
+    [AvaloniaFact]
+    public void Drop_FileOverEditor_RoutesThroughEditorAndOpensTab()
+    {
+        var path = Path.Combine(TestDirectory, "arrastado.txt");
+        File.WriteAllText(path, "conteudo arrastado");
+        var window = ShowMainWindow();
+        var editor = window.ActivePage!.NoteEditor;
+
+        editor.RaiseEvent(DragArgs(DragDrop.DropEvent, FileTransfer(path), editor));
+
+        WaitFor(() => window.OpenTabCount == 2 && window.Title == "arrastado.txt - Slinky Notes");
+        Assert.Equal("conteudo arrastado", window.ActivePage!.NoteEditor.Text);
+    }
+
+    [AvaloniaFact]
+    public void Drop_TextOverEditor_DoesNotOpenTab()
+    {
+        var window = ShowMainWindow();
+        var editor = window.ActivePage!.NoteEditor;
+        var transfer = new DataTransfer();
+        transfer.Add(DataTransferItem.CreateText("texto arrastado"));
+
+        editor.RaiseEvent(DragArgs(DragDrop.DropEvent, transfer, editor));
+        Pump();
+
+        Assert.Equal(1, window.OpenTabCount);
     }
 }
 
