@@ -64,7 +64,19 @@ public partial class App : Application
         // dar Margin 4,0,4,0 aos itens (hover recuado) — 4+7 = 11 mantém o texto e a
         // largura dos itens no lugar (troca neutra). Valores: gesto 24→12 e chevron
         // 12→6 => card principal ≈ 189 (alvo WinUI) e submenu 206→~188.
-        Resources["MenuInputGestureTextMargin"] = new Thickness(12, 0, 0, 0);
+        // Margens do gesto (coluna IGT): o texto do gesto é right-align na coluna
+        // IGT, cuja borda direita fica recuada pela coluna do chevron (14 px,
+        // SharedSizeGroup — reservada em todos os itens mesmo sem chevron, empurrando
+        // o gesto para ~24 px da borda do card; no WinUI fica a ~13 px). Margem
+        // DIREITA negativa projeta o gesto para a direita, sobre o espaço vazio da
+        // coluna do chevron; a ESQUERDA compensa para a coluna IGT (e a largura do
+        // card) não mudarem. Relações medidas por pixel em dois pontos:
+        //   largura_do_card = 177 + (esq + dir)   => esq + dir = 12 mantém o card em 189;
+        //   overflow_direita = |dir| - 5          => dir = -17 projeta ~12 px => inset 13.
+        // Logo (29, 0, -17, 0): card 189 (WinUI) e gesto a 13 px da borda (WinUI).
+        // Itens sem gesto não são afetados (TextBlock vazio); nenhum item do app tem
+        // gesto + chevron ao mesmo tempo, então não há sobreposição.
+        Resources["MenuInputGestureTextMargin"] = new Thickness(29, 0, -17, 0);
         Resources["MenuFlyoutItemChevronMargin"] = new Thickness(6, 0, 0, 0);
         Resources["MenuFlyoutItemThemePaddingNarrow"] = new Thickness(7, 4, 7, 7);
 
