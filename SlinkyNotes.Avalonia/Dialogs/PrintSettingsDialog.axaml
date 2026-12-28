@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SlinkyNotes"
+        x:Class="SlinkyNotes.PrintSettingsDialog"
+        Title="Configurações de impressão"
+        Width="360"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Spacing="16">
+      <TextBlock Text="Configurações de impressão"
+                 FontSize="20"
+                 FontWeight="SemiBold"
+                 TextTrimming="CharacterEllipsis"
+                 Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="Orientação"
+                   Opacity="0.7"
+                   Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+        <RadioButton x:Name="PortraitRadio" Content="Retrato" GroupName="Orientation"/>
+        <RadioButton x:Name="LandscapeRadio" Content="Paisagem" GroupName="Orientation"/>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="Margens (polegadas)"
+                   Opacity="0.7"
+                   Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+        <NumericUpDown x:Name="MarginBox"
+                       Minimum="0"
+                       Maximum="3"
+                       Increment="0.25"
+                       FormatString="0.##"
+                       HorizontalAlignment="Stretch"/>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Escala (%)"
+                     Opacity="0.7"
+                     Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+          <TextBlock x:Name="ScaleValueText"
+                     Grid.Column="1"
+                     Margin="8,0,0,0"
+                     Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+        </Grid>
+        <Slider x:Name="ScaleSlider"
+                Minimum="25"
+                Maximum="200"
+                TickFrequency="5"
+                IsSnapToTickEnabled="True"
+                ValueChanged="ScaleSlider_ValueChanged"/>
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Margin="0,20,0,0"
+                Spacing="8">
+      <Button x:Name="CancelButton" Content="Cancelar" Click="CancelButton_Click" IsCancel="True"/>
+      <Button x:Name="PrintButton" Content="Imprimir" Click="PrintButton_Click" IsDefault="True"/>
+    </StackPanel>
+  </Grid>
+</Window>

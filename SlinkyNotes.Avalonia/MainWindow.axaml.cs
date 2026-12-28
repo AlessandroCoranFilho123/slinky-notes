@@ -37,6 +37,9 @@ public sealed partial class MainWindow : Window
     /// <summary>Estado (sessão, recentes, recovery, settings) desta janela; injetável nos testes headless.</summary>
     private readonly AppServices services;
 
+    /// <summary>Last print settings used (same lifetime as the WinUI MainWindow field).</summary>
+    private PrintSettings currentPrintSettings = new();
+
     /// <summary>True quando a restauração inicial (recovery, sessão, recentes, arquivo de launch) terminou.</summary>
     internal bool IsStartupCompleted { get; private set; }
 
@@ -1086,14 +1089,35 @@ public sealed partial class MainWindow : Window
 
     private async void ImprimirMenuItem_Click(object? sender, RoutedEventArgs e)
     {
-        if (GetActiveNotePage() is null)
+        if (GetActiveNotePage() is not NotePage page)
         {
             return;
         }
 
-        // Impressão nativa não existe no Avalonia 12 fora do Windows (e o app mira
-        // Windows + Linux); a mensagem é a mesma do fallback do app WinUI.
-        await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
+        // Sem impressoras/CUPS: mesma mensagem do fallback do app WinUI (PrintManager.IsSupported).
+        if (!PrintService.IsSupported)
+        {
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
+            return;
+        }
+
+        var settingsDialog = new PrintSettingsDialog(currentPrintSettings);
+        await settingsDialog.ShowDialog(this);
+        if (settingsDialog.Result is not PrintSettings settings)
+        {
+            return; // Cancelar
+        }
+
+        currentPrintSettings = settings;
+        var outcome = PrintService.Print(this, page.NoteTitle, page.NoteText, settings);
+        if (outcome == PrintOutcome.Failed)
+        {
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão falhou.");
+        }
+        else if (outcome == PrintOutcome.Unavailable)
+        {
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
+        }
     }
 
     private void NovaAbaMenuItem_Click(object? sender, RoutedEventArgs e) => NovaAba();
