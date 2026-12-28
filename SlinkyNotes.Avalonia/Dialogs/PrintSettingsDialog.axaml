@@ -1,73 +1,77 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:SlinkyNotes"
-        x:Class="SlinkyNotes.PrintSettingsDialog"
-        Title="Configurações de impressão"
-        Width="360"
-        SizeToContent="Height"
-        CanResize="False"
-        ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}">
-  <Grid Margin="20">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SlinkyNotes"
+             x:Class="SlinkyNotes.PrintSettingsDialog"
+             Focusable="True">
+  <!-- ContentDialog card interior for the print settings, mirroring the WinUI
+       dialog built in code: StackPanel Spacing=16 Width=320 with orientation
+       radios, margins NumberBox (0-3, 0.25 step) and scale Slider (25-200, 5
+       step), then the command row with "Imprimir" (default/accent, left column)
+       and "Cancelar" (neutral, right column) - the WinUI grid puts Primary in the
+       left * column and Close in the right one with a single 8 px gap. -->
+  <Grid RowDefinitions="*,Auto"
+        Background="{Binding DialogCard, Source={x:Static local:ThemeService.Instance}}">
 
-    <StackPanel Grid.Row="0" Spacing="16">
-      <TextBlock Text="Configurações de impressão"
-                 FontSize="20"
-                 FontWeight="SemiBold"
-                 TextTrimming="CharacterEllipsis"
-                 Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+    <Border Grid.Row="0"
+            Background="{Binding DialogContentOverlay, Source={x:Static local:ThemeService.Instance}}"
+            Padding="24"
+            BorderThickness="0,0,0,1"
+            BorderBrush="{Binding DialogSeparator, Source={x:Static local:ThemeService.Instance}}">
+      <Grid RowDefinitions="Auto,*">
+        <!-- Title outside the 320 px column, like the WinUI ContentDialog Title
+             (20/SemiBold, 12 below), with the settings panel as the body. -->
+        <TextBlock Grid.Row="0"
+                   Text="Configurações de impressão"
+                   Margin="0,0,0,12"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis"
+                   Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
 
-      <StackPanel Spacing="4">
-        <TextBlock Text="Orientação"
-                   Opacity="0.7"
-                   Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
-        <RadioButton x:Name="PortraitRadio" Content="Retrato" GroupName="Orientation"/>
-        <RadioButton x:Name="LandscapeRadio" Content="Paisagem" GroupName="Orientation"/>
-      </StackPanel>
+        <StackPanel Grid.Row="1" Width="320" Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Orientação"
+                     Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+          <RadioButton x:Name="PortraitRadio" Content="Retrato" GroupName="Orientation"/>
+          <RadioButton x:Name="LandscapeRadio" Content="Paisagem" GroupName="Orientation"/>
+        </StackPanel>
 
-      <StackPanel Spacing="4">
-        <TextBlock Text="Margens (polegadas)"
-                   Opacity="0.7"
-                   Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
-        <NumericUpDown x:Name="MarginBox"
-                       Minimum="0"
-                       Maximum="3"
-                       Increment="0.25"
-                       FormatString="0.##"
-                       HorizontalAlignment="Stretch"/>
-      </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Text="Margens (polegadas)"
+                     Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+          <NumericUpDown x:Name="MarginBox"
+                         Minimum="0"
+                         Maximum="3"
+                         Increment="0.25"
+                         FormatString="0.##"
+                         HorizontalAlignment="Stretch"/>
+        </StackPanel>
 
-      <StackPanel Spacing="4">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Escala (%)"
-                     Opacity="0.7"
-                     Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
-          <TextBlock x:Name="ScaleValueText"
-                     Grid.Column="1"
-                     Margin="8,0,0,0"
-                     Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
-        </Grid>
-        <Slider x:Name="ScaleSlider"
-                Minimum="25"
-                Maximum="200"
-                TickFrequency="5"
-                IsSnapToTickEnabled="True"
-                ValueChanged="ScaleSlider_ValueChanged"/>
-      </StackPanel>
-    </StackPanel>
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Escala (%)"
+                       Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+            <TextBlock x:Name="ScaleValueText"
+                       Grid.Column="1"
+                       Margin="8,0,0,0"
+                       Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+          </Grid>
+          <Slider x:Name="ScaleSlider"
+                  Minimum="25"
+                  Maximum="200"
+                  TickFrequency="5"
+                  IsSnapToTickEnabled="True"
+                  ValueChanged="ScaleSlider_ValueChanged"/>
+        </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
 
-    <StackPanel Grid.Row="1"
-                Orientation="Horizontal"
-                HorizontalAlignment="Right"
-                Margin="0,20,0,0"
-                Spacing="8">
-      <Button x:Name="CancelButton" Content="Cancelar" Click="CancelButton_Click" IsCancel="True"/>
-      <Button x:Name="PrintButton" Content="Imprimir" Click="PrintButton_Click" IsDefault="True"/>
-    </StackPanel>
+    <Border Grid.Row="1" Padding="24">
+      <Grid x:Name="CommandSpace" ColumnDefinitions="*,0,0,8,*">
+        <Button x:Name="PrintButton" Grid.Column="0" Content="Imprimir" Click="PrintButton_Click"/>
+        <Button x:Name="CancelButton" Grid.Column="4" Content="Cancelar" Click="CancelButton_Click"/>
+      </Grid>
+    </Border>
   </Grid>
-</Window>
+</UserControl>

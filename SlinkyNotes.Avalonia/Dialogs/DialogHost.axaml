@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SlinkyNotes"
+             x:Class="SlinkyNotes.DialogHost">
+  <!-- In-window modal surface, the Avalonia counterpart of the WinUI ContentDialog
+       overlay: a smoke layer over the whole window (SmokeFillColorDefault #4D000000)
+       and a centered card (corner 8, 1 px SurfaceStrokeColorDefault border,
+       min 320x184 / max 548x756 from the ContentDialog resources) hosting the
+       dialog card. Lives as the last child of MainWindow's root panel, so it
+       paints above title bar, menus and content and swallows input while open -
+       no separate window, hence no title bar of its own. -->
+  <Grid x:Name="RootGrid" IsVisible="False" KeyDown="RootGrid_KeyDown">
+    <Border x:Name="Smoke"
+            Background="{Binding DialogSmoke, Source={x:Static local:ThemeService.Instance}}"
+            PointerPressed="Smoke_PointerPressed"/>
+    <Border x:Name="Card"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            MinWidth="320"
+            MaxWidth="548"
+            MinHeight="184"
+            MaxHeight="756"
+            Background="{Binding DialogCard, Source={x:Static local:ThemeService.Instance}}"
+            BorderBrush="{Binding DialogBorder, Source={x:Static local:ThemeService.Instance}}"
+            BorderThickness="1"
+            CornerRadius="8">
+      <ContentControl x:Name="CardHost"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalContentAlignment="Stretch"/>
+    </Border>
+  </Grid>
+</UserControl>

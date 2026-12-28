@@ -392,13 +392,16 @@ public sealed partial class NotePage : UserControl
 
     public async Task DeleteFileAsync()
     {
+        // WinUI marks DefaultButton = Close here: "Cancelar" is the accent button
+        // and the Enter target in this dialog.
         var result = await DialogCoordinator.ShowAsync(new MessageDialog(
             "Excluir arquivo",
             noteModel.HasFile
                 ? $"Isso vai apagar \"{noteModel.FileName}\" do disco definitivamente. Continuar?"
                 : "Esta nota ainda não foi salva em disco. Fechar mesmo assim?",
             primaryText: "Excluir",
-            primaryIsDefault: false));
+            primaryIsDefault: false,
+            closeIsDefault: true), TopLevel.GetTopLevel(this) as Window);
 
         if (result is not DialogResult.Primary)
         {
@@ -415,7 +418,7 @@ public sealed partial class NotePage : UserControl
     }
 
     private async Task ShowErrorAsync(string title, string message)
-        => await DialogCoordinator.ShowAsync(new MessageDialog(title, message));
+        => await DialogCoordinator.ShowAsync(new MessageDialog(title, message), TopLevel.GetTopLevel(this) as Window);
 
     // ----- Edit menu operations (called from MainWindow's "Editar" menu) ------------------------------
 

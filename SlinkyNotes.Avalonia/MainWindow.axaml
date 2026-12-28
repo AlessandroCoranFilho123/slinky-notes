@@ -183,5 +183,10 @@
                         VerticalContentAlignment="Stretch"/>
       </Grid>
     </Grid>
+
+    <!-- In-window modal overlay (ContentDialog parity): last child of the root
+         panel so it paints above everything and blocks input while a dialog is
+         open. Dialogs are cards inside this layer, never separate windows. -->
+    <local:DialogHost x:Name="DialogHost" x:FieldModifier="public"/>
   </Panel>
 </Window>

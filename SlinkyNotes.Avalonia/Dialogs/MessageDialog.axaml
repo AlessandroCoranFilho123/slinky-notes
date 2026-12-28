@@ -1,42 +1,45 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:SlinkyNotes"
-        x:Class="SlinkyNotes.MessageDialog"
-        Title="Slinky Notes"
-        Width="420"
-        SizeToContent="Height"
-        CanResize="False"
-        ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Background="{Binding Background, Source={x:Static local:ThemeService.Instance}}">
-  <Grid Margin="20">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SlinkyNotes"
+             x:Class="SlinkyNotes.MessageDialog"
+             Focusable="True">
+  <!-- ContentDialog card interior (the DialogHost supplies smoke, card border and
+       sizing). Metrics measured on the published WinUI app: padding 24, title
+       20/SemiBold with 12 below, message 14 wrapping, command row padding 24 with
+       the button columns *,8,*,8,* (three equal buttons of ~146 px with 8 px gaps
+       at 455 px of content; two buttons keep a single 8 px gap because the middle
+       columns collapse to 0 - see ExpandSecondaryColumn in the code-behind). -->
+  <Grid RowDefinitions="*,Auto"
+        Background="{Binding DialogCard, Source={x:Static local:ThemeService.Instance}}">
 
-    <TextBlock x:Name="TitleText"
-               Grid.Row="0"
-               FontSize="20"
-               FontWeight="SemiBold"
-               TextTrimming="CharacterEllipsis"
-               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
+    <Border Grid.Row="0"
+            Background="{Binding DialogContentOverlay, Source={x:Static local:ThemeService.Instance}}"
+            Padding="24"
+            BorderThickness="0,0,0,1"
+            BorderBrush="{Binding DialogSeparator, Source={x:Static local:ThemeService.Instance}}">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock x:Name="TitleText"
+                   Grid.Row="0"
+                   Margin="0,0,0,12"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
+                   TextWrapping="Wrap"
+                   Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+        <TextBlock x:Name="MessageText"
+                   Grid.Row="1"
+                   TextWrapping="Wrap"
+                   Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+      </Grid>
+    </Border>
 
-    <TextBlock x:Name="MessageText"
-               Grid.Row="1"
-               Margin="0,12,0,0"
-               TextWrapping="Wrap"
-               Foreground="{Binding Foreground, Source={x:Static local:ThemeService.Instance}}"/>
-
-    <StackPanel Grid.Row="2"
-                Orientation="Horizontal"
-                HorizontalAlignment="Right"
-                Margin="0,20,0,0"
-                Spacing="8">
-      <Button x:Name="PrimaryButton" Click="PrimaryButton_Click" IsVisible="False"/>
-      <Button x:Name="SecondaryButton" Click="SecondaryButton_Click" IsVisible="False"/>
-      <Button x:Name="OkButton" Content="OK" Click="OkButton_Click"/>
-    </StackPanel>
+    <Border Grid.Row="1" Padding="24">
+      <Grid x:Name="CommandSpace" ColumnDefinitions="*,0,0,8,*">
+        <Button x:Name="PrimaryButton" Grid.Column="0" Click="PrimaryButton_Click" IsVisible="False"/>
+        <Button x:Name="SecondaryButton" Grid.Column="2" Click="SecondaryButton_Click" IsVisible="False"/>
+        <Button x:Name="OkButton" Grid.Column="4" Content="OK" Click="OkButton_Click"/>
+      </Grid>
+    </Border>
   </Grid>
-</Window>
+</UserControl>

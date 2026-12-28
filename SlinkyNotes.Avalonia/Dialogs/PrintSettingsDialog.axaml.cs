@@ -1,18 +1,19 @@
 using System;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
+using SlinkyNotes.Core;
 
 namespace SlinkyNotes;
 
 /// <summary>
 /// Settings dialog shown before printing: orientation, margins (inches) and
-/// scale (%), mirroring the WinUI ContentDialog "Configurações de impressão".
+/// scale (%), mirroring the WinUI ContentDialog "Configurações de impressão"
+/// (orientation radios, NumberBox 0-3 step 0.25, Slider 25-200 step 5, "Imprimir"
+/// as the default/accent button on the left and "Cancelar" neutral on the right).
+/// Hosted in-window by <see cref="DialogHost"/> like every other modal.
 /// </summary>
-public sealed partial class PrintSettingsDialog : Window
+public sealed partial class PrintSettingsDialog : DialogCard
 {
     private readonly PrintSettings initial;
 
@@ -29,28 +30,21 @@ public sealed partial class PrintSettingsDialog : Window
         this.initial = initial?.Clone() ?? new PrintSettings();
         InitializeComponent();
 
-        RequestedThemeVariant = ThemeService.Instance.Variant;
-        ThemeService.Instance.ThemeChanged += OnThemeChanged;
-        Closed += (_, _) => ThemeService.Instance.ThemeChanged -= OnThemeChanged;
-
-        try
-        {
-            Icon = new WindowIcon(new Bitmap(AssetLoader.Open(new Uri("avares://SlinkyNotes/Assets/AppIcon.png"))));
-        }
-        catch
-        {
-            // Icon is cosmetic; never block a dialog on it.
-        }
-
         PortraitRadio.IsChecked = !this.initial.Landscape;
         LandscapeRadio.IsChecked = this.initial.Landscape;
         MarginBox.Value = (decimal)Math.Clamp(this.initial.MarginInches, 0, 3);
         ScaleSlider.Value = Math.Clamp(this.initial.ScalePercent, 25, 200);
         UpdateScaleText();
-    }
 
-    private void OnThemeChanged(object? sender, EventArgs e)
-        => RequestedThemeVariant = ThemeService.Instance.Variant;
+        // WinUI: DefaultButton = Primary ("Imprimir") wears the accent style;
+        // "Cancelar" is the neutral close button and the Esc target.
+        DefaultButton = PrintButton;
+        CloseButton = CancelButton;
+        PrintButton.Classes.Set("dialogAccent", true);
+        PrintButton.Classes.Set("dialogNeutral", false);
+        CancelButton.Classes.Set("dialogAccent", false);
+        CancelButton.Classes.Set("dialogNeutral", true);
+    }
 
     private void ScaleSlider_ValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
         => UpdateScaleText();
@@ -75,15 +69,21 @@ public sealed partial class PrintSettingsDialog : Window
         };
     }
 
+    public override void LightDismiss()
+    {
+        Result = null;
+        RaiseClosed();
+    }
+
     private void PrintButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = BuildSettings();
-        Close();
+        RaiseClosed();
     }
 
     private void CancelButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = null;
-        Close();
+        RaiseClosed();
     }
 }

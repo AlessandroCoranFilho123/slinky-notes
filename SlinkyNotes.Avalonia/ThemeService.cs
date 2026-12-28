@@ -86,6 +86,72 @@ public class ThemeService : INotifyPropertyChanged
     private readonly SolidColorBrush separator = new(Color.FromArgb(255, 0x60, 0x60, 0x60));
     public SolidColorBrush Separator => separator;
 
+    // ----- In-window dialog chrome (ContentDialog parity) ---------------------
+    //
+    // The WinUI ContentDialog does NOT follow the app palette: its card uses the
+    // system theme base (SolidBackgroundFillColorBase #202020/#F3F3F3), the system
+    // text colors, SurfaceStrokeColorDefault for the border and the OS accent for
+    // the default button. The Avalonia dialogs replicate that with these stable
+    // brushes (mutated in Apply, same mechanism as everything above) so a theme
+    // swap repaints an open dialog without re-resolving any binding.
+
+    /// <summary>Dialog card background (SolidBackgroundFillColorBase).</summary>
+    private readonly SolidColorBrush dialogCard = new(Color.FromArgb(255, 0xF3, 0xF3, 0xF3));
+    public SolidColorBrush DialogCard => dialogCard;
+
+    /// <summary>Dialog text (TextFillColorPrimary).</summary>
+    private readonly SolidColorBrush dialogForeground = new(Color.FromArgb(228, 0, 0, 0));
+    public SolidColorBrush DialogForeground => dialogForeground;
+
+    /// <summary>Dialog card border (SurfaceStrokeColorDefault, same in both groups).</summary>
+    private readonly SolidColorBrush dialogBorder = new(Color.FromArgb(102, 0x75, 0x75, 0x75));
+    public SolidColorBrush DialogBorder => dialogBorder;
+
+    /// <summary>Smoke layer behind the card (SmokeFillColorDefault).</summary>
+    private readonly SolidColorBrush dialogSmoke = new(Color.FromArgb(77, 0, 0, 0));
+    public SolidColorBrush DialogSmoke => dialogSmoke;
+
+    /// <summary>
+    /// Tint over the title/message area only (ContentDialogTopOverlay + the
+    /// CardStrokeColorDefault separator under it): measured on the real WinUI
+    /// dialog - content area #2B2B2B vs #202020 command area in dark.
+    /// </summary>
+    private readonly SolidColorBrush dialogContentOverlay = new(Color.FromArgb(255, 255, 255, 255));
+    public SolidColorBrush DialogContentOverlay => dialogContentOverlay;
+
+    private readonly SolidColorBrush dialogSeparator = new(Color.FromArgb(15, 0, 0, 0));
+    public SolidColorBrush DialogSeparator => dialogSeparator;
+
+    /// <summary>Neutral (non-default) dialog button fill/hover/pressed (ControlFillColor*).</summary>
+    private readonly SolidColorBrush dialogButtonFill = new(Color.FromArgb(179, 255, 255, 255));
+    public SolidColorBrush DialogButtonFill => dialogButtonFill;
+
+    private readonly SolidColorBrush dialogButtonHover = new(Color.FromArgb(128, 0xF9, 0xF9, 0xF9));
+    public SolidColorBrush DialogButtonHover => dialogButtonHover;
+
+    private readonly SolidColorBrush dialogButtonPressed = new(Color.FromArgb(77, 0xF9, 0xF9, 0xF9));
+    public SolidColorBrush DialogButtonPressed => dialogButtonPressed;
+
+    private readonly SolidColorBrush dialogButtonBorder = new(Color.FromArgb(15, 0, 0, 0));
+    public SolidColorBrush DialogButtonBorder => dialogButtonBorder;
+
+    /// <summary>
+    /// Default/accent dialog button: OS accent variant (Light2 in dark groups,
+    /// Dark1 in light ones) with a black/white foreground picked by WCAG AA,
+    /// mirroring AccentButtonStyle + TextOnAccentFillColor*.
+    /// </summary>
+    private readonly SolidColorBrush accentButtonFill = new(Color.Parse("#00589E"));
+    public SolidColorBrush AccentButtonFill => accentButtonFill;
+
+    private readonly SolidColorBrush accentButtonHover = new(Color.Parse("#004275"));
+    public SolidColorBrush AccentButtonHover => accentButtonHover;
+
+    private readonly SolidColorBrush accentButtonPressed = new(Color.Parse("#002F54"));
+    public SolidColorBrush AccentButtonPressed => accentButtonPressed;
+
+    private readonly SolidColorBrush accentButtonForeground = new(Colors.White);
+    public SolidColorBrush AccentButtonForeground => accentButtonForeground;
+
     /// <summary>Whether the app chrome (and the Fluent variant of native parts) should run Light or Dark.</summary>
     public bool IsDark => ThemePalette.IsDark(Current);
 
@@ -135,6 +201,8 @@ public class ThemeService : INotifyPropertyChanged
         // slightly above the default so it stays visible without calling attention.
         separator.Color = dark ? Color.FromArgb(255, 0x60, 0x60, 0x60) : Color.FromArgb(255, 0xB4, 0xB4, 0xB4);
 
+        ApplyDialogPalette(dark);
+
         // Publish the enum only after the brushes carry the new palette.
         Current = theme;
         initialized = true;
@@ -144,6 +212,45 @@ public class ThemeService : INotifyPropertyChanged
         ThemeChanged?.Invoke(this, EventArgs.Empty);
 
         AppServices.Default.Settings.SaveTheme(theme);
+    }
+
+    /// <summary>
+    /// Repaints the in-window dialog brushes for a Light/Dark group. The values are
+    /// the WinUI system-theme roles measured on the published app (card #202020/
+    /// #F3F3F3, content tint #2B2B2B/white, neutral buttons 6%/70% white etc.) and
+    /// the OS accent variants from <see cref="SystemAccent"/> - deliberately NOT the
+    /// app palette, exactly like the WinUI ContentDialog that ignores it.
+    /// </summary>
+    private void ApplyDialogPalette(bool dark)
+    {
+        dialogCard.Color = dark ? Color.FromArgb(255, 0x20, 0x20, 0x20) : Color.FromArgb(255, 0xF3, 0xF3, 0xF3);
+        dialogForeground.Color = dark ? Colors.White : Color.FromArgb(228, 0, 0, 0);
+        dialogContentOverlay.Color = dark ? Color.FromArgb(13, 255, 255, 255) : Colors.White;
+        dialogSeparator.Color = dark ? Color.FromArgb(25, 0, 0, 0) : Color.FromArgb(15, 0, 0, 0);
+
+        if (dark)
+        {
+            dialogButtonFill.Color = Color.FromArgb(15, 255, 255, 255);
+            dialogButtonHover.Color = Color.FromArgb(21, 255, 255, 255);
+            dialogButtonPressed.Color = Color.FromArgb(8, 255, 255, 255);
+            dialogButtonBorder.Color = Color.FromArgb(24, 255, 255, 255);
+        }
+        else
+        {
+            dialogButtonFill.Color = Color.FromArgb(179, 255, 255, 255);
+            dialogButtonHover.Color = Color.FromArgb(128, 0xF9, 0xF9, 0xF9);
+            dialogButtonPressed.Color = Color.FromArgb(77, 0xF9, 0xF9, 0xF9);
+            dialogButtonBorder.Color = Color.FromArgb(15, 0, 0, 0);
+        }
+
+        var accent = SystemAccent.Base;
+        var fill = dark ? SystemAccent.LightVariant(2, accent) : SystemAccent.DarkVariant(1, accent);
+        var hover = dark ? SystemAccent.LightVariant(3, accent) : SystemAccent.DarkVariant(2, accent);
+        var pressed = dark ? SystemAccent.LightVariant(1, accent) : SystemAccent.DarkVariant(3, accent);
+        accentButtonFill.Color = fill;
+        accentButtonHover.Color = hover;
+        accentButtonPressed.Color = pressed;
+        accentButtonForeground.Color = SystemAccent.BestForeground(fill);
     }
 
     /// <summary>

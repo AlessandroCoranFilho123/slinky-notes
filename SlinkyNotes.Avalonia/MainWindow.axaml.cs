@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -223,7 +223,7 @@ public sealed partial class MainWindow : Window
             primaryText: "Restaurar",
             secondaryText: "Descartar",
             closeText: "Decidir depois",
-            primaryIsDefault: true));
+            primaryIsDefault: true), this);
 
         // F-04: só Restaurar e Descartar consomem os snapshots. Esc/fechar
         // ("Decidir depois") preserva tudo no disco para a próxima abertura.
@@ -322,7 +322,8 @@ public sealed partial class MainWindow : Window
         {
             await DialogCoordinator.ShowInfoAsync(
                 "Não foi possível abrir",
-                $"\"{entry.DisplayName}\" não foi encontrado — pode ter sido movido ou excluído.");
+                $"\"{entry.DisplayName}\" não foi encontrado — pode ter sido movido ou excluído.",
+                this);
             await services.RecentFiles.RemoveAsync(entry.Path);
             await RefreshRecentFilesMenuAsync();
             return;
@@ -337,7 +338,7 @@ public sealed partial class MainWindow : Window
         var note = new NoteDocument(services);
         if (!await note.OpenAsync(resolved))
         {
-            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.");
+            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.", this);
             return;
         }
 
@@ -644,7 +645,7 @@ public sealed partial class MainWindow : Window
             var note = new NoteDocument(services);
             if (!await note.OpenAsync(normalized))
             {
-                await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.");
+                await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", note.LastError ?? "Erro desconhecido.", this);
                 return;
             }
 
@@ -653,7 +654,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", ex.Message);
+            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", ex.Message, this);
         }
     }
 
@@ -692,7 +693,7 @@ public sealed partial class MainWindow : Window
             primaryText: "Salvar",
             secondaryText: "Não salvar",
             closeText: "Cancelar",
-            primaryIsDefault: true));
+            primaryIsDefault: true), this);
 
         if (result is null or DialogResult.None)
         {
@@ -704,7 +705,7 @@ public sealed partial class MainWindow : Window
             var saved = await note.SaveAsync();
             if (!saved && note.LastError is string error)
             {
-                await DialogCoordinator.ShowInfoAsync("Não foi possível salvar", error);
+                await DialogCoordinator.ShowInfoAsync("Não foi possível salvar", error, this);
             }
 
             return saved;
@@ -868,7 +869,7 @@ public sealed partial class MainWindow : Window
             var exePath = Environment.ProcessPath;
             if (string.IsNullOrEmpty(exePath))
             {
-                await DialogCoordinator.ShowInfoAsync("Nova janela", "O caminho do aplicativo não está disponível.");
+                await DialogCoordinator.ShowInfoAsync("Nova janela", "O caminho do aplicativo não está disponível.", this);
                 return;
             }
 
@@ -884,7 +885,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir uma nova janela", ex.Message);
+            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir uma nova janela", ex.Message, this);
         }
     }
 
@@ -909,7 +910,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", ex.Message);
+            await DialogCoordinator.ShowInfoAsync("Não foi possível abrir o arquivo", ex.Message, this);
             return;
         }
 
@@ -1097,13 +1098,13 @@ public sealed partial class MainWindow : Window
         // Sem impressoras/CUPS: mesma mensagem do fallback do app WinUI (PrintManager.IsSupported).
         if (!PrintService.IsSupported)
         {
-            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.", this);
             return;
         }
 
         var settingsDialog = new PrintSettingsDialog(currentPrintSettings);
-        await settingsDialog.ShowDialog(this);
-        if (settingsDialog.Result is not PrintSettings settings)
+        var settings = await DialogCoordinator.ShowPrintAsync(settingsDialog, this);
+        if (settings is null)
         {
             return; // Cancelar
         }
@@ -1112,11 +1113,11 @@ public sealed partial class MainWindow : Window
         var outcome = PrintService.Print(this, page.NoteTitle, page.NoteText, settings);
         if (outcome == PrintOutcome.Failed)
         {
-            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão falhou.");
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão falhou.", this);
         }
         else if (outcome == PrintOutcome.Unavailable)
         {
-            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.");
+            await DialogCoordinator.ShowInfoAsync("Impressão", "A impressão não está disponível neste dispositivo.", this);
         }
     }
 

@@ -1,20 +1,17 @@
-using System;
-using Avalonia;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using SlinkyNotes.Services;
 
 namespace SlinkyNotes;
 
 /// <summary>
-/// Cross-platform replacement for the WinUI ContentDialog: a small modal window
-/// with a title, a message and up to three buttons (primary / secondary / OK).
-/// Mirrors ContentDialog semantics — Enter triggers the default button, Esc
-/// triggers the close button, and closing any other way yields <see cref="DialogResult.None"/>.
+/// Cross-platform replacement for the WinUI ContentDialog: title, message and up
+/// to three buttons (primary / secondary / close). Hosted in-window by
+/// <see cref="DialogHost"/> - no window of its own, so no title bar with
+/// minimize/maximize/close over a dialog the WinUI app never gave one.
+/// Mirrors ContentDialog semantics: Enter triggers the default button, Esc the
+/// close button, smoke click dismisses with <see cref="DialogResult.None"/>.
 /// </summary>
-public sealed partial class MessageDialog : Window
+public sealed partial class MessageDialog : DialogCard
 {
     public DialogResult Result { get; private set; } = DialogResult.None;
 
@@ -32,63 +29,80 @@ public sealed partial class MessageDialog : Window
         string? primaryText = null,
         string? secondaryText = null,
         string closeText = "OK",
-        bool primaryIsDefault = false)
+        bool primaryIsDefault = false,
+        bool closeIsDefault = false)
     {
         InitializeComponent();
 
-        Title = title;
         TitleText.Text = title;
         MessageText.Text = message;
         OkButton.Content = closeText;
-        RequestedThemeVariant = ThemeService.Instance.Variant;
-        ThemeService.Instance.ThemeChanged += OnThemeChanged;
-        Closed += (_, _) => ThemeService.Instance.ThemeChanged -= OnThemeChanged;
-
-        try
-        {
-            Icon = new WindowIcon(new Bitmap(AssetLoader.Open(new Uri("avares://SlinkyNotes/Assets/AppIcon.png"))));
-        }
-        catch
-        {
-            // Icon is cosmetic; never block a dialog on it.
-        }
 
         if (primaryText is not null)
         {
             PrimaryButton.Content = primaryText;
             PrimaryButton.IsVisible = true;
-            PrimaryButton.IsDefault = primaryIsDefault;
         }
 
         if (secondaryText is not null)
         {
             SecondaryButton.Content = secondaryText;
             SecondaryButton.IsVisible = true;
+            ExpandSecondaryColumn();
         }
 
-        // Esc always maps to the close button (WinUI: CloseButtonText / dismiss).
-        OkButton.IsCancel = true;
-        OkButton.IsDefault = primaryText is null || !primaryIsDefault;
+        // WinUI's DefaultButton mapping: Primary when the caller marked it default,
+        // Close when the caller marked it default (the delete dialog does), and NO
+        // default button at all for the single-OK info dialogs (measured on the
+        // published app: their OK button is neutral, not accent).
+        CloseButton = OkButton;
+        DefaultButton = primaryIsDefault ? PrimaryButton : closeIsDefault ? OkButton : null;
+
+        ApplyButtonStyles();
     }
 
-    private void OnThemeChanged(object? sender, EventArgs e)
-        => RequestedThemeVariant = ThemeService.Instance.Variant;
+    /// <summary>
+    /// Three visible buttons need the middle columns of the WinUI command grid:
+    /// FirstSpacer 0 -> 8 and SecondaryColumn 0 -> * (the AllVisible visual state
+    /// in DefaultContentDialogStyle), giving three equal columns with 8 px gaps.
+    /// </summary>
+    private void ExpandSecondaryColumn()
+    {
+        var columns = CommandSpace.ColumnDefinitions;
+        columns[1].Width = new GridLength(8);
+        columns[2].Width = new GridLength(1, GridUnitType.Star);
+    }
+
+    private void ApplyButtonStyles()
+    {
+        foreach (var button in new[] { PrimaryButton, SecondaryButton, OkButton })
+        {
+            button.Classes.Set("dialogAccent", ReferenceEquals(button, DefaultButton));
+            button.Classes.Set("dialogNeutral", !ReferenceEquals(button, DefaultButton));
+        }
+    }
+
+    public override void LightDismiss()
+    {
+        Result = DialogResult.None;
+        RaiseClosed();
+    }
 
     private void PrimaryButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = DialogResult.Primary;
-        Close();
+        RaiseClosed();
     }
 
     private void SecondaryButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = DialogResult.Secondary;
-        Close();
+        RaiseClosed();
     }
 
     private void OkButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = DialogResult.Close;
-        Close();
+        RaiseClosed();
     }
 }

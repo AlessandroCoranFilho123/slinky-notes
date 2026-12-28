@@ -1,4 +1,4 @@
-<Application xmlns="https://github.com/avaloniaui"
+﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:SlinkyNotes"
              x:Class="SlinkyNotes.App"
@@ -32,6 +32,56 @@
     <Style Selector="Separator">
       <Setter Property="Background"
               Value="{Binding Separator, Source={x:Static local:ThemeService.Instance}}"/>
+    </Style>
+
+    <!-- Dialog buttons (ContentDialog parity). WinUI's DefaultContentDialogStyle
+         paints the default button with AccentButtonStyle (OS accent variant +
+         TextOnAccent foreground) and the others with DefaultButtonStyle
+         (ControlFillColor* over the card + elevation border). The Fluent theme
+         only ships its own neutral look, so the two roles live here as classes
+         assigned by the dialogs; colors bind to ThemeService's stable brushes
+         (mutated per Light/Dark group), same mechanism as the tab pills.
+         Metrics from the WinUI resources: padding 11,5,11,6, corner 4
+         (ControlCornerRadius), min width 130 / measured height 30: WinUI pads
+         11,5,11,6 with its text metrics; Avalonia text runs ~2px taller, so the
+         vertical padding is trimmed to keep the measured 30, font 14
+         Segoe UI (inherited). -->
+    <Style Selector="Button.dialogAccent">
+      <Setter Property="Background" Value="{Binding AccentButtonFill, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Foreground" Value="{Binding AccentButtonForeground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="11,4,11,4"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="MinWidth" Value="130"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.dialogAccent:pointerover">
+      <Setter Property="Background" Value="{Binding AccentButtonHover, Source={x:Static local:ThemeService.Instance}}"/>
+    </Style>
+    <Style Selector="Button.dialogAccent:pressed">
+      <Setter Property="Background" Value="{Binding AccentButtonPressed, Source={x:Static local:ThemeService.Instance}}"/>
+    </Style>
+
+    <Style Selector="Button.dialogNeutral">
+      <Setter Property="Background" Value="{Binding DialogButtonFill, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Foreground" Value="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="BorderBrush" Value="{Binding DialogButtonBorder, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="11,4,11,4"/>
+      <Setter Property="MinHeight" Value="30"/>
+      <Setter Property="MinWidth" Value="130"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.dialogNeutral:pointerover">
+      <Setter Property="Background" Value="{Binding DialogButtonHover, Source={x:Static local:ThemeService.Instance}}"/>
+    </Style>
+    <Style Selector="Button.dialogNeutral:pressed">
+      <Setter Property="Background" Value="{Binding DialogButtonPressed, Source={x:Static local:ThemeService.Instance}}"/>
     </Style>
   </Application.Styles>
 
