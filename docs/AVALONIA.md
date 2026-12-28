@@ -216,21 +216,22 @@ ainda não existe — ver Pendências.
    gesto sobre o espaço vazio do chevron (relações medidas por pixel em dois pontos:
    overflow = |dir|-5 e card = 177+esq+dir, logo esq+dir=12 mantém o card em 189
    enquanto dir=-17 dá inset 13); nenhum item do app tem gesto+chevron juntos, não há
-   sobreposição. **Separadores mais claros/contrastados** (pedido do usuário; o tema
-   Fluent pinta 128,128,128 no dark — apagado ao lado do WinUI 61): um
+   sobreposição. **Separadores sutis** (o tema Fluent pinta 128,128,128 no dark;
+   tentativa em 160,160,160 ainda ficou "forte" na conferência do usuário): um
    `Style Selector="Separator"` em `Application.Styles` (precede o setter do
    ControlTheme) usa o pincel estável `ThemeService.Separator`, mutado por tema em
-   `Apply` (dark 160,160,160 / light 140,140,140) — os únicos Separators do app estão
-   nos menus. **Diferenças restantes**: (a) o submenu "Abrir recente" (194 px) ainda
-   reserva ~26 px de colunas vazias de gesto/chevron (estrutural — as colunas
-   SharedSizeGroup do template do MenuItem ficam no layout sem conteúdo; colapsá-las
-   exigiria retheme do MenuItem, evitado para não refazer o design); (b) **fonte
-   "apagada" na Avalonia** (impressão do usuário, confirmada por medição): o mesmo
-   texto ("Abrir recente", 79 px de largura nos dois) tem luminância média de ink 171
-   / pico 212 na Avalonia vs 218 / pico 255 no WinUI — o ClearType do WinUI faz
-   overshoot além da cor nominal (pico 255), o rasterizador da Avalonia fica no
-   foreground (212) sem esse boost. O valor de cor é idêntico nos dois (212); a
-   diferença é de rasterização. Igualar exigiria empurrar o foreground da Avalonia
-   para perto de branco (~250) — clarearia todo o texto (inclusive o editor) e
-   desviaria do palette compartilhado fixado por `ThemeServiceTests` — pendente de
-   decisão do usuário.
+   `Apply` (dark **96,96,96** / light 180,180,180) — os únicos Separators do app estão
+   nos menus; medido 96,96,96 no dark. **Fonte mais clara na Avalonia** (impressão do
+   usuário confirmada por medição: mesmo texto "Abrir recente", 79 px nos dois, tinha
+   ink médio 171 / pico 212 na Avalonia vs 218 / pico 255 no WinUI): o ClearType do
+   WinUI faz overshoot além da cor nominal (212), o rasterizador da Avalonia fica no
+   foreground sem o boost. Ajuste **só da Avalonia** (o `ThemePalette` compartilhado
+   com o WinUI fica intacto): `ThemeService.ForegroundFor` eleva o foreground de temas
+   escuros a um piso de pico 240 (preservando o matiz — DarkDefault 212→**240,240,240**;
+   DarkBluish 241 e DarkDracula 248 já passam; temas claros inalterados); coberto por
+   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (46/46 testes). Medido
+   após o ajuste: pico 240, ink médio 197 (era 171); ainda abaixo do WinUI (218/255),
+   mas sem o aspecto apagado. **Diferenças restantes**: o submenu "Abrir recente"
+   (194 px) ainda reserva ~26 px de colunas vazias de gesto/chevron (estrutural — as
+   colunas SharedSizeGroup do template do MenuItem ficam no layout sem conteúdo;
+   colapsá-las exigiria retheme do MenuItem, evitado para não refazer o design).
