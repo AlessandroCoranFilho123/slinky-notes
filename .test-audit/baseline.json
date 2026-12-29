@@ -1,0 +1,1143 @@
+{
+ ".github/dependabot.yml": {
+  "hash": "1ecd2c1ecb42303d6c8d33bf0bcb10057ee52bbed481c3d344c652cd9b980128",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "site/index.html": {
+  "hash": "ee44974bb7b85551389837e5565d281365d0eebbf4244c73892e6e793319edbf",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "site/script.js": {
+  "hash": "33361f001555497485659f2ffe4f6c29512b826556397bcd012c3ca063559e35",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "site/styles.css": {
+  "hash": "fb7b7177c14c997187cd1efe5a2ac38c82846ed5c83925ea72c10dd9e4a997d5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/App.xaml": {
+  "hash": "1fc7fcc40b330643699c1c554d06eccc19fa155a809c211bd64ef837641c2c46",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/App.xaml.cs": {
+  "hash": "fa1033beb38070c7f7dcf4873c30badb8df4acddafaeeb61bf8457100627d4ab",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/MainWindow.xaml": {
+  "hash": "21e2cfec61041182adc9a13a0a2f82ebddbf4c290ec252dde0fbb5964c9efe53",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/MainWindow.xaml.cs": {
+  "hash": "ffa16a4b50370ff965e553eee711a3a3650d1e11d42026bb8f0f238d9efffd8b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/RecentFilesService.cs": {
+  "hash": "682718b85544bfcb961e4e5e1ebab0be250597c46eb483e84fbc36e1e7bb6117",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/RecoveryService.cs": {
+  "hash": "90950ccaa9b6c2de3b97993c5f4d3ebaa77f3254a75091bc0606083b0d139d08",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 1,
+  "skips": 0
+ },
+ "SlinkyNotes/SessionService.cs": {
+  "hash": "8926350c34b7de86fd92e93560b37dfcaa0115212b47124f599437334c4a9aed",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/SlinkyNotes.csproj": {
+  "hash": "25d83047080340d447cf5abaa866e90ec3f16ee83413cceda5f550cfd4cacdf8",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/StateFolders.cs": {
+  "hash": "6dc5a185316fcd2ef990fefa7ab63c8b378ccde78a2b872d15a938c46cbaa1be",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/ThemeService.cs": {
+  "hash": "78ef584ced5e625ad7674dfe95c391b3c99a3735cd7b77836797583797b9043e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/ThemeWindow.xaml": {
+  "hash": "e4077c9a89c360c4eb66f867647aad51222b0339d33b89ab26ed0c50dccf6bf0",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/ThemeWindow.xaml.cs": {
+  "hash": "dec9f3324a3c900a485bcef606746f59afbb89d132f8710c595e145c3cfa03cb",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/WindowIconService.cs": {
+  "hash": "125840c5236d60af4ff5551d8e385a57cbd8c8ddc6d5515653c764fcee6771f5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/App.axaml": {
+  "hash": "cb86465910d0f3c04098b11b2df67a858d1cdce693bafb9890feb9bfe0ecc59a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/App.axaml.cs": {
+  "hash": "76c79d29ddd38d9f5683e64fd086178e0bbcb3a4c23a3b80b81aeae21d3545b0",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/DialogCoordinator.cs": {
+  "hash": "c4cc1637aa03c0ff54a57ccd3e89c519b90f7ee9bdd06e2a957056f840002ca7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/MainWindow.axaml": {
+  "hash": "d0020a806285e5faddeeb8af27ea619cf3ee95de3609b2567f69d9afea3af4fe",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/MainWindow.axaml.cs": {
+  "hash": "cf482d4f2b535dc025a58ae754bd71a19346318902b6ff8b6f2a3b4c9d61ef8a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Program.cs": {
+  "hash": "6a8079a62fd7fada0f97b651d11ddc00712d469d37a6fe5c9158ece4c3759585",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj": {
+  "hash": "6ba22d3bf27e4fe5589e28aba081324ea49e9b37b7247035aa39a925ef251082",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/SystemAccent.cs": {
+  "hash": "1d21ec6d6f7cf934ad75b31506464a4fe725a0a54ecf0c997fbed03374f8fd07",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/ThemeService.cs": {
+  "hash": "fe9795403680db935df155de7113073ddb3ebce20296e54231d118bbb46ccd74",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/AppPaths.cs": {
+  "hash": "9b9979d58dd4df7f350f027e3feefb74ffb161eda0b56868ff7a33b15ff3ee68",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/AppServices.cs": {
+  "hash": "bb7deb30f879300dad5427356146d1360e34ab6d152940b7734a2b112eac8ab2",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/AppTheme.cs": {
+  "hash": "33ca1138d9b5ac0f0276520a4b6db69f047f7d0dd609079fd9913faf7f78a86a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 1,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/ContrastCalculator.cs": {
+  "hash": "2c42b13c27710c9991757b1138fa1cc0fb8d8b873cbaad489865d18a02595a8b",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/EditorTapRouting.cs": {
+  "hash": "ea18436708786491cdec908412fec3c49ca0baeb8b1c9af76e952b7c581f5a02",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/ExternalOpenQueuePolicy.cs": {
+  "hash": "859a3d8b4859f527f42c63c332c54da0b199d9f76215ee210b08bbfee6fec849",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/LaunchArgs.cs": {
+  "hash": "35781aec48c9ef38f7a5d4e5fa6bc77a7fc47df8413c913ef6e370f6df9a655c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/NoteDocument.cs": {
+  "hash": "34f4aca5d2d225c4351ef13aea09847f1ef6035cbfc727a2f32551b5b96eb7ba",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/PrintPagination.cs": {
+  "hash": "8f8e36de5d74b7c7497a254354a46d53f984d19dcee377fc5fa8c752e28879fb",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecentFileListPolicy.cs": {
+  "hash": "a18ee3a72ba8679598da741ba0ead27865d212f9631b39a0854f7ae2b79f4113",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecentFilesStore.cs": {
+  "hash": "588deba33e72d655ddda67bbb17ca0a74a9394f024f4a229cb6ce52b67ad8d63",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecoveryLifecycle.cs": {
+  "hash": "d5ff5aae4a9fd7f28690dd55cb3af14f0765f7274449afbf03b8683974379f3a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecoveryReattachPolicy.cs": {
+  "hash": "e2b9fc33c31c8317b21766119a2435e9fc98a71c9c99ac38e236678bafe8907d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecoverySnapshot.cs": {
+  "hash": "81f20a1860013dac7db02100a43d35ff5288df9702473f4c53e71dc4cd350e5d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/RecoveryStore.cs": {
+  "hash": "99b70a4e9caa7d8db8da31fe8e28a08cfe899b1b9f330ca0b82ea152638b570e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SessionRestorePolicy.cs": {
+  "hash": "91b300c33ab9b5abe6b8e80a31580e00fa3b418bda3872e665a19124ec3fb748",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SessionStateCodec.cs": {
+  "hash": "de2091e78be352889271ed6e51fd81968de9d38fb0a8ffb8746f6caf6a4cc383",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SessionStore.cs": {
+  "hash": "76991b57415b7bca12e8f05de8269b2f36d697de847bff9168a3e5f6bfee9cca",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SettingsStore.cs": {
+  "hash": "801a9cbbd590cf427e6901856cc6b5cca47a7b18acd3d267124fd39a7f4e0a9c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SingleInstanceCoordinator.cs": {
+  "hash": "8a94760735c15a84ab0aa4f6caf84cb518499a7d4aecba60e837be33b23eece9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/SlinkyNotes.Core.csproj": {
+  "hash": "b08378a6215562876f8ce15dc3e45ff97a5a8d087214d089c4db64770456c5df",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/TextFileCodec.cs": {
+  "hash": "589d864149411f453edb068d66b74f912b3e55c593911b455aa3a6a3c9e60fae",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/TextSearch.cs": {
+  "hash": "cd2d06eedc529b746d7487e86fb90b148b0b50192e8fbf4ab7c75a0513ca9b7d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/ThemePalette.cs": {
+  "hash": "a8ab029179425a4e0b36e367448bb8475115a5ed3e56d23df72b0298c5c9d298",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Core/ThemeSync.cs": {
+  "hash": "5b08e040bdf1e6bde4ae81bd86ac65bdb5acf6a921464c1fcab0d1081e2a62d9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/ContrastCalculatorTests.cs": {
+  "hash": "7f0ff52c5f7795f8f2d45df1af5e39d5542493ef88f6388c2c6a3f638997ce4c",
+  "tipo": "teste",
+  "asserts": 10,
+  "testes": 6,
+  "skips": 0
+ },
+ "Tests/EditorTapRoutingTests.cs": {
+  "hash": "48ed7029e7cdd5f2fcabc0d3922b1eb301a1be98fe3716cbec36da50919d3f9a",
+  "tipo": "teste",
+  "asserts": 9,
+  "testes": 5,
+  "skips": 0
+ },
+ "Tests/ExternalOpenQueuePolicyTests.cs": {
+  "hash": "7fcd1d0e9f3ae075598bdeba06bdbeeb230e3e841dd8ff1c8ee7d36b90931ab9",
+  "tipo": "teste",
+  "asserts": 7,
+  "testes": 6,
+  "skips": 0
+ },
+ "Tests/FuzzTests.cs": {
+  "hash": "ea738d4c2b9ff5cf4d00168ded0194381655d1e4f2006f2b9212042ee3dd47f0",
+  "tipo": "teste",
+  "asserts": 26,
+  "testes": 9,
+  "skips": 0
+ },
+ "Tests/LaunchArgsTests.cs": {
+  "hash": "26842472a671c245fa03e62c905843b1a2601d52baa2f3be1184547a874841bc",
+  "tipo": "teste",
+  "asserts": 11,
+  "testes": 9,
+  "skips": 0
+ },
+ "Tests/PersistenceTests.cs": {
+  "hash": "c7258981d2213b44e0c2382051463eebe67f874c262049192f76e4d7d01bb9de",
+  "tipo": "teste",
+  "asserts": 37,
+  "testes": 10,
+  "skips": 0
+ },
+ "Tests/PrintPaginationTests.cs": {
+  "hash": "787cd678b9ebd688ff10e42ad7ec4216f7a6d6b4beeee30b8b166dfb728e3376",
+  "tipo": "teste",
+  "asserts": 9,
+  "testes": 3,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Tests.csproj": {
+  "hash": "9dd41b629c3b5f463ce911f46b9331dfd704f0f5269be2eb9ed1528d98deabb0",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/TextFileCodecAdditionalTests.cs": {
+  "hash": "d41e79b466eaf35c2685454743ab2cb6d1238eb73758de0961bcfa74db6835a2",
+  "tipo": "teste",
+  "asserts": 3,
+  "testes": 1,
+  "skips": 0
+ },
+ "Tests/TextFileCodecTests.cs": {
+  "hash": "13ab8ccf0b1a07e9ec5a6299e6eb22f0df7887fd661368617c1083d1e8e3221e",
+  "tipo": "teste",
+  "asserts": 39,
+  "testes": 15,
+  "skips": 0
+ },
+ "Tests/TextSearchTests.cs": {
+  "hash": "27b9cba896688dcd96fbcc85e2868d80c9214d976bded4d168a49be79594f75b",
+  "tipo": "teste",
+  "asserts": 13,
+  "testes": 8,
+  "skips": 0
+ },
+ "Tests/ThemePaletteTests.cs": {
+  "hash": "c617ba42377f5463c76f5dd2f9124e2fb2c68fabd6508cfffdf71247077a06df",
+  "tipo": "teste",
+  "asserts": 17,
+  "testes": 11,
+  "skips": 0
+ },
+ "Tests/ThemeSyncTests.cs": {
+  "hash": "b87ceb371fbde37112e2b723afeb3ca1db98fea52ea9a2918c76f57b1359c46c",
+  "tipo": "teste",
+  "asserts": 5,
+  "testes": 3,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/AvaloniaUiTest.cs": {
+  "hash": "2576109aa8438cbc9f8d0d5b39a9af3f8f50c8290c4c5a1ade473aa9110ded05",
+  "tipo": "teste",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/GlobalUsings.cs": {
+  "hash": "a2307d93efb994c0af16b5ca9d52f271ef15547120fa297a887ad5815fd3ffae",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/MainWindowTests.cs": {
+  "hash": "9554544cc4ee88c9ea67e27faa9fe34140f31d3cf971afffdb5de73c65b47c4f",
+  "tipo": "teste",
+  "asserts": 56,
+  "testes": 23,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/MessageDialogTests.cs": {
+  "hash": "60014ced6b1c02e00c568c9f4fb685619524e1eb14144838d12cd032eb812bbc",
+  "tipo": "teste",
+  "asserts": 50,
+  "testes": 11,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/NotePageFindTests.cs": {
+  "hash": "354b67062bd0f24f2193323495b50a82012c8a4351fe4a9cc4d95873fedede6f",
+  "tipo": "teste",
+  "asserts": 32,
+  "testes": 10,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/NotePageTests.cs": {
+  "hash": "8a10a2ce8a502842ef1815a06fdad13ed1af8e90b4a464e054bcdb7de756f9de",
+  "tipo": "teste",
+  "asserts": 61,
+  "testes": 26,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/PrintSettingsDialogTests.cs": {
+  "hash": "a2ab9716e501378f73765530b5ebf5a76ceb2ee7e209f1755bdbbf720b084b12",
+  "tipo": "teste",
+  "asserts": 33,
+  "testes": 7,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj": {
+  "hash": "52b37572d996a2273cc291963d4ed0dfe3d98b6830516453aa7197b68954b1d5",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/SmokeTests.cs": {
+  "hash": "5e0073381ad4e37906ad9543cf5e641b186fc5164cfcdaab5d796f2bd9eb4252",
+  "tipo": "teste",
+  "asserts": 1,
+  "testes": 1,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/TestAppBuilder.cs": {
+  "hash": "92b6025ee68a71f26986378ece35d04ddb36891926a4adfcf6888c9cd3f823b9",
+  "tipo": "teste",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.Avalonia.Tests/ThemeServiceTests.cs": {
+  "hash": "ab8591d2a1faf7fd619ed3c786ab2040bd04625a4d3554abb16d8608c9eec4b4",
+  "tipo": "teste",
+  "asserts": 40,
+  "testes": 6,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.IntegrationTests/ConcurrencyTests.cs": {
+  "hash": "0cd82fcb04c9238834ea43c63330e55dbe3c916d963dc1e07a6a500cd3415e37",
+  "tipo": "teste",
+  "asserts": 22,
+  "testes": 8,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj": {
+  "hash": "07f92bbead89870a2ac2e09ec23f59b9349ab8a6393128b95895e92f474d8349",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/AssemblyInfo.cs": {
+  "hash": "ca86647f4081372cb5fedd3ee3739c12bccd5e5e7b4f097949967d04d335e61c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/NotePageTests.cs": {
+  "hash": "9f6b522ed482d7d46a6be26fbf1d4a6ca1ddb5ac72bdd7d370ddfbc3c20bbf8b",
+  "tipo": "teste",
+  "asserts": 28,
+  "testes": 20,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/NoteTests.cs": {
+  "hash": "d82c91415ddcc2473e8103c6a81a2a85d71d1283a4be20cf8fa516788c81ef98",
+  "tipo": "teste",
+  "asserts": 20,
+  "testes": 8,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/SlinkyNotes.UITests.csproj": {
+  "hash": "c2e8f4ebbba0e37212ba3ab24abf2cc43661a5c562c67ba05e2d72aa8ef27f95",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/TestApp.cs": {
+  "hash": "c66bca9f5d9782cbb21064f4e851bc91797c3279607ec285acdf1f03df7ccdee",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.UITests/UITestFixture.cs": {
+  "hash": "d86f7b234e3b86a76cb4c9c306b15b4fcf856ac30034b62cbdd690b929c280bf",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.IntegrationTests/TestResults/Alessandro_DESKTOP-QOGN0RR_2026-10-30_19_15_31_net8.0.trx": {
+  "hash": "7d7888f920eb06cf1a5e775fabc11a43c733ffce873cfc60b982f4d3d45faca6",
+  "tipo": "teste",
+  "asserts": 4,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.IntegrationTests/TestResults/Alessandro_DESKTOP-QOGN0RR_2026-11-09_19_04_06_net10.0.trx": {
+  "hash": "9a6c02e570d71504807ea0d5e54c4059572344d65e89e7ac38a04c74539c5998",
+  "tipo": "teste",
+  "asserts": 4,
+  "testes": 0,
+  "skips": 0
+ },
+ "Tests/SlinkyNotes.IntegrationTests/TestResults/Alessandro_DESKTOP-QOGN0RR_2026-11-09_19_04_35_net10.0.trx": {
+  "hash": "de44305bbafdbda34defe39f73b3cc0d8de9295503d86807ff62c2561e566d8c",
+  "tipo": "teste",
+  "asserts": 4,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/DialogCard.cs": {
+  "hash": "20f017a77f86ce88e3950e0daa2ab813ca5c28b1c54c83165a79774430534803",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/DialogHost.axaml": {
+  "hash": "154ee57674c42b9cc5b3d722f8d3c9274126b94d67c3f9289b2323ab0c2798e8",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/DialogHost.axaml.cs": {
+  "hash": "e6413a6918cca78b75c5e15771cc5f5e6075fefd9a4bb1780d4fc96fa1a577ad",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/MessageDialog.axaml": {
+  "hash": "7410d2769f447931516a897c3bbe2fc6f8250d1f42b49c1ff2c8d5025a055d8f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/MessageDialog.axaml.cs": {
+  "hash": "df564eec0f338f7dd2558208ed08e22aef00656b4e5067b42faa4cffa9010b64",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/PrintSettingsDialog.axaml": {
+  "hash": "00d287f36f1a2616c5d0be63d283dddca6d268b7b227b1cd451e83ca9bd4ef90",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/PrintSettingsDialog.axaml.cs": {
+  "hash": "385e7421eef7d04a249acdbc675129bd73d0a6e750250df8d1608a7b011e88df",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/ThemeDialog.axaml": {
+  "hash": "d2acab3bdc99de2cfae086dde3030b6aabdf8c3ff6729a927e089a1bf140c9dc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Dialogs/ThemeDialog.axaml.cs": {
+  "hash": "0173d85452ce9d498bb48f958f830c686f4105cc5c4f9a33691ebeec842342a9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Printing/PrintService.cs": {
+  "hash": "23dcafd3560093dcef41382ed26fc1852408865e81d5452e88ae2a06e86042e2",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Printing/WindowsPrintJob.cs": {
+  "hash": "6c97ba17404c29ebc116c4457264ea7fc373226968cdc3abe138eb13592b5f71",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Views/NotePage.axaml": {
+  "hash": "a270ad68ecb651bde40be39354de56089b16e716bcca2ebe7edc72b8a6b28f37",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes.Avalonia/Views/NotePage.axaml.cs": {
+  "hash": "e10738b204c25dfbb1b7d2e5211cd4092aba59fc989ff4b5f10759ae515ca198",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/Diagnostics/EditorDiag.cs": {
+  "hash": "c7daec9514100ba75ae0e8fa79b687350de4f749728717826958135cc979de1e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/Models/Note.cs": {
+  "hash": "12783f1ae0951bc89dd200a0b22c933be95bba9b7f9bccdebcee51a512286ed7",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 1,
+  "skips": 0
+ },
+ "SlinkyNotes/Services/DialogCoordinator.cs": {
+  "hash": "5425aefb1774ff204541c395677c8caea18b4e10e2cd52ac726b13d6e5f52ce3",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/Services/ExternalOpenQueue.cs": {
+  "hash": "0c9b0b04179779cc7e350a06d65dc89d729dfa9d83df73313045b79abef91f00",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/Views/NotePage.xaml": {
+  "hash": "7f7c4b5f192fbad26f366cf8d1757b19b6cb2bb2b6e0b7d08550a540947b63be",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ "SlinkyNotes/Views/NotePage.xaml.cs": {
+  "hash": "bb01cbb095e66f34b29340c7de40acc528eadef5cffa94cbee4148ac3dfbbd94",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ ".github/workflows/codeql.yml": {
+  "hash": "fb567e5b38a084a939788ceec6184a580f93077b48f920889c82164b2c9b2ba0",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".github/workflows/release.yml": {
+  "hash": "b251dc6da5839bae420e8522151ec8f13e3d89fccc22761836e24d122c8161d4",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".github/workflows/tests.yml": {
+  "hash": "4769c199629076f494502bfd1a0134c0bf1fe45108f4425f20c6f35ee31ed344",
+  "tipo": "config",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.runtime/1.8.250916003/include/WindowsAppSDK-VersionInfo.cs": {
+  "hash": "4881234071c56f2bba7c15021b7a5296223151bd2387ccf481ed660e881128be",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.runtime/1.8.250916003/include/WindowsAppSDK-VersionInfo.h": {
+  "hash": "b9cf607f8a7a36b01ca25233151a4ad46cc3c40ea368226147c918e1fa031688",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/WindowsMLAutoInitializer.cpp": {
+  "hash": "6f8b87d480843da7acac7a36e79f5ebec422669faa3ce629503bbaa157a49735",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/WindowsMLAutoInitializer.Passthrough.cpp": {
+  "hash": "f992615a5362c0dbfcbc5af9fba6fd58dd3ea17f8183bc46f83126fef3baa17c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/WindowsMLAutoInitializer.SelfContained.cpp": {
+  "hash": "1b1765ec0e5eeb1986116cb030c212f54aa175bef1fbafcb52e34592f9eeb65c",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/cpu_provider_factory.h": {
+  "hash": "e2f658eeace78d79a8df82f233dcdeea135db498a77766156054bfc0d1d06c21",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/dml_provider_factory.h": {
+  "hash": "e0eca38f176d314e2612480db3d719407dd072fdd001cc0bea12d4fefca639cf",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/environment.h": {
+  "hash": "b01fb0acd42da91f3653a4bb03935777490fd4938bc976d8d4f49197b68236c0",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/experimental_onnxruntime_cxx_api.h": {
+  "hash": "7a0f9c8f1a9d444dea6e138294c46eaf778180ba44106fabf4cebb8eec0de3bd",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/experimental_onnxruntime_cxx_inline.h": {
+  "hash": "f154c98097c7457446085a892fc5209596252572c47a1dc08adf51248d882189",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_cxx_api.h": {
+  "hash": "96b9d05d1edb56484c681a4c18e8e7cd904f198ca53a0db43f88896160af60c9",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_cxx_inline.h": {
+  "hash": "133ddee4909975fc7b1af0f6ad2b978291e19777ff2b82e9fc5a325a5ef5195b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_c_api.h": {
+  "hash": "820cc6c379d259045d96dcce9d30f2505fdb31ba526e294a283083d015914466",
+  "tipo": "producao",
+  "asserts": 5,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_ep_c_api.h": {
+  "hash": "d0b1fbec98ad50d900dcc97ca081b34df6a0b6ba70a155b36563f9fee7018340",
+  "tipo": "producao",
+  "asserts": 2,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_ep_device_ep_metadata_keys.h": {
+  "hash": "033e6371b8fe6ff486fd50a5a3844211325050bcede153adefdbf159974a83a0",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_float16.h": {
+  "hash": "f6885fe69ca80eb9c46f2f0b951138bbef81646407705fdf2d6c23aa50ce632e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_lite_custom_op.h": {
+  "hash": "bd000d03237c579761f178032b0921ecf957177fabd8100d3056a8400687b3db",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_run_options_config_keys.h": {
+  "hash": "38cfec5817e67990f242bbf7177db730a4d60f5ed256b4832f02ac38c3fd6d06",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/onnxruntime_session_options_config_keys.h": {
+  "hash": "df69361c25a4e7237f041fc04bd71ddc16225412bd12d0e782ac3773817cd91e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/ortdevice.h": {
+  "hash": "4c7123b66d14f7fdd48e4cc1560e3fd2f52c513c6b305a0f574ad09adf835cbb",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/ortmemoryinfo.h": {
+  "hash": "7f05069e9e8a8fe4c72beb83ab1fb0c776a2a215cbfaf71940f8f73725461fde",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.ml/1.8.2091/include/winml/provider_options.h": {
+  "hash": "74f8accd5b30fbfe8abb24ca279e634657b446bf5b9be520badaaebcea63cade",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Composition.Interop.h": {
+  "hash": "46fc0c6dae15d15bba46dae1edae11348328b4ea00695f616829bd6662246c64",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Designer.Interop.h": {
+  "hash": "edd8e8302e8f3d5a078e339e7341aa984a6c3cb02b1bca97d2dbf866f806ee6f",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Dispatching.Interop.h": {
+  "hash": "ae9d92565aa8cb77cf76026d734dadf42d4acd23ce7c488af1fb9e59f2fbf595",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Input.InputCursor.Interop.h": {
+  "hash": "1bd6b5b28126c3a4e9620e1e6b9795bb1103836562c6aac8ee22ca7e30fe9be5",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Input.InputPreTranslateSource.Interop.h": {
+  "hash": "9069c4760c16df7181414668ea7d11195f60bfc92eae0298b44f82456f73b434",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/Microsoft.UI.Interop.h": {
+  "hash": "62368932dfef956b996b0eb81850c38b0b6ea59d5aeefd566d8ec081b0b5a07a",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Composition.Interop.h": {
+  "hash": "5315a01defd2ec9d10c4fdc6ba16e250635de911f8770f7616b79c48d2b026a8",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Designer.Interop.h": {
+  "hash": "c87da096599feec0b6b15ea9879a6744cdcf9b878932d924c108917251628f8d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Dispatching.Interop.h": {
+  "hash": "ae9d92565aa8cb77cf76026d734dadf42d4acd23ce7c488af1fb9e59f2fbf595",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Input.InputCursor.Interop.h": {
+  "hash": "d2d1c97906f8bd97ef79fc5cd9436677deb41e84b79ee173ef7ba7b82cdd03f0",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Input.InputPreTranslateSource.Interop.h": {
+  "hash": "4f9dd70f36f26173267d860ac2cf4cd192770839838f281b3a7e0114ac64dfea",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/1.8.250906004/include/winrt/Microsoft.UI.Interop.h": {
+  "hash": "ec8f3101ab1b95aaabe9e73f298ab66da59a422c1b0cd92caffaa7157b8f0f65",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/decimal.h": {
+  "hash": "d1c451ea1aa14bcb44cd51e029a2c9d8f47c55d2c4b864b4ec892d302066d777",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/decimalcppwinrt.h": {
+  "hash": "47541c1ee40e5a6dbc9d669f1398e9d52e1935a98a56599983910f6b8bd02d10",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/DeploymentManagerAutoInitializer.cpp": {
+  "hash": "1e9035475ccdaa8e97f6302af440631fde21654a56e185aeab0ec4ce806704c2",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/DeploymentManagerAutoInitializer.cs": {
+  "hash": "aabc9062147bd2978f28dd722c8ed10fabac9f14509739878f4ef6aeebf8f339",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/MddBootstrap.h": {
+  "hash": "218a5d2d7049a53b7db4d5fe6ab0ca44826e07cca48ab5fbc7cb011ae5abf569",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/MddBootstrapAutoInitializer.cpp": {
+  "hash": "ca4ed1ea1a2e90e30ffc1f76009bf3aadf62abdefac8676711168fabedbd046d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/MddBootstrapAutoInitializer.cs": {
+  "hash": "9378c5168aa79acc54e529e569f84836bca972ac708b2b66d99fc7f93570bb82",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/MRM.h": {
+  "hash": "dded4f0f57dacc8a305b66d019cbb9db814d6315759aa3ab4bf66c0bf8cffcb1",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/MsixDynamicDependency.h": {
+  "hash": "0b4b4e1dfb6901348ac200b007503fd51840a77543fc5041a4336e99fae7716d",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/Security.AccessControl.h": {
+  "hash": "e0929fc806f19200c7c27d32025276509bc00a8869db798f4b99edcb23abebfc",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/UndockedRegFreeWinRT-AutoInitializer.cpp": {
+  "hash": "fff4ae7143872a4c467a1355e8025f0b44c471efbe93bb3ebe80b8273cfd8263",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/UndockedRegFreeWinRT-AutoInitializer.cs": {
+  "hash": "a9db573a74fcbe9bb8b694612025824253838742bee488389f7b4dc414455ef4",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/wil_msixdynamicdependency.h": {
+  "hash": "a39bd75e05b44ca6bcd5495a7bb337cd9e209743d2effbceb34a8139af894b49",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/WindowsAppRuntimeAutoInitializer.cpp": {
+  "hash": "751add442fff4880880cd0e204b587218609aba29206fe4990d59520a703d877",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/WindowsAppRuntimeAutoInitializer.cs": {
+  "hash": "abd6fc1a6253b5b7e7883c89c283b87297535f08095dae93b250ad61c72851a4",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.foundation/1.8.250906002/include/WindowsAppRuntimeInsights.h": {
+  "hash": "1cb77957836ad78701dd2f5f78540f66586ff8da0dae199386a53594ee087ae9",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.dwrite/1.8.25090401/include/dwrite.h": {
+  "hash": "e6fb0a0d607fca39dcbf751c2aa3ba0644a437b3c2558d83f2f55582731a2f2e",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 1,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.dwrite/1.8.25090401/include/dwrite_1.h": {
+  "hash": "1c6f191addfb8c5a146506dff8bd41e249be27e6cc2b24b60e2b9129dcdc1058",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.dwrite/1.8.25090401/include/dwrite_2.h": {
+  "hash": "536a0a89414098f13d45e4273de42037d4a92f62817c08a10a03b2d8c5518619",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.dwrite/1.8.25090401/include/dwrite_3.h": {
+  "hash": "b56919b344ef9506fa0d21412ee1d396bab056cb6efccac22750a505a880e1e2",
+  "tipo": "producao",
+  "asserts": 1,
+  "testes": 0,
+  "skips": 0
+ },
+ ".dotnet-cli/.nuget/packages/microsoft.windowsappsdk.dwrite/1.8.25090401/include/dwrite_core.h": {
+  "hash": "f86a2fb95d8457c6c4ce2227cc72d28899584010dc176031bda5fb4eb4a08e7b",
+  "tipo": "producao",
+  "asserts": 0,
+  "testes": 0,
+  "skips": 0
+ }
+}

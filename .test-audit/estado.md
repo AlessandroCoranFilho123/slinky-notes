@@ -1,0 +1,119 @@
+# Estado da auditoria de testes (skill auditoria-testes)
+
+Modo: ciclo completo. Baseline criada em 28/12 (git 00696ce, árvore limpa).
+
+## Leitura (Fase 1)
+
+### Lidos por inteiro
+- SlinkyNotes.Core: NoteDocument, TextFileCodec, RecoveryStore, SessionStore,
+  SettingsStore, SingleInstanceCoordinator, LaunchArgs, TextSearch,
+  ContrastCalculator, PrintPagination, ExternalOpenQueuePolicy, SessionStateCodec,
+  SessionRestorePolicy, RecentFileListPolicy, ThemeSync, RecoverySnapshot,
+  RecoveryLifecycle, RecoveryReattachPolicy, EditorTapRouting, AppPaths,
+  AppServices, AppTheme, ThemePalette, RecentFilesStore (parcial no início da
+  sessão, relido? NÃO — ler completo na próxima etapa se necessário)
+- Tests/SlinkyNotes.Avalonia.Tests: AvaloniaUiTest, TestAppBuilder,
+  MessageDialogTests, PrintSettingsDialogTests, ThemeServiceTests, MainWindowTests
+- SlinkyNotes.Avalonia: ThemeService, SystemAccent, App.axaml(.cs),
+  DialogCoordinator, Dialogs/* (DialogCard, DialogHost, MessageDialog,
+  PrintSettingsDialog, ThemeDialog), MainWindow.axaml(.cs), NotePage.axaml.cs
+  (parcial: regiões de diálogo/salvar/excluir)
+- Tests/SlinkyNotes.IntegrationTests/ConcurrencyTests
+- Tests/SlinkyNotes.UITests: UITestFixture, TestApp
+
+### Lidos por inteiro (continuação)
+- Tests/SlinkyNotes.Tests: os 12 arquivos
+- Tests/SlinkyNotes.Avalonia.Tests: NotePageTests, NotePageFindTests, SmokeTests
+- Tests/SlinkyNotes.UITests: NoteTests, NotePageTests, UITestFixture, TestApp
+- SlinkyNotes.Core: RecentFilesStore (completo)
+- SlinkyNotes.Avalonia: Views/NotePage.axaml.cs, Printing/PrintService.cs,
+  Printing/WindowsPrintJob.cs, Program.cs
+- SlinkyNotes (WinUI): App.xaml.cs, MainWindow.xaml.cs (completo, 1417 linhas),
+  Models/Note.cs, Views/NotePage.xaml.cs, RecoveryService, SessionService,
+  RecentFilesService, Services/DialogCoordinator, Services/ExternalOpenQueue,
+  ThemeService, ThemeWindow.xaml.cs, StateFolders, WindowIconService,
+  Diagnostics/EditorDiag
+- .github/workflows/tests.yml (gates de teste em push/PR)
+
+### Não lidos (justificativa)
+- release.yml, codeql.yml, dependabot.yml, scripts/*: packaging/segurança, não
+  comportamento testável; tests.yml já lido (critério 8).
+- XAML/AXAML de layout e AppPackages/**: gerados/layout puro.
+
+## Mapa de risco (Fase 2) — resumo para o auditor
+
+CRÍTICO (perda/corrupção de dados):
+1. NoteDocument/Note open+save+encoding/BOM/EOL; WriteBytesSafeAsync (temp+rename
+   + fallback); limite 100 MB; rejeição binária. Testes: PersistenceTests,
+   TextFileCodecTests, FuzzTests (codec); Avalonia NotePageTests.SaveAsync (via
+   page). LACUNA: NoteDocument save preservando 1252/BOM/EOL originais; limite
+   100 MB; binário no caminho Avalonia; fallback de escrita.
+2. Recovery (Core RecoveryStore): gravação atômica, invalidação por geração
+   (R1/R2), cleanup de .tmp velhos, filtro de processo vivo, leftover ordenado.
+   LACUNA ALTA: RecoveryStore não tem teste no Core (IntegrationTests cobre o
+   RecoveryService WinUI, código separado).
+3. Session (Core SessionStore): consome sessão de processo morto, cleanup tmp,
+   dedupe. LACUNA ALTA: sem teste no Core (IntegrationTests cobre SessionService
+   WinUI).
+4. RecentFilesStore (Core): add bump/cap 10, remove, resolve existente.
+   LACUNA MÉDIA-ALTA: política pura testada; store não.
+5. SingleInstanceCoordinator (Core): lock exclusivo, pipe, fila Pending/, drain
+   ordenado e resistente a JSON corrompido. LACUNA MÉDIA-ALTA: sem teste.
+6. ThemeService (Avalonia) grava settings.json do USUÁRIO durante testes
+   (singleton AppServices.Default) — violação da regra 6 (teste toca arquivo do
+   usuário); restaura o tema no Dispose, mas crash deixaria tema errado.
+   ACHADO de teste; correção exige refatoração de testabilidade (autorização).
+7. Impressão: PrintPagination testado; WindowsPrintJob/UnixPrintJob/PrintService
+   sem teste — dependem de impressora/CUPS (N/A com motivo).
+8. WinUI (produto publicado): Note/NotePage/MainWindow têm UITests próprios, mas
+   a suíte ANULA neste ambiente (REGDB_E_CLASSNOTREG no testhost) — registrado;
+   automação PS1 existe mas é manual/interativa.
+9. Diálogos Avalonia: cobertos (MessageDialog/PrintSettings/ThemeDialog/
+   DialogHost); smoke click e swallow de teclas — verificar cobertura.
+10. AppPaths: resolução XDG vs %APPDATA% sem teste (médio-baixa).
+11. EditorDiag: diagnóstico opt-in, sem comportamento de produto (N/A).
+
+MÉDIO: NoteDocument.DeleteAsync + RequestClose; NotePage save-as cancelado;
+FindBar replace-all ordem; Zoom clamps (coberto); ExternalOpenQueue (WinUI,
+LocalSettings — N/A headless); ThemeSync (coberto).
+
+BAIXO: WindowIconService, StateFolders (provider testável via IntegrationTests já
+usado), EditorTapRouting (coberto), LaunchArgs (coberto).
+
+Ferramentas: sem Stryker/coverlet no repo (mutação manual em cópia temporária na
+Fase 4; cobertura por recomendação, não pontua).
+
+## Rodada 1 (28/12, commit 5e1b156)
+
+- **Nota Fase 3 (oficial, subagente)**: 5/10 (bruta 6,7; trava "teste falhando"
+  teto 5) — relatório `.test-audit/relatorio-fase3.md` (commit 3d14b8d).
+- **Tests adicionados** (todos vermelhos sob mutante correspondente):
+  NoteDocumentTests (10), RecoveryStoreTests (6), SessionStoreTests (5),
+  RecentFilesStoreTests (5), SingleInstanceCoordinatorTests (4),
+  MainWindowTests.Startup_RecoverySnapshot (1), ThemeServiceTests restaurados
+  (3: AA contrast, dialog brushes exatos, fill diff).
+- **Mutação manual (worktree temporário, removido)**: 6 mutantes → 6 MORTOS
+  (limite 100 MB→1 GB; recovery sem marca de geração; recent-files sem cap;
+  save ignora metadados; session apaga tmp fresco; notify sem fallback).
+- **Suítes**: Core 446/446; Avalonia 88/88 (sequencial agora — AssemblyInfo.cs,
+  estado compartilhado por processo); Integration 8/8; UITests anula (REGDB).
+- **integridade.py check**: 0 violações, 2 alertas (edições em MainWindowTests e
+  ThemeServiceTests revisadas: teste de restore adicionado + teardown que
+  descarta a aba suja antes de fechar (vazamento da guarda estática do
+  DialogCoordinator); restauração dos testes P1 de 1d3f3d7).
+- **Pendente (rodada 2, com aprovação do usuário)**: consertar os 2 testes
+  quebrados de Tests/SlinkyNotes.UITests/NoteTests.cs + ordem do clipboard em
+  Copy_DoesNothingWhenNothingSelected (antes/depois apresentado); host UITests +
+  CI; injeção de AppServices no ThemeService (autorizada).
+
+## Resultados de suíte (antes de mudar qualquer coisa)
+- `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: 416/416 (28/12)
+- `dotnet test Tests/SlinkyNotes.Avalonia.Tests/... -c Release`: 84/84 (28/12)
+- `dotnet test Tests/SlinkyNotes.IntegrationTests -c Release`: 8/8 (28/12)
+- `dotnet test Tests/SlinkyNotes.UITests -c Release -p:Platform=x64`:
+  ANULADA — COMException 0x80040154 (REGDB_E_CLASSNOTREG) em
+  WinRT.ActivationFactory.ManifestFreeGet ao ativar Microsoft.UI.Xaml.Application
+  no testhost. Limitação de ambiente/ferramenta (host de teste não empacotado
+  sem bootstrap do WindowsAppSDK); registrado, não corrigido (regra 2).
+- Automação PS1 (Tests/automation): não roda nesta máquina sem app WinUI
+  instalado + UIA; registrada como e2e manual/CI.
