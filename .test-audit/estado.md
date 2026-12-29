@@ -91,6 +91,32 @@ Fase 4; cobertura por recomendação, não pontua).
 - **Cobertura** (Core apenas): 85,8% linhas/78,6% branches; WriteBytesSafeAsync 15/18 (fallback de sucesso coberto; falta guarda 235 + catch 254/257); SettingsStore 95,3%; SystemFileIo 100%.
 - **CI**: tests.yml:27/57 rodam o mesmo run-tests.ps1 verificado localmente (critério 8 = 5).
 - **Parada recomendada**: rodada 5 curta (itens 1-3 do §8 do relatório, só-teste, ~9,8) e depois parar — residual (critério 4, −2) depende de decisão do usuário.
+## Rodada 5 (28/12, commit 66ec6e3) — só-de-teste (recomendação do auditor)
+
+- **Escopo**: itens 1-3 do relatório da rodada 4, sem autorização extra
+  (nenhuma mudança de produção).
+- **R4-M7 morto**: `SaveToPath_TwiceToTheSamePath_UsesTempAndRenameBothTimes`
+  trava a atomicidade em overwrite-save (2ª gravação no mesmo alvo também vai
+  por tmp→rename). Mutante "alvo existente → escrita direta" → vermelho.
+- **SystemFileIo direto** (novo `Tests/FileIoTests.cs`): Move sobrescreve alvo
+  existente (mata `overwrite:false` → vermelho), bytes exatos, encoding
+  fornecido é respeitado (bytes 1252). Registro do provedor de codepage no
+  construtor do teste (independente de ordem — a 1ª execução falhou por isso,
+  defeito do teste novo, não da produção; asserção inalterada).
+- **Guarda de caminho inválido**: `SaveToPath_WithARootPath_ReportsErrorWithoutThrowing`
+  (raiz portável: "C:\"/""). Contrato False+LastError com prefixo estável.
+- **Fraquezas herdadas corrigidas**: ThemeServiceTests compara com RGB
+  **literais** da paleta (não deriva mais do `ThemePalette` — os dois alvos
+  possíveis, DarkDracula/LightYellowish, ficam fora do lift de foreground);
+  NoteDocumentTests pinam as mensagens exatas da produção onde estáveis
+  ("...conteúdo binário).", "Arquivo acima do limite suportado (100 MB).") e o
+  prefixo estável ("Não foi possível abrir/salvar o arquivo: ") onde o texto da
+  exceção varia por SO. Nenhuma asserção enfraquecida (só fortalecimento).
+- **Suítes**: Core 468/468, Avalonia 89/89, Integration 8/8 (run-tests.ps1
+  verde). **integridade.py check**: mesma lista da rodada 4 (8/7, todas
+  adjudicadas).
+- **Pendência**: reauditoria oficial da rodada 5 (nota de fechamento).
+
 ## Rodada 4 (28/12, commit 25ea013) — seam de escrita (autorizada)
 
 - **Autorização do usuário**: "Rodada 4 com seam" (extração de seam de escrita
