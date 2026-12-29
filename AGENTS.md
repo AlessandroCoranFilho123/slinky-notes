@@ -80,9 +80,18 @@ até a release Avalonia.
 ## Ambiente (máquina do Alessandro, verificado em 22/12/2026)
 
 - Windows 10 19045 x64; shell Git Bash.
-- Instalação local do Avalonia (29/12/2026, aprovada): `%LOCALAPPDATA%\Programs\SlinkyNotesAvalonia`
-  (framework-dependent win-x64, 127,7 MB) + atalho “Slinky Notes (Avalonia)” no menu
-  Iniciar; estado compartilhado com o WinUI (`%APPDATA%\SlinkyNotes`).
+- Instalação local **única** (29/12/2026): o pacote WinUI MSIX (`…_1.0.23.0_x64__1xsa4dc8b90qj`)
+  foi **desinstalado** da máquina e o **Avalonia é a única versão** do Slinky Notes instalada —
+  `%LOCALAPPDATA%\Programs\SlinkyNotes` (framework-dependent win-x64, ~128 MB) + atalho
+  **“Slinky Notes”** (sem sufixo) no menu Iniciar. Estado compartilhado em `%APPDATA%\SlinkyNotes`
+  (tema/settings persistem); recentes do WinUI migrados (`recent-files.json`, 10 entradas; o
+  sandbox do pacote foi desinstalado, backup em `%TEMP%\opencode\winui-sandbox-backup-2026-12-29`).
+  **Sem associações de arquivo** (exe não empacotado — item 1 do `PENDENCIAS`, na release): para
+  abrir `.txt`, usar “Abrir com” → o exe, ou Ctrl+O no app. O menu “Novo > Arquivo de texto”
+  continua funcionando (correção de 29/12, independente do pacote).
+- Direção de produto declarada pelo usuário (29/12): “Avalonia vai ser a única versão existente
+  de Slinky Notes”. O repositório e a release v1.0.24 **ainda** incluem o app WinUI e publicam o
+  MSIXbundle; remover o WinUI do repo/release é decisão separada, ainda não tomada.
 - .NET SDKs locais: `10.0.401` (alvo), `11.0.101`, `10.0.301` e `8.0.428`; alvo `net10.0-windows10.0.19041.0` (mínimo 17763).
 - Apenas Windows PowerShell 5.1 (`powershell.exe`). **Não há `pwsh` instalado.** `gh` está disponível em `C:\Program Files\GitHub CLI\gh.exe`.
 - Modo de desenvolvedor ativo (`AllowAllTrustedApps=1`); AppXSvc em execução.
