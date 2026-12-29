@@ -115,7 +115,23 @@ Fase 4; cobertura por recomendação, não pontua).
 - **Suítes**: Core 468/468, Avalonia 89/89, Integration 8/8 (run-tests.ps1
   verde). **integridade.py check**: mesma lista da rodada 4 (8/7, todas
   adjudicadas).
-- **Pendência**: reauditoria oficial da rodada 5 (nota de fechamento).
+- **Reauditoria oficial de FECHAMENTO (concluída)**: nota **9,7** — bruta
+  97/100 (25+20+20+8+10+5+4+5), piso, sem travas. Relatório:
+  .test-audit/relatorio-rodada5.md. Suítes 468/89/8 ×3 verdes; settings.json
+  hash+mtime idênticos por medição; mutação independente 4 mutantes em worktree
+  (R5-M1 overwrite direto MORTO; R5-M2 overwrite:false MORTO; R5-M3 mensagem
+  pinada MORTO; R5-M4 remoção da guarda de caminho SOBREVEVEU = EQUIVALENTE por
+  evidência — GetFullPath normaliza, contrato externo indistinguível);
+  integridade.py: mesma lista adjudicada (8/7), rodada 5 não adicionou linhas.
+  Amostra combinada do ciclo: 31 mutantes, zero sobreviventes não-equivalentes.
+- **RESÍDUOS FINAIS ACEITOS (decisão de produto, não de teste)**: critério 4 (−2):
+  E2E automatizado no CI (UIA é interativo por natureza) e superfície WinUI
+  coberta por equivalentes até a release Avalonia (decisoes.md). Critério 7 (−1):
+  cheiros cosméticos (Pump/Press/Click, RecordingFileIo ×2, PT-BR/EN mistos).
+  Impressão N/A (hardware/CUPS).
+- **RECOMENDAÇÃO FINAL: PARAR O CICLO.** Residual de 0,3 é 100% estrutural/decisão
+  do usuário; não há mutante sobrevivente não-equivalente nem fraqueza de
+  asserção não cosmética.
 
 ## Rodada 4 (28/12, commit 25ea013) — seam de escrita (autorizada)
 
