@@ -1,4 +1,4 @@
-# Estado da auditoria de testes (skill auditoria-testes)
+﻿# Estado da auditoria de testes (skill auditoria-testes)
 
 Modo: ciclo completo. Baseline criada em 28/12 (git 00696ce, árvore limpa).
 
@@ -83,6 +83,30 @@ usado), EditorTapRouting (coberto), LaunchArgs (coberto).
 Ferramentas: sem Stryker/coverlet no repo (mutação manual em cópia temporária na
 Fase 4; cobertura por recomendação, não pontua).
 
+## Rodada 3 (28/12, HEAD 716786c) — reauditoria oficial
+
+- **Nota oficial: 8,6** (rodada 1: 8; Fase 3: 5) — relatório `.test-audit/relatorio-rodada3.md`.
+  Bruta 86/100 (22+17+17+8+9+5+4+4), nenhuma trava aplicada.
+- **Suítes**: Core 458/458 x3; Avalonia 88/88 x3; Integration 8/8; run-tests.ps1 verde (comando único
+  verificado). **Regra 6 verificada por medição**: settings.json do usuário com hash+mtime IDÊNTICOS
+  antes/depois das 3 execuções Avalonia (correção 716786c funciona).
+- **Rota A reproduzida como falha**: worktree em 7ef332b com MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_BOOTSTRAP
+  anula com REGDB_E_CLASSNOTREG (UITestFixture.cs:46) — aposentadoria das UITests (rota B) confirmada.
+- **Mutação independente**: 7 mutantes, 5 mortos (MU4 do round-1 MORTO; SettingsStore default, AppPaths
+  raiz, foco da 2ª open, fallback removido — todos mortos). 2 sobreviventes não equivalentes: R3-M3
+  (atomicidade SaveTheme) e R3-M5 (construtor persistindo ao carregar — 88/88 verdes E settings.json
+  reescrito com conteúdo idêntico). Combinado 16/20 = 80%.
+- **integridade.py check**: 6 violações/3 alertas, TODAS adjudicadas como autorizadas e documentadas
+  (ThemeService.cs pré-autorizado na rodada 1; UITests aposentadoria com aprovação do usuário em
+  decisoes.md). Nenhuma asserção enfraquecida nos diffs (MainWindowTests +6 adições; ThemeServiceTests
+  só fixture; asserções idênticas relidas por inteiro).
+- **Cobertura** (suíte Tests): Core 47,2% linhas/48,7% branches; SettingsStore 87,5%, AppPaths 54,3%,
+  WriteBytesSafeAsync 63% branches (fallback de sucesso sem teste).
+- **Lacunas para rodada 4+** (todas exigem decisão/autorização do usuário ou são cheiros): (1) travar
+  "carregar não persiste" com teste (mata R3-M5); (2) seam de escrita para o fallback de sucesso do
+  WriteBytesSafeAsync (refatoração — regra 2); (3) atomicidade SettingsStore (idem seam); (4) ligar
+  run-tests.ps1 ao CI; (5) isolar MessageDialogTests igual ao ThemeServiceTests; (6) cheiros menores
+  (helpers duplicados, ITestOutputHelper órfão, InternalsVisibleTo UITests órfão).
 ## Rodada 2 (28/12, commits 7ef332b + aposentamento UITests)
 
 - **Tests adicionados**: SettingsStoreTests (5), AppPathsTests (5),
