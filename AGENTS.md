@@ -80,6 +80,9 @@ até a release Avalonia.
 ## Ambiente (máquina do Alessandro, verificado em 22/12/2026)
 
 - Windows 10 19045 x64; shell Git Bash.
+- Instalação local do Avalonia (29/12/2026, aprovada): `%LOCALAPPDATA%\Programs\SlinkyNotesAvalonia`
+  (framework-dependent win-x64, 127,7 MB) + atalho “Slinky Notes (Avalonia)” no menu
+  Iniciar; estado compartilhado com o WinUI (`%APPDATA%\SlinkyNotes`).
 - .NET SDKs locais: `10.0.401` (alvo), `11.0.101`, `10.0.301` e `8.0.428`; alvo `net10.0-windows10.0.19041.0` (mínimo 17763).
 - Apenas Windows PowerShell 5.1 (`powershell.exe`). **Não há `pwsh` instalado.** `gh` está disponível em `C:\Program Files\GitHub CLI\gh.exe`.
 - Modo de desenvolvedor ativo (`AllowAllTrustedApps=1`); AppXSvc em execução.
@@ -421,7 +424,7 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
 | [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
 | [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
-| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux), associação de `.bat`/`.cmd`, validação em Linux real (Avalonia), teste E2E de impressão e “Novo > Arquivo de texto” (ProgId órfão na máquina) |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux, na release v1.0.24), associação de `.bat`/`.cmd`, validação em Linux real (Avalonia), teste E2E de impressão e “Novo > Arquivo de texto” no instalador (lado da máquina corrigido em 29/12) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
 | [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |
@@ -431,3 +434,4 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD) | Certificados: decisões, stores, rejeição de major bump isolado |
 | [`docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`](docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD) | Tooltip "Ctrl+N" flutuante: causa raiz e correção |
 | [`docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`](docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD) | Botão default cinza (divisão inteira na math HSL) → accent da paleta; `ThemeWindow` → card in-window `ThemeDialog`; botão X nos cartões |
+| [`docs/correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](docs/correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD) | “Novo > Arquivo de texto”: ProgId órfão (`ZCode Text`) em `.txt` + falta de `txtfile\ShellNew`; correção + limpeza de 22 valores padrão pendurados + armadilhas de script |

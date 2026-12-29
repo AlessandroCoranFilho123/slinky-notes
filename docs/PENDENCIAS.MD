@@ -19,6 +19,10 @@ mantém se o MSIX WinUI continuar sendo publicado.
 `MimeType` para “Abrir com Slinky Notes” (`install.sh` já cria o `.desktop` do
 app; estender), script Nautilus e/ou ação customizada do Thunar.
 **Dependência:** o item 2 (`.bat`/`.cmd`) usa o mesmo mecanismo de registro.
+**Timing (decidido em 29/12):** implementar **na release v1.0.24** — até lá,
+tudo local; a instalação local da versão Avalonia atual foi aprovada em 29/12
+(`%LOCALAPPDATA%\Programs\SlinkyNotesAvalonia` + atalho “Slinky Notes
+(Avalonia)” no menu Iniciar); **push proibido** até autorização explícita.
 **Arquivos:** `scripts/` (instalador Windows + extensão do `install.sh`),
 `SlinkyNotes/Package.appxmanifest` (só se o MSIX continuar), `docs/` (evidência).
 
@@ -47,24 +51,19 @@ validado manualmente em 28/12/2026 com "Microsoft Print to PDF" (PDF de
 Linux real.
 **Arquivos:** `SlinkyNotes.Avalonia/Printing/`, `Tests/` (novo teste E2E).
 
-## 5. “Novo > Arquivo de texto” ausente no menu de contexto (máquina atual)
+## 5. Manter “Novo > Arquivo de texto” no fluxo de instalação/associação (produto)
 
-**Sintoma (29/12):** botão direito > Novo não oferece mais “Arquivo de texto”
-(.txt) como antes.
-**Diagnóstico (registro, read-only, 29/12):** `HKCU\Software\Classes\.txt` tem
-valor padrão `"ZCode Text"` — ProgId **órfão** (não existe em HKCU, HKLM,
-VirtualStore nem WOW6432Node: referência pendurada de outro software). O
-`ShellNew` de `.txt` nesta máquina só existe no nível da extensão
-(`HKLM\Software\Classes\.txt\ShellNew`, `ItemName` do notepad); não há
-`txtfile\ShellNew`. O ProgId do Slinky (`AppXchcjedec…`, ícone da família
-`46cebc95…`) está apenas em `OpenWithProgids` — **não afeta o menu Novo**; o
-Slinky é bystander do sintoma, e o `.txt` hoje não tem dono funcional.
-**Falta (máquina):** decidir o dono do `.txt` e remover o override órfão;
-restaurar o `ShellNew` (por usuário: `HKCU\Software\Classes\txtfile\ShellNew`
-com `NullFile=""`, sem admin) para o item “Novo > Arquivo de texto” voltar.
+**Contexto (29/12):** o lado da máquina foi diagnosticado e corrigido no dia —
+ProgId órfão `"ZCode Text"` em `.txt` + ausência de `txtfile\ShellNew`; 22
+valores padrão pendurados removidos (21 do ZCode descontinuado + `.md`);
+evidência, reversão e armadilhas de script em
+[`correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD).
+Falta só a confirmação visual do usuário (botão direito > Novo > “Arquivo de
+texto”). `.bbmodel` (Blockbench) ficou pendurado de propósito — fora deste
+projeto.
 **Falta (produto):** o fluxo de instalação/associação do Slinky deve garantir
 que “Novo > Arquivo de texto” continue funcionando quando o app for o editor
-principal (Windows: `ShellNew`; Linux: templates XDG para “Novo documento” dos
-gerenciadores) — casa com o item 1.
-**Arquivos:** registro do usuário (decisão do usuário); empacotamento/instalador
-(itens 1 e 5-produto).
+principal — Windows: `ShellNew` para `.txt`/ProgId (junto do item 1); Linux:
+templates XDG (`~/Templates` / `~/.local/share/templates`) para “Novo
+documento” dos gerenciadores de arquivos.
+**Arquivos:** `scripts/` (instaladores), `docs/` (evidência).

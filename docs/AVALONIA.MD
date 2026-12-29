@@ -296,7 +296,12 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
    GitHub; (5) reauditoria de testes fecha os resíduos dos critérios 4/7
    (nota esperada ~9,8). Após a release, os scripts WinUI de
    `Tests/automation/` deixam de ter alvo e a superfície testada passa a ser a
-   Avalonia (100% headless no CI).
+   Avalonia (100% headless no CI). **Instalação local (29/12, aprovada)**:
+   `%LOCALAPPDATA%\Programs\SlinkyNotesAvalonia` (framework-dependent win-x64,
+   127,7 MB) + atalho “Slinky Notes (Avalonia)” no menu Iniciar; partida
+   validada (janela “Sem título - Slinky Notes”, WS 152,1 MB / Private 125,4 MB)
+   e fechamento gracioso via `CloseMainWindow`. Estado compartilhado com o
+   WinUI (`%APPDATA%\SlinkyNotes`).
 5. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
    instalado, 26–27/12; UIA + amostragem de pixel como evidência)**: já equalizados
    — fonte Segoe UI (override `ContentControlThemeFontFamily` **via código** em

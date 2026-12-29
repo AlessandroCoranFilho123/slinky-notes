@@ -52,6 +52,7 @@ demais documentos agrupados por categoria e **registros históricos em
 | [`FIX-LEAK-MEMORIA-2026-12-11.MD`](correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Leak de memória: causa raiz, correção e armadilha de build do XamlCompiler |
 | [`JANELA-SNAP-MAXIMIZAR-2026-12-24.MD`](correcoes/JANELA-SNAP-MAXIMIZAR-2026-12-24.MD) | Snap/maximizar pela barra de título não redimensionava o conteúdo: bug do WinAppSDK 1.8.1 (#10374), upgrade para 1.8.12 e regressão `window-snap.ps1` |
 | [`DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`](correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD) | Botão default cinza (divisão inteira na math HSL) → accent da paleta; `ThemeWindow` → card in-window `ThemeDialog`; botão X nos cartões |
+| [`NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD) | “Novo > Arquivo de texto”: ProgId órfão em `.txt` + falta de `txtfile\ShellNew`; correção + limpeza de 22 valores pendurados + armadilhas de script |
 
 ## `arquivados/` — registros históricos
 
