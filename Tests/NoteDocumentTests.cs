@@ -163,6 +163,90 @@ public sealed class NoteDocumentTests : IDisposable
         Assert.NotNull(note.LastError);
     }
 
+    /// <summary>
+    /// Dublês do seam IFileIo: gravam no disco real, mas podem simular falha no
+    /// temporário ou no rename — estados que a API de arquivos real não reproduz
+    /// de forma determinística. Registram as chamadas na ordem para asserções de
+    /// forma (tmp→rename, nunca escrita direta no alvo quando há tmp).
+    /// </summary>
+    private sealed class RecordingFileIo : IFileIo
+    {
+        public System.Collections.Generic.List<string> Calls { get; } = new();
+        public bool FailTempWrite { get; set; }
+        public bool FailMove { get; set; }
+
+        public async Task WriteAllBytesAsync(string path, byte[] bytes)
+        {
+            var isTemp = path.EndsWith(".tmp", StringComparison.Ordinal);
+            Calls.Add(isTemp ? "write:tmp" : "write:target");
+            if (FailTempWrite && isTemp)
+            {
+                throw new IOException("pasta não aceita temporário");
+            }
+
+            await File.WriteAllBytesAsync(path, bytes);
+        }
+
+        public void WriteAllText(string path, string text, Encoding encoding) => File.WriteAllText(path, text, encoding);
+
+        public void Move(string source, string destination)
+        {
+            Calls.Add("move");
+            if (FailMove)
+            {
+                throw new IOException("rename bloqueado");
+            }
+
+            File.Move(source, destination, overwrite: true);
+        }
+    }
+
+    [Fact]
+    public async Task SaveToPath_WritesThroughTempAndRename()
+    {
+        var io = new RecordingFileIo();
+        var note = new NoteDocument(new AppServices(directory), io);
+        note.Text = "conteúdo";
+
+        var target = Path_("salvar.txt");
+        Assert.True(await note.SaveToPathAsync(target), note.LastError);
+
+        Assert.Equal(new[] { "write:tmp", "move" }, io.Calls);
+        Assert.Equal("conteúdo", await File.ReadAllTextAsync(target));
+        Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task SaveToPath_WhenTempWriteFails_FallsBackToDirectWrite()
+    {
+        // A pasta não aceita temporário mas aceita escrita direta: o fallback de
+        // sucesso tem que gravar o conteúdo correto (não basta não lançar).
+        var io = new RecordingFileIo { FailTempWrite = true };
+        var note = new NoteDocument(new AppServices(directory), io);
+        note.Text = "conteúdo";
+
+        var target = Path_("direto.txt");
+        Assert.True(await note.SaveToPathAsync(target), note.LastError);
+
+        Assert.Equal("conteúdo", await File.ReadAllTextAsync(target));
+        Assert.Equal(new[] { "write:tmp", "write:target" }, io.Calls);
+    }
+
+    [Fact]
+    public async Task SaveToPath_WhenRenameFails_WritesDirectlyAndCleansTheTemp()
+    {
+        var io = new RecordingFileIo { FailMove = true };
+        var note = new NoteDocument(new AppServices(directory), io);
+        note.Text = "conteúdo";
+
+        var target = Path_("renomear.txt");
+        Assert.True(await note.SaveToPathAsync(target), note.LastError);
+
+        Assert.Equal("conteúdo", await File.ReadAllTextAsync(target));
+        Assert.Equal(new[] { "write:tmp", "move", "write:target" }, io.Calls);
+        Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
+    }
+
     [Fact]
     public async Task Delete_RemovesTheFileAndClearsDirty()
     {

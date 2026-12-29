@@ -18,13 +18,20 @@ public sealed class SettingsStore
     }
 
     private readonly AppPaths paths;
+    private readonly IFileIo io;
     private readonly object gate = new();
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public SettingsStore(AppPaths paths)
+        : this(paths, new SystemFileIo())
+    {
+    }
+
+    internal SettingsStore(AppPaths paths, IFileIo io)
     {
         this.paths = paths ?? throw new ArgumentNullException(nameof(paths));
+        this.io = io ?? throw new ArgumentNullException(nameof(io));
     }
 
     public string SettingsFilePath => Path.Combine(paths.ConfigDirectory, "settings.json");
@@ -58,8 +65,8 @@ public sealed class SettingsStore
                 var temporary = SettingsFilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    File.WriteAllText(temporary, json, Utf8NoBom);
-                    File.Move(temporary, SettingsFilePath, overwrite: true);
+                    io.WriteAllText(temporary, json, Utf8NoBom);
+                    io.Move(temporary, SettingsFilePath);
                 }
                 finally
                 {

@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using SlinkyNotes.Core;
 using SlinkyNotes.Services;
 using Xunit;
@@ -74,5 +77,64 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
         Assert.Single(Directory.GetFiles(directory));
         Assert.Equal(AppTheme.DarkBluish, store.LoadTheme());
+    }
+
+    /// <summary>
+    /// Dublês do seam IFileIo: grava no disco real e registra a ordem das
+    /// chamadas; pode falhar só no rename para provar a atomicidade tmp→move.
+    /// </summary>
+    private sealed class RecordingFileIo : IFileIo
+    {
+        public List<string> Calls { get; } = new();
+        public bool FailMove { get; set; }
+
+        public Task WriteAllBytesAsync(string path, byte[] bytes) => File.WriteAllBytesAsync(path, bytes);
+
+        public void WriteAllText(string path, string text, Encoding encoding)
+        {
+            Calls.Add(path.EndsWith(".tmp", StringComparison.Ordinal) ? "write:tmp" : "write:target");
+            File.WriteAllText(path, text, encoding);
+        }
+
+        public void Move(string source, string destination)
+        {
+            Calls.Add("move");
+            if (FailMove)
+            {
+                throw new IOException("rename bloqueado");
+            }
+
+            File.Move(source, destination, overwrite: true);
+        }
+    }
+
+    [Fact]
+    public void SaveTheme_WritesThroughTempAndRename()
+    {
+        var io = new RecordingFileIo();
+        var seamStore = new SettingsStore(new AppPaths(directory), io);
+
+        seamStore.SaveTheme(AppTheme.DarkDracula);
+
+        Assert.Equal(new[] { "write:tmp", "move" }, io.Calls);
+        Assert.Equal(AppTheme.DarkDracula, seamStore.LoadTheme());
+        Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
+    }
+
+    [Fact]
+    public void SaveTheme_WhenRenameFails_KeepsThePreviousFileAndLeavesNoTemp()
+    {
+        // Atomicidade: se o rename falhar, o settings.json anterior sobrevive
+        // intacto. Um mutante que gravasse direto no alvo sobrescreveria o
+        // arquivo e este teste ficaria vermelho (hoje nada o impede).
+        var io = new RecordingFileIo();
+        var seamStore = new SettingsStore(new AppPaths(directory), io);
+        seamStore.SaveTheme(AppTheme.DarkDracula);
+
+        io.FailMove = true;
+        seamStore.SaveTheme(AppTheme.DarkBluish); // best-effort: a falha é engolida
+
+        Assert.Equal(AppTheme.DarkDracula, seamStore.LoadTheme());
+        Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
     }
 }

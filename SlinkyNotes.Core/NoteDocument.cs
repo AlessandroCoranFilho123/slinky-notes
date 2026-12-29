@@ -24,6 +24,7 @@ public sealed class NoteDocument : INotifyPropertyChanged
     public string? LastError { get; private set; }
 
     private readonly AppServices services;
+    private readonly IFileIo io;
     private readonly Guid recoveryId = Guid.NewGuid();
     private readonly RecoveryLifecycle recoveryLifecycle = new();
     private readonly object autosaveSync = new();
@@ -43,13 +44,24 @@ public sealed class NoteDocument : INotifyPropertyChanged
     }
 
     public NoteDocument(AppServices services)
-        : this(services, DefaultAutosaveDebounce, DefaultAutosaveMaximumDelay)
+        : this(services, new SystemFileIo(), DefaultAutosaveDebounce, DefaultAutosaveMaximumDelay)
+    {
+    }
+
+    internal NoteDocument(AppServices services, IFileIo io)
+        : this(services, io, DefaultAutosaveDebounce, DefaultAutosaveMaximumDelay)
     {
     }
 
     internal NoteDocument(AppServices services, TimeSpan autosaveDebounce, TimeSpan autosaveMaximumDelay)
+        : this(services, new SystemFileIo(), autosaveDebounce, autosaveMaximumDelay)
+    {
+    }
+
+    internal NoteDocument(AppServices services, IFileIo io, TimeSpan autosaveDebounce, TimeSpan autosaveMaximumDelay)
     {
         this.services = services ?? throw new ArgumentNullException(nameof(services));
+        this.io = io ?? throw new ArgumentNullException(nameof(io));
         this.autosaveDebounce = autosaveDebounce;
         this.autosaveMaximumDelay = autosaveMaximumDelay;
     }
@@ -209,8 +221,9 @@ public sealed class NoteDocument : INotifyPropertyChanged
     /// Writes bytes through a temporary file in the same folder and replaces the
     /// target with a rename, preventing a torn file if the process dies mid-write.
     /// Falls back to a direct write when the folder cannot host a temporary file.
+    /// The actual writes go through <see cref="io"/> (seam for tests).
     /// </summary>
-    private static async Task WriteBytesSafeAsync(string targetPath, byte[] bytes)
+    private async Task WriteBytesSafeAsync(string targetPath, byte[] bytes)
     {
         string? temporary = null;
         try
@@ -223,8 +236,8 @@ public sealed class NoteDocument : INotifyPropertyChanged
             }
 
             temporary = Path.Combine(directory, $"{name}.{Guid.NewGuid():N}.tmp");
-            await File.WriteAllBytesAsync(temporary, bytes).ConfigureAwait(false);
-            File.Move(temporary, targetPath, overwrite: true);
+            await io.WriteAllBytesAsync(temporary, bytes).ConfigureAwait(false);
+            io.Move(temporary, targetPath);
             temporary = null;
         }
         catch
@@ -244,7 +257,7 @@ public sealed class NoteDocument : INotifyPropertyChanged
                 }
             }
 
-            await File.WriteAllBytesAsync(targetPath, bytes).ConfigureAwait(false);
+            await io.WriteAllBytesAsync(targetPath, bytes).ConfigureAwait(false);
         }
     }
 
