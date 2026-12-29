@@ -160,6 +160,16 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
+- **Auditoria de testes concluída (28/12, skill `auditoria-testes`, ciclo completo)**:
+  nota oficial final **9,7/10** (5 → 8 → 8,6 → 9,0 → 9,7), zero travas e zero
+  mutantes sobreviventes não-equivalentes (31 mutantes acumulados). Estado,
+  relatórios por rodada e decisão de aposentadoria das UITests WinUI (rota B,
+  testhost não empacotado não ativa WinRT) em `.test-audit/` (`estado.md`,
+  `relatorio-rodada5.md`, `decisoes.md`). Cobertura Core 85,8% linhas; seams de
+  escrita `IFileIo` em `NoteDocument`/`SettingsStore` (produção intocada);
+  suítes: Core 468/468, Avalonia 89/89, Integration 8/8 via `scripts/run-tests.ps1`.
+  Resíduos aceitos (decisão de produto, não de teste): E2E automatizado no CI e
+  superfície WinUI até a release Avalonia.
 - **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
   botão default usava o accent da paleta do tema (o cinza `#6A6A6A` vinha de divisão
   inteira na math HSL: `1 / 6` == 0 calava as branches de `HueToRgb`); o seletor de
