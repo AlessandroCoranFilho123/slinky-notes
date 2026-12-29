@@ -34,7 +34,7 @@ até a release Avalonia.
   sessão, recovery, arquivos recentes e tema). Referencia `SlinkyNotes.Core`.
 - `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma
   (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
-  customizada, strip de pills próprio, `NotePage`, `ThemeWindow`, `DialogHost` +
+  customizada, strip de pills próprio, `NotePage`, `DialogHost` +
   `MessageDialog`/`PrintSettingsDialog` (modais in-window, sem title bar própria) +
   `DialogCoordinator`, single-instancing por lock/pipe, `Printing/PrintService` +
   `WindowsPrintJob` (impressão nativa Win32/GDI e CUPS `lp`/`lpr`) e
@@ -44,10 +44,10 @@ até a release Avalonia.
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **82 testes** headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **84 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
   `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
-  dismiss, swallow de teclas), `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`,
+  dismiss, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`,
   `MainWindow` com `AppServices` injetado — startup/abas/menus/atalhos/sessão/
   fechamento/drag & drop de arquivo pelo editor, diálogo no host da janela).
 - `Tests/SlinkyNotes.IntegrationTests/` — xUnit WinUI (`net10.0-windows10.0.19041.0`,
@@ -149,11 +149,17 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   (416/416), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
-  in-window sem chrome com accent do sistema). Testes headless
-  **82/82** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
-  `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeWindow`, `PrintSettingsDialog`
+  in-window sem chrome com accent da paleta do tema e botão X no cartão). Testes headless
+  **84/84** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
+- **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
+  botão default usava o accent da paleta do tema (o cinza `#6A6A6A` vinha de divisão
+  inteira na math HSL: `1 / 6` == 0 calava as branches de `HueToRgb`); o seletor de
+  tema é card in-window (`ThemeDialog`; a janela `ThemeWindow` foi removida — ela
+  flutuava sobre os modais); cada cartão tem botão X (`DialogCloseButton`). Evidência:
+  pixel probe `Salvar` = `#4FC1FF` e UIA probe com 1 janela top-level.
 - **Impressão nativa** (Avalonia 12 não tem API de impressão):
   `Printing/PrintService` + `WindowsPrintJob` (`PrintDlgExW` + GDI/Consolas,
   orientação via `ResetDCW`), `UnixPrintJob` (CUPS `lp`/`lpr`), paginação
@@ -401,3 +407,4 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.MD`](docs/auditorias/REVISAO-AUDITORIA-CLAUDE-2026-10-30.MD) | Revisão cruzada de auditoria externa: achados M/H corrigidos |
 | [`docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD`](docs/auditorias/AUDITORIA-CERTIFICADOS-2026-11-02.MD) | Certificados: decisões, stores, rejeição de major bump isolado |
 | [`docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`](docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD) | Tooltip "Ctrl+N" flutuante: causa raiz e correção |
+| [`docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`](docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD) | Botão default cinza (divisão inteira na math HSL) → accent da paleta; `ThemeWindow` → card in-window `ThemeDialog`; botão X nos cartões |

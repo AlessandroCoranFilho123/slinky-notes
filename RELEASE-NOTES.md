@@ -23,12 +23,13 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   WinUI.
 - **Diálogos no estilo do WinUI**: confirmações e configurações aparecem como
   overlays na janela principal (camada de smoke, cartão arredondado, botão padrão
-  com a cor de accent do sistema), com Enter/Esc e clique fora do cartão
-  funcionando como no `ContentDialog` do WinUI.
+  com a cor de accent do tema e botão X para fechar), com Enter/Esc e clique fora
+  do cartão funcionando como no `ContentDialog` do WinUI; o seletor de tema também
+  é cartão in-window (não há mais janela separada para trocar de tema).
 - **Pacotes novos**: `SlinkyNotes-<versão>-win-x64.zip` (Windows,
   self-contained) e `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`
   (e `.deb` quando disponível), além dos MSIXbundle do app WinUI.
-- **Testes**: 82 testes headless de UI do Avalonia (incluindo `MainWindow`,
+- **Testes**: 84 testes headless de UI do Avalonia (incluindo `MainWindow`,
   drag & drop, diálogos in-window e diálogo de impressão) e job de CI Linux que
   roda os testes e empacota.
 

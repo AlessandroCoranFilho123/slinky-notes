@@ -19,7 +19,7 @@ Os dois apps compartilham `SlinkyNotes.Core`.
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App Windows publicado (referencia `SlinkyNotes.Core`) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **82 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeWindow`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **84 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -33,7 +33,7 @@ referenciando o Core; nada foi duplicado.
 | `TitleBar` + `ExtendsContentIntoTitleBar` | `ExtendClientAreaToDecorationsHint=true` + `ExtendClientAreaTitleBarHeightHint=32` + title bar próprio | `WindowDrawnDecorations.SetTitleBarDecorations(win, TitleBarDecorations.None)` suprime título/botões desenhados pelo Avalonia (evita duplicidade); `WindowDecorationProperties.ElementRole`: `TitleBar` na linha (arrasto/HTCAPTION), `User` nos caption buttons (clique/HTCLIENT); caption buttons 46×32 com glifos Path (mesmas geometrias das drawn decorations do Fluent) |
 | `MenuBar`/`MenuFlyoutItem` | `Menu`/`MenuItem` (Fluent) | `InputGesture` exibe os aceleradores; foreground dos itens via override do recurso `MenuFlyoutItemForeground` apontando para o pincel estável (instalado uma vez em `App.OnFrameworkInitializationCompleted`). Métricas dos itens de nível superior replicam o WinUI medido por UIA (recuo 4 px, gap 8 px, itens 69/56×32) via `Margin`/`Padding` explícitos no `MainWindow.axaml`, porque o `Menu` Fluent do Avalonia encosta os itens na borda sem espaço |
 | `TabView` + `NoteTabItemStyle` (pill) | Strip próprio: `StackPanel` de pills `Button` + `+` | `ControlTheme` `NoteTabPill`/`TabCloseButton`/`TabAddButton` em `App.axaml`: pill CornerRadius 8, margem `2,0,2,4`, MinHeight 32 (slot de 36 px como o WinUI), `MinWidth`/clamp de largura 100–240 replicando `TabWidthMode=Equal` (`UpdateTabWidths`); seleção mantém `Selection` sob hover/pressed (`:not(.selected)` nas regras de hover); hover do "x"/"+" = `ControlHover`. Sem animações no strip. **Largura das abas** replica `TabWidthMode=Equal`: `UpdateTabWidths` divide a largura útil do strip (descontando o slot do "+") igualmente entre as pills, clamp `100–240`, recalculando a cada troca de aba e no `SizeChanged` da janela. Medido no app WinUI (janela 1200 px): 1–2 abas ≈ 236 px, 10 abas ≈ 110 px; o Avalonia agora fica em ~240 px com 1–2 abas e encolhe com muitas |
-| `ContentDialog` + `DialogCoordinator` | `DialogHost` (overlay in-window: smoke `#4D000000` + card corner 8/borda 1, min 320×184 max 548×756) hospedando `MessageDialog`/`PrintSettingsDialog` (cards `DialogCard`) + `DialogCoordinator` | Sem janela por diálogo (o design antigo dava title bar com minimizar/maximizar/fechar que o WinUI não tem); mesma guarda por processo (`Interlocked`); `DialogResult` espelha `ContentDialogResult`; Enter/Esc/default/close replicam `DefaultContentDialogStyle` (medido no app publicado: botões `*`/`*` com gap 8, altura 30, OK único na metade direita, card `#202020`/`#F3F3F3` com conteúdo `#2B2B2B`/branco); botões default com accent do sistema (`SystemAccent.cs`: registry + variantes HSL Light2/Dark1, foreground preto/branco por contraste AA) via `Button.dialogAccent`/`dialogNeutral` em `App.axaml`; click no smoke = light dismiss (`DialogResult.None`); teclas não consumidas são engolidas pelo host (Tab libera) |
+| `ContentDialog` + `DialogCoordinator` | `DialogHost` (overlay in-window: smoke `#4D000000` + card corner 8/borda 1, min 320×184 max 548×756) hospedando `MessageDialog`/`PrintSettingsDialog` (cards `DialogCard`) + `DialogCoordinator` | Sem janela por diálogo (o design antigo dava title bar com minimizar/maximizar/fechar que o WinUI não tem); mesma guarda por processo (`Interlocked`); `DialogResult` espelha `ContentDialogResult`; Enter/Esc/default/close replicam `DefaultContentDialogStyle` (medido no app publicado: botões `*`/`*` com gap 8, altura 30, OK único na metade direita, card `#202020`/`#F3F3F3` com conteúdo `#2B2B2B`/branco); botões default com o accent da paleta do tema (`ThemePalette.Accent` + shift HSL em `SystemAccent.cs`, foreground preto/branco por contraste AA) via `Button.dialogAccent`/`dialogNeutral` em `App.axaml`; cada card tem botão X (`DialogCloseButton`) que fecha sem efeito colateral; click no smoke = light dismiss (`DialogResult.None`); teclas não consumidas são engolidas pelo host (Tab libera); o seletor de tema é card in-window (`ThemeDialog`), não mais a janela `ThemeWindow` |
 | `Page` (`NotePage`) | `UserControl` (`Views/NotePage`) | Mesmas medidas (toolbar de caminho, barra de busca, editor, sublinhado de foco, status); `TextBox` monofspa com recursos locais `TextControl*` transparentes (mesmo truque do WinUI) |
 | `Note` (StorageFile) | `NoteDocument` (Core) | `Text` sempre LF internamente; status conta linhas varrendo `\n`; "Salvar" sem arquivo abre o "Salvar como" (`SaveFilePickerAsync` → `SaveToPathAsync`) |
 | `KeyboardAccelerator` no Grid raiz | `KeyDown` da janela (fase de bubbling) | Ctrl+Z/X/C/V/A ficam com o `TextBox` (como no WinUI); Ctrl+S/Ctrl+Shift+S/Ctrl+W guardados por `closePromptOpen`/`DialogCoordinator.IsOpen` |
@@ -81,7 +81,7 @@ referenciando o Core; nada foi duplicado.
    "falsos negativos" de janela de tema/diálogo nos smoke tests).
 7. **UIA frio**: a primeira consulta UIA a um processo recém-partido pode
    retornar árvore vazia; aquecer com um `FindAll` e/ou sondar até achar.
-8. `Window.Show(owner)` ancora janelas auxiliares (ThemeWindow);
+8. `Window.Show(owner)` ancora janelas auxiliares;
    `ShowDialog(owner)` para modais; `Owner` é protected.
 9. `Menu`/`MenuItem` do Fluent: itens de nível superior usam
    `FluentTopLevelMenuItem` (foreground = `MenuFlyoutItemForeground`);
@@ -111,6 +111,11 @@ referenciando o Core; nada foi duplicado.
 15. **Estilos globais vão em `Application.Styles`, não em `Application.Resources`**
     — um `<Style>` solto dentro de Resources falha com AVLN3000 (só
     `ControlTheme`/recursos aceitam lá).
+16. **Divisão inteira em C# cala branches silenciosamente** - `1 / 6` vale 0: a math
+    HSL dos variantes de accent (`t < 1 / 6` etc.) colapsava todo `HueToRgb` em
+    `return p` e pintava o botão default de cinza chapado (`#6A6A6A`). Usar
+    literais duplo (`1.0 / 6.0`). Bug corrigido em 28/12 (ver
+    `correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`).
 
 ## Como compilar e executar
 
@@ -165,12 +170,12 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   (`-p:Platform=x64`): 0 erros (avisos pré-existentes do UITests/NETSDK1198).
 - `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: **416/416**.
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **82/82** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  **84/84** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
   digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
   salvar; busca/substituição com MatchCase/Enter/Esc; `DialogHost` + `MessageDialog`
   (resultados por clique, Esc, Enter com/sem default, light dismiss, swallow de
   teclas, papéis accent/neutro por diálogo); `ThemeService` pincéis estáveis +
-  pincéis de diálogo por grupo + contraste AA do accent + `ThemeWindow`;
+  pincéis de diálogo por grupo + contraste AA do accent + `ThemeDialog`;
   `PrintSettingsDialog` padrões/valores/papéis dos botões/Imprimir/Cancelar/
   light dismiss; `MainWindow` com `AppServices` injetado —
   startup com aba em branco/arquivo pendente/sessão restaurada, abas, menus
@@ -243,6 +248,11 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   registrada no smoke WinUI), então a cor fica coberta pelos testes headless
   (`DialogBrushes_FollowSystemGroups_NotTheAppPalette`,
   `AccentButton_ForegroundKeepsAAContrast_InEveryTheme`).
+- **Diálogos pós-correção (28/12)**: pixel probe no app Release: `Salvar` =
+  `#4FC1FF` (accent da paleta DarkDefault) e `Cancelar` = `#2D2D2D` (neutro medido
+  no WinUI); UIA probe: "Configurar..." abre o card in-window (`Escolha um tema` +
+  rádios + X 28×28) com **1 janela top-level** e Esc fecha o card (ver
+  `correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`).
 - **Memória**: ver [Plataformas](#plataformas) — WS ~158 MB (Avalonia) vs
   ~152 MB (WinUI); Private ~133 MB vs ~91 MB.
 - **Pacotes**: medições locais — Windows publish 204,4 MB / zip 70,1 MB; Linux
@@ -319,14 +329,16 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
    com o WinUI fica intacto): `ThemeService.ForegroundFor` eleva o foreground de temas
    escuros a um piso de pico 240 (preservando o matiz — DarkDefault 212→**240,240,240**;
    DarkBluish 241 e DarkDracula 248 já passam; temas claros inalterados); coberto por
-   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 82/82). Medido
+   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 84/84). Medido
    após o ajuste: pico 240, ink médio 197 (era 171); ainda abaixo do WinUI (218/255),
    mas sem o aspecto apagado. **Modais sem chrome + botões com accent (28/12)**: os
 diálogos deixou de ser janela modal (title bar com minimizar/maximizar/fechar que o
 WinUI não tem) e viraram cards dentro do `DialogHost` da própria janela (smoke +
 card arredondado, métricas e cores medidas no app WinUI publicado); o botão default
-recebe o accent do sistema (variantes Light2/Dark1 do registry, foreground por
-contraste AA) e os demais o fill neutro medido (`#2D2D2D` no dark); Enter/Esc/
+recebe o accent da paleta do tema (fill = accent as-is, shift HSL em hover/pressed,
+foreground por contraste AA) e os demais o fill neutro medido (`#2D2D2D` no dark);
+cada card ganhou botão X (`DialogCloseButton`) e o seletor de tema virou card
+in-window (`ThemeDialog`, a janela `ThemeWindow` foi removida); Enter/Esc/
 light dismiss/swallow de teclas replicam o `ContentDialog`. Evidência: ver
 [Evidência complementar](#evidência-complementar-28122026). **Diferenças restantes**: o submenu "Abrir recente"
    (194 px) ainda reserva ~26 px de colunas vazias de gesto/chevron (estrutural — as
