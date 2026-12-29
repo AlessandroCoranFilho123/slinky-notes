@@ -61,23 +61,15 @@ public sealed class MessageDialogTests : IDisposable
         windows.Add(window);
         window.Show();
         window.Activate();
-        Pump();
+        TestInput.PumpRounds(5);
         return (host, window);
     }
 
-    private static void Pump()
-    {
-        for (var i = 0; i < 5; i++)
-        {
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
+    /// <summary>Press + pump: os testes de diálogo precisam do dispatcher assentado após cada tecla.</summary>
     private static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
-        window.KeyPressQwerty(key, modifiers);
-        window.KeyReleaseQwerty(key, modifiers);
-        Pump();
+        TestInput.Press(window, key, modifiers);
+        TestInput.PumpRounds(5);
     }
 
     [AvaloniaFact]
@@ -147,10 +139,10 @@ public sealed class MessageDialogTests : IDisposable
         var (host, _) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         dialog.PrimaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.True(task.IsCompleted);
         task.GetAwaiter().GetResult();
@@ -164,10 +156,10 @@ public sealed class MessageDialogTests : IDisposable
         var (host, _) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         dialog.SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.True(task.IsCompleted);
         task.GetAwaiter().GetResult();
@@ -181,10 +173,10 @@ public sealed class MessageDialogTests : IDisposable
         var (host, _) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         dialog.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.True(task.IsCompleted);
         task.GetAwaiter().GetResult();
@@ -198,7 +190,7 @@ public sealed class MessageDialogTests : IDisposable
         var (host, window) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         Press(window, PhysicalKey.Escape);
 
@@ -215,11 +207,11 @@ public sealed class MessageDialogTests : IDisposable
         var dialog = new MessageDialog(
             "t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar", primaryIsDefault: true);
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         // Move focus off the default button (still inside the card) and press Enter.
         dialog.Focus();
-        Pump();
+        TestInput.PumpRounds(5);
         Press(window, PhysicalKey.Enter);
 
         Assert.True(task.IsCompleted);
@@ -235,10 +227,10 @@ public sealed class MessageDialogTests : IDisposable
         var (host, _) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         dialog.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.True(task.IsCompleted);
         task.GetAwaiter().GetResult();
@@ -252,14 +244,14 @@ public sealed class MessageDialogTests : IDisposable
         var (host, window) = ShowHost();
         var dialog = new MessageDialog("Impressão", "A impressão falhou.");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         Press(window, PhysicalKey.Enter);
         Assert.False(task.IsCompleted);
         Assert.True(host.IsOpen);
 
         dialog.LightDismiss();
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.True(task.IsCompleted);
         task.GetAwaiter().GetResult();
@@ -273,7 +265,7 @@ public sealed class MessageDialogTests : IDisposable
         var (host, window) = ShowHost();
         var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         KeyEventArgs? seen = null;
         // handledEventsToo: the host swallows the key before it reaches the
@@ -291,7 +283,7 @@ public sealed class MessageDialogTests : IDisposable
         Assert.True(seen!.Handled);
 
         dialog.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
         Assert.True(task.IsCompleted);
         Assert.False(host.IsOpen);
     }

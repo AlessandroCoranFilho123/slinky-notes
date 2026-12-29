@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 using SlinkyNotes.Core;
 using SlinkyNotes.Services;
 using Xunit;
@@ -77,35 +74,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
         Assert.Single(Directory.GetFiles(directory));
         Assert.Equal(AppTheme.DarkBluish, store.LoadTheme());
-    }
-
-    /// <summary>
-    /// Dublês do seam IFileIo: grava no disco real e registra a ordem das
-    /// chamadas; pode falhar só no rename para provar a atomicidade tmp→move.
-    /// </summary>
-    private sealed class RecordingFileIo : IFileIo
-    {
-        public List<string> Calls { get; } = new();
-        public bool FailMove { get; set; }
-
-        public Task WriteAllBytesAsync(string path, byte[] bytes) => File.WriteAllBytesAsync(path, bytes);
-
-        public void WriteAllText(string path, string text, Encoding encoding)
-        {
-            Calls.Add(path.EndsWith(".tmp", StringComparison.Ordinal) ? "write:tmp" : "write:target");
-            File.WriteAllText(path, text, encoding);
-        }
-
-        public void Move(string source, string destination)
-        {
-            Calls.Add("move");
-            if (FailMove)
-            {
-                throw new IOException("rename bloqueado");
-            }
-
-            File.Move(source, destination, overwrite: true);
-        }
     }
 
     [Fact]

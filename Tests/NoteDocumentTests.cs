@@ -165,44 +165,6 @@ public sealed class NoteDocumentTests : IDisposable
         Assert.StartsWith("Não foi possível salvar: ", note.LastError);
     }
 
-    /// <summary>
-    /// Dublês do seam IFileIo: gravam no disco real, mas podem simular falha no
-    /// temporário ou no rename — estados que a API de arquivos real não reproduz
-    /// de forma determinística. Registram as chamadas na ordem para asserções de
-    /// forma (tmp→rename, nunca escrita direta no alvo quando há tmp).
-    /// </summary>
-    private sealed class RecordingFileIo : IFileIo
-    {
-        public System.Collections.Generic.List<string> Calls { get; } = new();
-        public bool FailTempWrite { get; set; }
-        public bool FailMove { get; set; }
-
-        public async Task WriteAllBytesAsync(string path, byte[] bytes)
-        {
-            var isTemp = path.EndsWith(".tmp", StringComparison.Ordinal);
-            Calls.Add(isTemp ? "write:tmp" : "write:target");
-            if (FailTempWrite && isTemp)
-            {
-                throw new IOException("pasta não aceita temporário");
-            }
-
-            await File.WriteAllBytesAsync(path, bytes);
-        }
-
-        public void WriteAllText(string path, string text, Encoding encoding) => File.WriteAllText(path, text, encoding);
-
-        public void Move(string source, string destination)
-        {
-            Calls.Add("move");
-            if (FailMove)
-            {
-                throw new IOException("rename bloqueado");
-            }
-
-            File.Move(source, destination, overwrite: true);
-        }
-    }
-
     [Fact]
     public async Task SaveToPath_WritesThroughTempAndRename()
     {

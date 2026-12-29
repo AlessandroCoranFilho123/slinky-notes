@@ -160,7 +160,7 @@ public sealed class ThemeServiceTests : IDisposable
         window.RequestedThemeVariant = service.Variant;
         var dialog = new ThemeDialog();
         var task = host.ShowAsync(dialog);
-        Pump();
+        TestInput.PumpRounds(5);
 
         Assert.Equal(original, service.Current);
         switch (original)
@@ -196,7 +196,7 @@ public sealed class ThemeServiceTests : IDisposable
         Assert.Equal(service.Variant, window.RequestedThemeVariant);
 
         dialog.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Pump();
+        TestInput.PumpRounds(5);
         Assert.True(task.IsCompleted);
         Assert.Equal(target, service.Current);
         Assert.False(host.IsOpen);
@@ -335,11 +335,4 @@ public sealed class ThemeServiceTests : IDisposable
         }
     }
 
-    private static void Pump()
-    {
-        for (var i = 0; i < 5; i++)
-        {
-            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-        }
-    }
 }

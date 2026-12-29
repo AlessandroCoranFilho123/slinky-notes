@@ -6,8 +6,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Threading;
 using SlinkyNotes.Core;
 using SlinkyNotes.Views;
 
@@ -87,7 +85,7 @@ public abstract class AvaloniaUiTest : IDisposable
         return window;
     }
 
-    protected static void Pump() => Dispatcher.UIThread.RunJobs();
+    protected static void Pump() => TestInput.Pump();
 
     /// <summary>
     /// Synchronous wait that keeps pumping the headless dispatcher: continuations of
@@ -124,14 +122,10 @@ public abstract class AvaloniaUiTest : IDisposable
     }
 
     protected static void Press(TopLevel topLevel, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
-    {
-        topLevel.KeyPressQwerty(key, modifiers);
-        topLevel.KeyReleaseQwerty(key, modifiers);
-    }
+        => TestInput.Press(topLevel, key, modifiers);
 
     /// <summary>Raises the button's Click event (same handler path as a pointer click).</summary>
-    protected static void Click(Button button)
-        => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    protected static void Click(Button button) => TestInput.Click(button);
 
     public void Dispose()
     {
