@@ -107,6 +107,21 @@ Fase 4; cobertura por recomendação, não pontua).
   WriteBytesSafeAsync (refatoração — regra 2); (3) atomicidade SettingsStore (idem seam); (4) ligar
   run-tests.ps1 ao CI; (5) isolar MessageDialogTests igual ao ThemeServiceTests; (6) cheiros menores
   (helpers duplicados, ITestOutputHelper órfão, InternalsVisibleTo UITests órfão).
+## Rodada 3 (28/12, commits 3413131 auditor + a7bc4ba follow-ups)
+
+- **Nota oficial: 8,6/10** (bruta 86/100, sem travas) — `.test-audit/relatorio-rodada3.md`.
+- **Follow-ups executados (a7bc4ba)**: teste "carregar não persiste"
+  (mata R3-M5, verificado em worktree); MessageDialogTests isolado (swap da
+  singleton); `scripts/run-tests.ps1` como comando único de CI (windows: 3
+  suítes; ubuntu: -SkipIntegration); órfãos removidos (ITestOutputHelper,
+  InternalsVisibleTo da UITests aposentada). Core 458/458, Avalonia 89/89,
+  Integration 8/8 num comando só.
+- **Resíduos aceitos/pendentes de decisão**: fallback de sucesso do
+  WriteBytesSafeAsync e atomicidade do SettingsStore.SaveTheme (mutantes vivos
+  R3-M3/M5-antigos) exigem seam de escrita em produção (regra 2: autorização);
+  cheiro residual Pump/Press/Click duplicados entre classes de teste.
+  Decisão do usuário pendente: rodada 4 com seam ou fechar em 8,6.
+
 ## Rodada 2 (28/12, commits 7ef332b + aposentamento UITests)
 
 - **Tests adicionados**: SettingsStoreTests (5), AppPathsTests (5),
