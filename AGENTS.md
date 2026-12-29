@@ -196,9 +196,16 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - **Memória (medida controlada, 2 rodadas)**: Avalonia publish win-x64 WS
   ~158 MB / Private ~133 MB vs WinUI instalado WS ~152 MB / Private ~91 MB —
   mesma ordem de grandeza; sem mitigação pendente.
-- **Pendente para publicar**: criar tag de release (gera os pacotes) e validar
-  execução em Linux real (fontes caem para fallback; impressão CUPS não
-  validada); impressão sem teste automatizado de ponta a ponta.
+- **Pendente para publicar (v1.0.24 Avalonia, plano acordado em 29/12)**:
+  (1) validação em Linux real na máquina do Alessandro (instalação prevista
+  31/12–01/01: execução, fontes com fallback, impressão CUPS — dá para validar
+  sem impressora física com destino `file:///dev/null` ou PDF printer via
+  `lp -d`); (2) registrar a evidência em `docs/AVALONIA.MD`; (3) push + tag
+  `v1.0.24` — **somente com autorização explícita** (push NÃO autorizado);
+  a tag dispara o `release.yml` (pacotes Windows zip + Linux tar.gz/.deb +
+  MSIXbundle, corpo do `RELEASE-NOTES.md` já atualizado); (4) reauditoria de
+  testes fecha os resíduos dos critérios 4/7 (nota esperada ~9,8). Impressão
+  segue sem teste automatizado de ponta a ponta (N/A registrado na auditoria).
 
 ## Estado anterior (26/12/2026)
 

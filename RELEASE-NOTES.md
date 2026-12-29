@@ -29,9 +29,11 @@ corpo curado pelo changelog automático (observado em v1.0.4).
 - **Pacotes novos**: `SlinkyNotes-<versão>-win-x64.zip` (Windows,
   self-contained) e `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`
   (e `.deb` quando disponível), além dos MSIXbundle do app WinUI.
-- **Testes**: 84 testes headless de UI do Avalonia (incluindo `MainWindow`,
-  drag & drop, diálogos in-window e diálogo de impressão) e job de CI Linux que
-  roda os testes e empacota.
+- **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
+  atômica) e 89 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  drag & drop, diálogos in-window e diálogo de impressão), todos num comando
+  único (`scripts/run-tests.ps1`) e no job de CI Linux que roda os testes e
+  empacota.
 
 ## v1.0.23
 

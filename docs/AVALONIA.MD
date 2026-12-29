@@ -8,8 +8,10 @@ funcional verificada em **26/12/2026**.
 O app WinUI 3 (`SlinkyNotes/`) permanece no repositório e é o produto publicado
 até a publicação da release Avalonia. A versão Avalonia está pronta para
 substituí-lo: paridade visual/funcional, impressão nativa, drag & drop e zoom
-verificados em uso real, pacotes Windows/Linux e CI Linux. Falta publicar a tag
-(que gera os pacotes no workflow de release) e validar a execução em Linux real.
+verificados em uso real, pacotes Windows/Linux e CI Linux. Falta validar a
+execução em Linux real (instalação na máquina do Alessandro prevista para
+31/12–01/01) e publicar a tag `v1.0.24` (que gera os pacotes no workflow de
+release) — push e tag somente com autorização explícita (combinado em 29/12).
 Os dois apps compartilham `SlinkyNotes.Core`.
 
 ## Projetos
@@ -279,10 +281,20 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
 3. No ambiente de testes, janelas do app foram observadas minimizadas por causas
    externas ao app (não reproduzido dentro do app em 12 s de idled + ciclos de
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
-4. **Publicação pendente**: o app WinUI 3 continua sendo o produto publicado até
-   a tag de release da versão Avalonia gerar os pacotes (o workflow já os monta);
-   `README.md`/`RELEASE-NOTES.md` já mencionam a versão Avalonia, mas a troca
-   oficial de produto depende dessa release.
+4. **Publicação pendente (plano acordado em 29/12)**: o app WinUI 3 continua
+   sendo o produto publicado até a tag `v1.0.24` gerar os pacotes (o workflow
+   já os monta); `README.md`/`RELEASE-NOTES.md` já mencionam a versão Avalonia
+   (seção v1.0.24 atualizada), mas a troca oficial de produto depende dessa
+   release. Sequência: (1) validação em Linux real na máquina do Alessandro
+   (instalação prevista 31/12–01/01: execução, fontes com fallback, impressão
+   CUPS — sem impressora física o CUPS pode ser validado com destino
+   `file:///dev/null` ou uma PDF printer via `lp -d`); (2) registrar a evidência
+   neste arquivo; (3) push + tag `v1.0.24` — **somente com autorização
+   explícita** (push não autorizado); (4) conferir os assets da release no
+   GitHub; (5) reauditoria de testes fecha os resíduos dos critérios 4/7
+   (nota esperada ~9,8). Após a release, os scripts WinUI de
+   `Tests/automation/` deixam de ter alvo e a superfície testada passa a ser a
+   Avalonia (100% headless no CI).
 5. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
    instalado, 26–27/12; UIA + amostragem de pixel como evidência)**: já equalizados
    — fonte Segoe UI (override `ContentControlThemeFontFamily` **via código** em
