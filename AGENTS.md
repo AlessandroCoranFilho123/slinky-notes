@@ -44,7 +44,7 @@ até a release Avalonia.
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **84 testes** headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **89 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
   `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
   dismiss, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`,
@@ -60,16 +60,19 @@ até a release Avalonia.
   `.test-audit/decisoes.md`). Cobertura equivalente: IntegrationTests (WinRT
   real), espelho Avalonia headless e `Tests/automation/*.ps1` (E2E no app
   instalado). Histórico no git (commits `7ef332b`/`59695e5`).
-- `scripts/` — `Prepare-DevelopmentCertificate.ps1` (cert local `CN=Alessandro`),
+- `scripts/` — `run-tests.ps1` (roda as 3 suítes automatizáveis num comando; é o
+  comando único de teste do CI), `Prepare-DevelopmentCertificate.ps1` (cert local `CN=Alessandro`),
   `Install-SlinkyNotes.ps1` (instala bundle de release, exige UAC — publicado como asset `Install-SlinkyNotes.ps1`),
   `Remove-StaleSlinkyNotesOpenWith.ps1` (limpa entradas antigas do SlinkyNotes em “Abrir com”),
   `build-windows-package.ps1` (publish self-contained + zip do Avalonia) e
   `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb` se houver `dpkg-deb`).
 - `instalar-slinkynotes.bat` — fluxo local completo: cert + build assinado self-contained +
   registro do cert nas stores de máquina (UAC) + `Add-AppxPackage`.
-- `.github/workflows/tests.yml` — CI: testes, builds x86/x64/ARM64, MSIX x64 assinado
-  com cert efêmero, smoke de instalação, build trimmed diagnóstico e job
-  `avalonia-linux` (ubuntu-latest: testes Core + Avalonia headless + pacote Linux).
+- `.github/workflows/tests.yml` — CI: testes via `scripts/run-tests.ps1` (comando
+  único; windows roda as 3 suítes, ubuntu roda com `-SkipIntegration`), builds
+  x86/x64/ARM64, MSIX x64 assinado com cert efêmero, smoke de instalação, build
+  trimmed diagnóstico e job `avalonia-linux` (ubuntu-latest: testes Core + Avalonia
+  headless + pacote Linux).
 - `.github/workflows/release.yml` — packages assinados por arquitetura
   (cert efêmero `CN=SlinkyNotes Release`) publicados como release com `SlinkyNotes-Release.cer`;
   job `avalonia` publica também os pacotes Avalonia Windows (zip) e Linux (tar.gz/deb).
@@ -90,7 +93,8 @@ até a release Avalonia.
 ## Comandos essenciais
 
 ```bash
-# Testes (devem passar antes de qualquer commit)
+# Testes (devem passar antes de qualquer commit) — ou as três suítes num comando:
+#   powershell -ExecutionPolicy Bypass -File scripts\run-tests.ps1 [-SkipIntegration]
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 
@@ -148,11 +152,11 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 ## Estado atual (28/12/2026)
 
 - **Avalonia com paridade (`docs/AVALONIA.MD`)**: `SlinkyNotes.Core` extraído
-  (416/416), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
+  (468/468), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
   in-window sem chrome com accent da paleta do tema e botão X no cartão). Testes headless
-  **84/84** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  **89/89** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).

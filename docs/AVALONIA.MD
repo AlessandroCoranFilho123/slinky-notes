@@ -19,7 +19,7 @@ Os dois apps compartilham `SlinkyNotes.Core`.
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App Windows publicado (referencia `SlinkyNotes.Core`) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **84 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **89 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -168,9 +168,11 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
 
 - Build Avalonia Release: **0 warnings, 0 erros**; build da solução
   (`-p:Platform=x64`): 0 erros (avisos pré-existentes do UITests/NETSDK1198).
-- `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: **416/416**.
+- `dotnet test Tests/SlinkyNotes.Tests.csproj -c Release`: **468/468**
+  (após a auditoria de testes de 28/12: stores, NoteDocument, ThemeService e
+  seam de escrita; contagem histórica da baseline era 416).
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **84/84** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  **89/89** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
   digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
   salvar; busca/substituição com MatchCase/Enter/Esc; `DialogHost` + `MessageDialog`
   (resultados por clique, Esc, Enter com/sem default, light dismiss, swallow de
