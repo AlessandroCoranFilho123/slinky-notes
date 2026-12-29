@@ -1,36 +1,27 @@
 using System;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
+using SlinkyNotes.Core;
 using SlinkyNotes.Services;
 
 namespace SlinkyNotes;
 
-public sealed partial class ThemeWindow : Window
+/// <summary>
+/// Theme picker shown as an in-window modal card (DialogHost) instead of the old
+/// ThemeWindow: a separate window could float above any dialog open in the main
+/// window, and the product request was "no window over modals". Radios apply the
+/// theme immediately (same semantics as the old window); the X button closes
+/// without touching the theme.
+/// </summary>
+public sealed partial class ThemeDialog : DialogCard
 {
-    public ThemeWindow()
+    public ThemeDialog()
     {
         InitializeComponent();
-
-        RequestedThemeVariant = ThemeService.Instance.Variant;
         SelectRadioForCurrentTheme();
 
-        ThemeService.Instance.ThemeChanged += OnThemeChanged;
-
-        // Unsubscribe when this window closes, so short-lived ThemeWindow
-        // instances don't pile up as listeners on the long-lived singleton.
-        Closed += (_, _) => ThemeService.Instance.ThemeChanged -= OnThemeChanged;
-
-        try
-        {
-            Icon = new WindowIcon(new Bitmap(AssetLoader.Open(new Uri("avares://SlinkyNotes/Assets/AppIcon.png"))));
-        }
-        catch
-        {
-            // Icon is cosmetic; never block a window on it.
-        }
+        // Esc closes the card (same mapping as the other dialogs).
+        CloseButton = DismissButton;
     }
 
     private void SelectRadioForCurrentTheme()
@@ -56,6 +47,7 @@ public sealed partial class ThemeWindow : Window
         }
     }
 
-    private void OnThemeChanged(object? sender, EventArgs e)
-        => RequestedThemeVariant = ThemeService.Instance.Variant;
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => RaiseClosed();
+
+    public override void LightDismiss() => RaiseClosed();
 }

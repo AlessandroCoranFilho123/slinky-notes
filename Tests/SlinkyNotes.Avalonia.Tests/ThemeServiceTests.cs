@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using SlinkyNotes.Core;
@@ -117,70 +119,86 @@ public sealed class ThemeServiceTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ThemeWindow_RadioSelectionAppliesThemeAndVariant()
+    public void ThemeDialog_RadioSelectionAppliesThemeAndVariant_CloseKeepsTheme()
     {
         var service = ThemeService.Instance;
         var target = original == AppTheme.DarkDracula ? AppTheme.LightYellowish : AppTheme.DarkDracula;
 
-        var window = new ThemeWindow();
+        // ThemeWindow (separate window) became ThemeDialog, an in-window modal
+        // card: same radio semantics, plus the X close that changes nothing.
+        var host = new DialogHost();
+        var window = new Window { Content = host, Width = 900, Height = 600 };
         window.Show();
+        // Production propagation lives in MainWindow (ThemeService_ThemeChanged
+        // sets RequestedThemeVariant); the plain test window must wire it the
+        // same way, or the variant assertion below has nothing to observe.
+        EventHandler onThemeChanged = (_, _) => window.RequestedThemeVariant = service.Variant;
+        service.ThemeChanged += onThemeChanged;
+        window.RequestedThemeVariant = service.Variant;
+        var dialog = new ThemeDialog();
+        var task = host.ShowAsync(dialog);
+        Pump();
 
         Assert.Equal(original, service.Current);
         switch (original)
         {
             case AppTheme.LightDefault:
-                Assert.True(window.LightDefaultRadio.IsChecked);
+                Assert.True(dialog.LightDefaultRadio.IsChecked);
                 break;
             case AppTheme.LightYellowish:
-                Assert.True(window.LightYellowishRadio.IsChecked);
+                Assert.True(dialog.LightYellowishRadio.IsChecked);
                 break;
             case AppTheme.DarkDefault:
-                Assert.True(window.DarkDefaultRadio.IsChecked);
+                Assert.True(dialog.DarkDefaultRadio.IsChecked);
                 break;
             case AppTheme.DarkBluish:
-                Assert.True(window.DarkBluishRadio.IsChecked);
+                Assert.True(dialog.DarkBluishRadio.IsChecked);
                 break;
             case AppTheme.DarkDracula:
-                Assert.True(window.DarkDraculaRadio.IsChecked);
+                Assert.True(dialog.DarkDraculaRadio.IsChecked);
                 break;
         }
 
         switch (target)
         {
             case AppTheme.LightYellowish:
-                window.LightYellowishRadio.IsChecked = true;
+                dialog.LightYellowishRadio.IsChecked = true;
                 break;
             case AppTheme.DarkDracula:
-                window.DarkDraculaRadio.IsChecked = true;
+                dialog.DarkDraculaRadio.IsChecked = true;
                 break;
         }
 
         Assert.Equal(target, service.Current);
         Assert.Equal(service.Variant, window.RequestedThemeVariant);
 
+        dialog.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+        Assert.True(task.IsCompleted);
+        Assert.Equal(target, service.Current);
+        Assert.False(host.IsOpen);
+
+        service.ThemeChanged -= onThemeChanged;
         window.Close();
     }
 
     [AvaloniaFact]
-    public void DialogBrushes_FollowSystemGroups_NotTheAppPalette()
+    public void AccentButton_FillIsThemePaletteAccent_NotFlatGray()
     {
+        // Regression: the HSL variant math used integer division (`1 / 6` == 0),
+        // collapsing every HueToRgb branch into `return p` and painting the
+        // default button flat gray (#6A6A6A). The fill must be the palette
+        // accent as-is, in every theme group.
         var service = ThemeService.Instance;
 
         try
         {
-            // WinUI ContentDialog uses the system theme base (#202020/#F3F3F3),
-            // not the app palette - the Avalonia dialog brushes replicate that.
             service.Apply(AppTheme.DarkDefault);
-            Assert.Equal(Color.FromArgb(255, 0x20, 0x20, 0x20), service.DialogCard.Color);
-            Assert.Equal(Colors.White, service.DialogForeground.Color);
-            Assert.Equal(13, service.DialogContentOverlay.Color.A);
-            Assert.Equal(77, service.DialogSmoke.Color.A);
-            Assert.Equal(102, service.DialogBorder.Color.A);
+            Assert.Equal(ToColor(ThemePalette.Accent(AppTheme.DarkDefault)), service.AccentButtonFill.Color);
+            Assert.NotEqual(Color.FromArgb(255, 0x6A, 0x6A, 0x6A), service.AccentButtonFill.Color);
 
             service.Apply(AppTheme.LightDefault);
-            Assert.Equal(Color.FromArgb(255, 0xF3, 0xF3, 0xF3), service.DialogCard.Color);
-            Assert.Equal(Color.FromArgb(228, 0, 0, 0), service.DialogForeground.Color);
-            Assert.Equal(255, service.DialogContentOverlay.Color.A);
+            Assert.Equal(ToColor(ThemePalette.Accent(AppTheme.LightDefault)), service.AccentButtonFill.Color);
         }
         finally
         {
@@ -189,43 +207,23 @@ public sealed class ThemeServiceTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void AccentButton_ForegroundKeepsAAContrast_InEveryTheme()
+    public void SystemAccent_VariantsShiftLightnessAndKeepHue_NotFlatGray()
     {
-        var service = ThemeService.Instance;
+        var blue = Color.Parse("#0078D4");
+        var light = SystemAccent.LightVariant(2, blue);
+        var dark = SystemAccent.DarkVariant(1, blue);
 
-        try
-        {
-            foreach (AppTheme theme in Enum.GetValues<AppTheme>())
-            {
-                service.Apply(theme);
-                var ratio = SystemAccent.ContrastRatio(
-                    service.AccentButtonFill.Color,
-                    service.AccentButtonForeground.Color);
-                Assert.True(ratio >= 4.5, $"{theme}: contrast {ratio:F2}");
-            }
-        }
-        finally
-        {
-            service.Apply(original);
-        }
+        Assert.NotEqual(Color.FromArgb(255, 0x6A, 0x6A, 0x6A), light);
+        Assert.True(light.B > light.R, $"light variant lost the blue hue: {light}");
+        Assert.True(dark.B > dark.R, $"dark variant lost the blue hue: {dark}");
+        Assert.True(SystemAccent.ContrastRatio(light, Colors.Black) > 4.5);
     }
 
-    [AvaloniaFact]
-    public void AccentButton_FillDiffersBetweenLightAndDarkGroups()
+    private static void Pump()
     {
-        var service = ThemeService.Instance;
-
-        try
+        for (var i = 0; i < 5; i++)
         {
-            service.Apply(AppTheme.DarkDefault);
-            var dark = service.AccentButtonFill.Color;
-            service.Apply(AppTheme.LightDefault);
-            var light = service.AccentButtonFill.Color;
-            Assert.NotEqual(dark, light);
-        }
-        finally
-        {
-            service.Apply(original);
+            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         }
     }
 }

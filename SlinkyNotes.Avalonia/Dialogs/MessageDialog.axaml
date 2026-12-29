@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:SlinkyNotes"
              x:Class="SlinkyNotes.MessageDialog"
@@ -18,15 +18,21 @@
             BorderThickness="0,0,0,1"
             BorderBrush="{Binding DialogSeparator, Source={x:Static local:ThemeService.Instance}}">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock x:Name="TitleText"
-                   Grid.Row="0"
-                   Margin="0,0,0,12"
-                   FontSize="20"
-                   FontWeight="SemiBold"
-                   MaxLines="2"
-                   TextTrimming="CharacterEllipsis"
-                   TextWrapping="Wrap"
-                   Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <TextBlock x:Name="TitleText"
+                     FontSize="20"
+                     FontWeight="SemiBold"
+                     MaxLines="2"
+                     TextTrimming="CharacterEllipsis"
+                     TextWrapping="Wrap"
+                     Foreground="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+          <!-- Explicit close button: the card has no window title bar anymore. -->
+          <Button x:Name="DismissButton"
+                  Grid.Column="1"
+                  Theme="{StaticResource DialogCloseButton}"
+                  Click="CloseButton_Click"
+                  VerticalAlignment="Top"/>
+        </Grid>
         <TextBlock x:Name="MessageText"
                    Grid.Row="1"
                    TextWrapping="Wrap"

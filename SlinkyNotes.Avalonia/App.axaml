@@ -215,6 +215,39 @@
       </Style>
     </ControlTheme>
 
+    <!-- X button of the in-window dialog cards (product request: modals get an
+         explicit close button since they no longer have a window title bar).
+         28x28, corner 4, vector X like the tab "x"; hover/pressed use the palette
+         Hover role so it stays visible over the card content tint in BOTH groups
+         (the tab ControlHover is white in light, invisible over the white card). -->
+    <ControlTheme x:Key="DialogCloseButton" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding DialogForeground, Source={x:Static local:ThemeService.Instance}}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_CloseBackground"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Path Data="M1,1 L9,9 M9,1 L1,9"
+                  Stroke="{TemplateBinding Foreground}"
+                  StrokeThickness="1.5"
+                  StrokeLineCap="Round"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_CloseBackground">
+        <Setter Property="Background" Value="{Binding Hover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+      <Style Selector="^:pressed /template/ Border#PART_CloseBackground">
+        <Setter Property="Background" Value="{Binding Hover, Source={x:Static local:ThemeService.Instance}}"/>
+      </Style>
+    </ControlTheme>
+
     <!-- Custom caption buttons (46x32, Win10 metrics). The hover/pressed tints come
          from ThemeService (palette-derived), never the system theme — a dark Windows
          must not leave dark hover boxes on the light title bar. Glyphs are the same

@@ -412,6 +412,23 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Assert.Equal(1, window.OpenTabCount);
     }
 
+    [AvaloniaFact]
+    public void Menu_Configurar_OpensThemeDialogInsideTheHost()
+    {
+        // The theme picker is an in-window modal card now (no ThemeWindow
+        // floating over whatever else is open).
+        var window = ShowMainWindow();
+
+        InvokeMenuItem(FindMenuItem(window.MainMenuBar, "Configurar..."));
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+
+        var card = Assert.IsType<ThemeDialog>(window.DialogHost.CurrentCard);
+        card.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen);
+    }
+
     // ----- In-window dialogs (ContentDialog parity) --------------------------
 
     private void ClickTabCloseButton(MainWindow window)

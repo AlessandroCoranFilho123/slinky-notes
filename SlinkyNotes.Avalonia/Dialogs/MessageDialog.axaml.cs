@@ -88,6 +88,8 @@ public sealed partial class MessageDialog : DialogCard
         RaiseClosed();
     }
 
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => LightDismiss();
+
     private void PrimaryButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = DialogResult.Primary;

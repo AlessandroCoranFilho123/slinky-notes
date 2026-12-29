@@ -394,14 +394,14 @@ public sealed partial class NotePage : UserControl
     {
         // WinUI marks DefaultButton = Close here: "Cancelar" is the accent button
         // and the Enter target in this dialog.
-        var result = await DialogCoordinator.ShowAsync(new MessageDialog(
+        var result = (await DialogCoordinator.ShowAsync(new MessageDialog(
             "Excluir arquivo",
             noteModel.HasFile
                 ? $"Isso vai apagar \"{noteModel.FileName}\" do disco definitivamente. Continuar?"
                 : "Esta nota ainda não foi salva em disco. Fechar mesmo assim?",
             primaryText: "Excluir",
             primaryIsDefault: false,
-            closeIsDefault: true), TopLevel.GetTopLevel(this) as Window);
+            closeIsDefault: true), TopLevel.GetTopLevel(this) as Window))?.Result;
 
         if (result is not DialogResult.Primary)
         {

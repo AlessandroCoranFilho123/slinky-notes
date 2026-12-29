@@ -217,13 +217,13 @@ public sealed partial class MainWindow : Window
             return recoveredPaths;
         }
 
-        var result = await DialogCoordinator.ShowAsync(new MessageDialog(
+        var result = (await DialogCoordinator.ShowAsync(new MessageDialog(
             "Notas não salvas encontradas",
             $"O Slinky Notes parece ter sido fechado sem salvar {leftovers.Count} nota(s) da última vez. Restaurar o conteúdo?",
             primaryText: "Restaurar",
             secondaryText: "Descartar",
             closeText: "Decidir depois",
-            primaryIsDefault: true), this);
+            primaryIsDefault: true), this))?.Result;
 
         // F-04: só Restaurar e Descartar consomem os snapshots. Esc/fechar
         // ("Decidir depois") preserva tudo no disco para a próxima abertura.
@@ -687,13 +687,13 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
-        var result = await DialogCoordinator.ShowAsync(new MessageDialog(
+        var result = (await DialogCoordinator.ShowAsync(new MessageDialog(
             "Alterações não salvas",
             $"Deseja salvar as alterações em \"{note.DisplayName.TrimEnd('•', ' ')}\" antes de continuar?",
             primaryText: "Salvar",
             secondaryText: "Não salvar",
             closeText: "Cancelar",
-            primaryIsDefault: true), this);
+            primaryIsDefault: true), this))?.Result;
 
         if (result is null or DialogResult.None)
         {
@@ -955,11 +955,12 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void ConfigurarMenuItem_Click(object? sender, RoutedEventArgs e)
+    private async void ConfigurarMenuItem_Click(object? sender, RoutedEventArgs e)
     {
-        // Show(owner) ancora a janela de tema à principal (centro + z-order),
-        // como o ThemeWindow.Activate() do app WinUI.
-        new ThemeWindow().Show(this);
+        // Theme picker is an in-window modal card (DialogHost) now: the old
+        // ThemeWindow was a separate window and floated above any dialog open in
+        // the main window (product request: no window over modals).
+        await DialogCoordinator.ShowAsync(new ThemeDialog(), this);
     }
 
     private async void SairMenuItem_Click(object? sender, RoutedEventArgs e) => await ConfirmAndExitAsync();

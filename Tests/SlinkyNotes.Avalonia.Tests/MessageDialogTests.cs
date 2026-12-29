@@ -223,6 +223,25 @@ public sealed class MessageDialogTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void DismissButton_ClosesWithNoneResult()
+    {
+        // The card has no title bar anymore: the X button is the explicit close
+        // and behaves like the smoke click (DialogResult.None).
+        var (host, _) = ShowHost();
+        var dialog = new MessageDialog("t", "m", primaryText: "Sim", secondaryText: "Não", closeText: "Cancelar");
+        var task = host.ShowAsync(dialog);
+        Pump();
+
+        dialog.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+
+        Assert.True(task.IsCompleted);
+        task.GetAwaiter().GetResult();
+        Assert.Equal(DialogResult.None, dialog.Result);
+        Assert.False(host.IsOpen);
+    }
+
+    [AvaloniaFact]
     public void Enter_WithoutDefaultButton_DoesNothingAndSmokeDismissesWithNone()
     {
         var (host, window) = ShowHost();

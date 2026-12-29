@@ -201,7 +201,7 @@ public class ThemeService : INotifyPropertyChanged
         // slightly above the default so it stays visible without calling attention.
         separator.Color = dark ? Color.FromArgb(255, 0x60, 0x60, 0x60) : Color.FromArgb(255, 0xB4, 0xB4, 0xB4);
 
-        ApplyDialogPalette(dark);
+        ApplyDialogPalette(theme);
 
         // Publish the enum only after the brushes carry the new palette.
         Current = theme;
@@ -221,8 +221,9 @@ public class ThemeService : INotifyPropertyChanged
     /// the OS accent variants from <see cref="SystemAccent"/> - deliberately NOT the
     /// app palette, exactly like the WinUI ContentDialog that ignores it.
     /// </summary>
-    private void ApplyDialogPalette(bool dark)
+    private void ApplyDialogPalette(AppTheme theme)
     {
+        var dark = ThemePalette.IsDark(theme);
         dialogCard.Color = dark ? Color.FromArgb(255, 0x20, 0x20, 0x20) : Color.FromArgb(255, 0xF3, 0xF3, 0xF3);
         dialogForeground.Color = dark ? Colors.White : Color.FromArgb(228, 0, 0, 0);
         dialogContentOverlay.Color = dark ? Color.FromArgb(13, 255, 255, 255) : Colors.White;
@@ -243,13 +244,14 @@ public class ThemeService : INotifyPropertyChanged
             dialogButtonBorder.Color = Color.FromArgb(15, 0, 0, 0);
         }
 
-        var accent = SystemAccent.Base;
-        var fill = dark ? SystemAccent.LightVariant(2, accent) : SystemAccent.DarkVariant(1, accent);
-        var hover = dark ? SystemAccent.LightVariant(3, accent) : SystemAccent.DarkVariant(2, accent);
-        var pressed = dark ? SystemAccent.LightVariant(1, accent) : SystemAccent.DarkVariant(3, accent);
+        // The default button wears the THEME PALETTE accent (product spec: blue on
+        // the default themes, deterministic across machines), not the system
+        // accent: fill = palette accent as-is, hover/pressed are HSL shifts of it
+        // and the foreground is picked by WCAG AA contrast.
+        var fill = ToColor(ThemePalette.Accent(theme));
         accentButtonFill.Color = fill;
-        accentButtonHover.Color = hover;
-        accentButtonPressed.Color = pressed;
+        accentButtonHover.Color = SystemAccent.LightVariant(1, fill);
+        accentButtonPressed.Color = SystemAccent.DarkVariant(1, fill);
         accentButtonForeground.Color = SystemAccent.BestForeground(fill);
     }
 

@@ -36,7 +36,12 @@ public static class DialogCoordinator
 
     public static bool IsOpen => Volatile.Read(ref open) != 0;
 
-    public static async Task<DialogResult?> ShowAsync(MessageDialog dialog, Window? owner = null)
+    /// <summary>
+    /// Shows any dialog card through the owner's host; returns the card, or null
+    /// when another dialog was already open (the WinUI single-dialog guard).
+    /// </summary>
+    public static async Task<TCard?> ShowAsync<TCard>(TCard card, Window? owner = null)
+        where TCard : DialogCard
     {
         if (Interlocked.CompareExchange(ref open, 1, 0) != 0)
         {
@@ -45,8 +50,8 @@ public static class DialogCoordinator
 
         try
         {
-            await ShowCoreAsync(owner, dialog);
-            return dialog.Result;
+            await ShowCoreAsync(owner, card);
+            return card;
         }
         finally
         {
@@ -57,20 +62,8 @@ public static class DialogCoordinator
     /// <summary>Print settings dialog; same single-dialog guard, null when cancelled.</summary>
     public static async Task<PrintSettings?> ShowPrintAsync(PrintSettingsDialog dialog, Window? owner = null)
     {
-        if (Interlocked.CompareExchange(ref open, 1, 0) != 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            await ShowCoreAsync(owner, dialog);
-            return dialog.Result;
-        }
-        finally
-        {
-            Volatile.Write(ref open, 0);
-        }
+        var card = await ShowAsync(dialog, owner);
+        return card?.Result;
     }
 
     /// <summary>Informational dialog with a single OK button; no-op when one is already open.</summary>

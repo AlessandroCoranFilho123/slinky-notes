@@ -4,48 +4,19 @@ using Avalonia.Media;
 namespace SlinkyNotes;
 
 /// <summary>
-/// The Windows accent color, read the same way the WinUI app's theme system does
-/// (the OS accent drives AccentFillColor* in ContentDialog/AccentButtonStyle). The
-/// old app's dialog primary buttons were painted with a light/dark variant of the
-/// system accent, so the Avalonia dialogs need the same source instead of a fixed
-/// blue: HKCU\...\Explorer\Accent\AccentColor (0xAARRGGBB; the alpha byte is ignored).
+/// Color math for the dialog accent button: HSL lightness shifts (hover lifts the
+/// lightness toward white, pressed pulls it toward black) plus the WCAG contrast
+/// pick for the foreground (black/white), the role TextOnAccentFillColor* plays in
+/// WinUI. The base color comes from the app theme palette (ThemeService.Accent),
+/// NOT from the system accent: the product spec is the palette accent (blue on the
+/// default themes), deterministic across machines.
 ///
-/// The variants follow the OS color policy closely enough for chrome:
-/// Light_n lifts the HSL lightness toward white (L + (1-L) * 0.25n) and Dark_n
-/// pulls it toward black (L * (1 - 0.27n)), calibrated against the fixed blue
-/// fallback the platform itself ships (#0078D7 -> Light2 #64BBFF, Dark1 #00589E).
-/// Non-Windows and registry failures fall back to that same blue.
+/// Careful with C# integer division: `1 / 6` is 0, which silently collapses every
+/// HueToRgb branch into `return p` and paints the variants flat gray (the bug that
+/// made the default button render #6A6A6A). All fractions below are double literals.
 /// </summary>
 internal static class SystemAccent
 {
-    private static readonly Color Fallback = Color.Parse("#0078D4");
-
-    private static readonly Lazy<Color> Cached = new(Read);
-
-    public static Color Base => Cached.Value;
-
-    private static Color Read()
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            try
-            {
-                using var key = Microsoft.Win32.Registry.CurrentUser
-                    .OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent");
-                if (key?.GetValue("AccentColor") is int argb)
-                {
-                    return Color.FromArgb(255, (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
-                }
-            }
-            catch
-            {
-                // Reading the accent is cosmetic; the fallback blue is the safe default.
-            }
-        }
-
-        return Fallback;
-    }
-
     /// <summary>Light_n variant: lightness lifted toward white (n = 1..3).</summary>
     public static Color LightVariant(int n, Color color) => Shift(color, l => l + (1 - l) * (0.25 * n));
 
@@ -61,8 +32,7 @@ internal static class SystemAccent
 
     /// <summary>
     /// Black or white, whichever keeps at least WCAG AA (4.5:1) against the
-    /// background - the role TextOnAccentFillColor* plays in WinUI (black on the
-    /// light variants of dark themes, white on the dark variants of light ones).
+    /// background.
     /// </summary>
     public static Color BestForeground(Color background)
         => ContrastRatio(background, Colors.Black) >= 4.5 ? Colors.Black : Colors.White;
@@ -117,18 +87,18 @@ internal static class SystemAccent
         double q = l < 0.5 ? l * (1 + s) : l + s - l * s;
         var p = 2 * l - q;
         return Color.FromRgb(
-            (byte)Math.Round(HueToRgb(p, q, h + 1 / 3) * 255),
+            (byte)Math.Round(HueToRgb(p, q, h + 1 / 3.0) * 255),
             (byte)Math.Round(HueToRgb(p, q, h) * 255),
-            (byte)Math.Round(HueToRgb(p, q, h - 1 / 3) * 255));
+            (byte)Math.Round(HueToRgb(p, q, h - 1 / 3.0) * 255));
     }
 
     private static double HueToRgb(double p, double q, double t)
     {
         if (t < 0) t += 1;
         if (t > 1) t -= 1;
-        if (t < 1 / 6) return p + (q - p) * 6 * t;
-        if (t < 1 / 2) return q;
-        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        if (t < 1.0 / 6.0) return p + (q - p) * 6 * t;
+        if (t < 1.0 / 2.0) return q;
+        if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6;
         return p;
     }
 }

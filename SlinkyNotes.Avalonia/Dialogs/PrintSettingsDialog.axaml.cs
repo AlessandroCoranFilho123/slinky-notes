@@ -75,6 +75,8 @@ public sealed partial class PrintSettingsDialog : DialogCard
         RaiseClosed();
     }
 
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => LightDismiss();
+
     private void PrintButton_Click(object? sender, RoutedEventArgs e)
     {
         Result = BuildSettings();

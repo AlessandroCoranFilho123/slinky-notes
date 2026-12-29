@@ -114,6 +114,24 @@ public sealed class PrintSettingsDialogTests : AvaloniaUiTest
     }
 
     [AvaloniaFact]
+    public void DismissButton_LeavesResultNullAndClosesHost()
+    {
+        var window = new Window { Width = 900, Height = 600 };
+        var host = ShowHost(window);
+        var dialog = new PrintSettingsDialog();
+        var task = host.ShowAsync(dialog);
+        Pump();
+
+        dialog.DismissButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+
+        Assert.True(task.IsCompleted);
+        task.GetAwaiter().GetResult();
+        Assert.Null(dialog.Result);
+        Assert.False(host.IsOpen);
+    }
+
+    [AvaloniaFact]
     public void SmokeClick_DismissesWithNullResult()
     {
         var window = new Window { Width = 900, Height = 600 };
