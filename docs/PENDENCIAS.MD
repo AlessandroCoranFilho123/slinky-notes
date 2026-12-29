@@ -1,8 +1,7 @@
 # Pendências — Slinky Notes
 
 Somente itens ainda não implementados, cada um com o que falta e os arquivos
-envolvidos. Registros de correções e auditorias concluídas ficam em `correcoes/`
-e `auditorias/`; o histórico do roteiro de smoke em `arquivados/`.
+envolvidos.
 
 ## 1. “Editar com Slinky Notes” no menu de contexto do Explorer
 

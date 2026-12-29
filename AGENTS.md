@@ -421,7 +421,7 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
 | [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
 | [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
-| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências conhecidas: item “Editar com SlinkyNotes” no menu de contexto e associação de `.bat`/`.cmd` |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: “Editar com SlinkyNotes” no menu de contexto, associação de `.bat`/`.cmd`, validação em Linux real (Avalonia) e teste E2E de impressão |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
 | [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |

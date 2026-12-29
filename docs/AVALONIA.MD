@@ -142,8 +142,10 @@ O projeto `Tests/SlinkyNotes.Avalonia.Tests` (xUnit v3 + `Avalonia.Headless.XUni
 `[assembly: AvaloniaTestApplication]`), carregando os estilos/temas do app. Cada teste
 usa um `AppServices` isolado em pasta temporária (`AvaloniaUiTest`) e `DisableTestParallelization`
 porque o headless compartilha `Application`/Dispatcher e o singleton `ThemeService`.
-`ThemeService.Apply` grava `settings.json` real — os testes de tema guardam o tema
-original e restauram no `Dispose`.
+`ThemeService` recebe `AppServices` por construtor (produção: `AppServices.Default`) e
+carregar tema não persiste; os testes de tema/diálogo trocam a singleton por instância
+isolada em pasta temporária e restauram no `Dispose` — o `settings.json` do usuário não
+é tocado (verificado por hash/mtime antes/depois das execuções da suíte).
 
 ## Empacotamento e CI
 
@@ -343,7 +345,7 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
    com o WinUI fica intacto): `ThemeService.ForegroundFor` eleva o foreground de temas
    escuros a um piso de pico 240 (preservando o matiz — DarkDefault 212→**240,240,240**;
    DarkBluish 241 e DarkDracula 248 já passam; temas claros inalterados); coberto por
-   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 84/84). Medido
+   `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 89/89). Medido
    após o ajuste: pico 240, ink médio 197 (era 171); ainda abaixo do WinUI (218/255),
    mas sem o aspecto apagado. **Modais sem chrome + botões com accent (28/12)**: os
 diálogos deixou de ser janela modal (title bar com minimizar/maximizar/fechar que o
