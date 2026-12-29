@@ -67,13 +67,31 @@ public sealed class ThemeServiceTests : IDisposable
             Assert.Same(selection, service.Selection);
             Assert.Same(controlHover, service.ControlHover);
 
-            Assert.Equal(ToColor(ThemePalette.Background(target)), background.Color);
-            Assert.Equal(ToColor(ThemePalette.Foreground(target)), foreground.Color);
-            Assert.Equal(ToColor(ThemePalette.Surface(target)), surface.Color);
-            Assert.Equal(ToColor(ThemePalette.Accent(target)), accent.Color);
-            Assert.Equal(ToColor(ThemePalette.Hover(target)), hover.Color);
-            Assert.Equal(ToColor(ThemePalette.Selection(target)), selection.Color);
-            Assert.Equal(ToColor(ThemePalette.ControlHover(target)), controlHover.Color);
+            // Esperado literal (ThemePalette.cs), nunca derivado da lógica de
+            // produção: o teste não pode chamar o código que está verificando.
+            // Os dois alvos possíveis ficam fora do lift de foreground (só
+            // escuros com pico < 240 são levantados; DarkDracula tem pico 248
+            // e LightYellowish é claro).
+            if (target == AppTheme.DarkDracula)
+            {
+                Assert.Equal(ToColor((0x28, 0x2A, 0x36)), background.Color); // Background
+                Assert.Equal(ToColor((0xF8, 0xF8, 0xF2)), foreground.Color); // Foreground
+                Assert.Equal(ToColor((0x44, 0x47, 0x5A)), surface.Color); // Surface
+                Assert.Equal(ToColor((0xBD, 0x93, 0xF9)), accent.Color); // Accent
+                Assert.Equal(ToColor((0x5C, 0x56, 0x7A)), hover.Color); // Hover
+                Assert.Equal(ToColor((0x28, 0x2A, 0x36)), selection.Color); // Selection
+                Assert.Equal(ToColor((0x8A, 0x84, 0xA8)), controlHover.Color); // ControlHover
+            }
+            else
+            {
+                Assert.Equal(ToColor((0xF4, 0xEC, 0xD8)), background.Color); // Background
+                Assert.Equal(ToColor((0x4B, 0x36, 0x21)), foreground.Color); // Foreground
+                Assert.Equal(ToColor((0xEA, 0xDF, 0xC3)), surface.Color); // Surface
+                Assert.Equal(ToColor((0x8A, 0x5A, 0x1E)), accent.Color); // Accent
+                Assert.Equal(ToColor((0xF4, 0xEC, 0xD8)), hover.Color); // Hover
+                Assert.Equal(ToColor((0xD7, 0xC4, 0xA2)), selection.Color); // Selection
+                Assert.Equal(ToColor((0xFE, 0xFB, 0xF2)), controlHover.Color); // ControlHover
+            }
 
             Assert.Equal(ThemePalette.IsDark(target), service.IsDark);
             Assert.Equal(ThemePalette.IsDark(target) ? ThemeVariant.Dark : ThemeVariant.Light, service.Variant);

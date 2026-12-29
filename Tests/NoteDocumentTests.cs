@@ -83,8 +83,7 @@ public sealed class NoteDocumentTests : IDisposable
         var note = new NoteDocument(new AppServices(directory));
 
         Assert.False(await note.OpenAsync(path));
-        Assert.NotNull(note.LastError);
-        Assert.Contains("binário", note.LastError);
+        Assert.Equal("O arquivo não parece ser um documento de texto (conteúdo binário).", note.LastError);
     }
 
     [Fact]
@@ -101,8 +100,7 @@ public sealed class NoteDocumentTests : IDisposable
         var note = new NoteDocument(new AppServices(directory));
 
         Assert.False(await note.OpenAsync(path));
-        Assert.NotNull(note.LastError);
-        Assert.Contains("100 MB", note.LastError);
+        Assert.Equal("Arquivo acima do limite suportado (100 MB).", note.LastError);
     }
 
     [Fact]
@@ -125,6 +123,9 @@ public sealed class NoteDocumentTests : IDisposable
 
         Assert.False(await note.OpenAsync(Path_("sumiu.txt")));
         Assert.NotNull(note.LastError);
+        // Prefixo estável da produção; a mensagem da exceção muda por SO, mas o
+        // contrato (falso + "Não foi possível abrir o arquivo: ...") não.
+        Assert.StartsWith("Não foi possível abrir o arquivo: ", note.LastError);
     }
 
     [Fact]
@@ -161,6 +162,7 @@ public sealed class NoteDocumentTests : IDisposable
 
         Assert.False(await note.SaveToPathAsync(Path.Combine(blocker, "x.txt")));
         Assert.NotNull(note.LastError);
+        Assert.StartsWith("Não foi possível salvar: ", note.LastError);
     }
 
     /// <summary>
@@ -230,6 +232,43 @@ public sealed class NoteDocumentTests : IDisposable
 
         Assert.Equal("conteúdo", await File.ReadAllTextAsync(target));
         Assert.Equal(new[] { "write:tmp", "write:target" }, io.Calls);
+    }
+
+    [Fact]
+    public async Task SaveToPath_TwiceToTheSamePath_UsesTempAndRenameBothTimes()
+    {
+        // Atomicidade em overwrite-save: salvar por cima de um alvo existente
+        // também tem que ir por tmp→rename. O mutante "alvo existente → escrita
+        // direta" sobrevivia porque os testes de forma só salvavam em alvo novo.
+        var io = new RecordingFileIo();
+        var note = new NoteDocument(new AppServices(directory), io);
+        var target = Path_("sobrescrever.txt");
+
+        note.Text = "primeiro";
+        Assert.True(await note.SaveToPathAsync(target), note.LastError);
+        Assert.Equal(new[] { "write:tmp", "move" }, io.Calls);
+
+        io.Calls.Clear();
+        note.Text = "segundo";
+        Assert.True(await note.SaveToPathAsync(target), note.LastError);
+
+        Assert.Equal(new[] { "write:tmp", "move" }, io.Calls);
+        Assert.Equal("segundo", await File.ReadAllTextAsync(target));
+    }
+
+    [Fact]
+    public async Task SaveToPath_WithARootPath_ReportsErrorWithoutThrowing()
+    {
+        // Guarda de caminho inválido em WriteBytesSafeAsync: uma raiz não tem
+        // componente de nome. Portável ("C:\" no Windows, "/" no Linux): cai na
+        // guarda ou falha na escrita direta — o contrato é o mesmo (falso +
+        // LastError), nunca launch para o chamador.
+        var root = Path.GetPathRoot(Path.GetTempPath());
+        var note = new NoteDocument(new AppServices(directory));
+
+        Assert.False(await note.SaveToPathAsync(root));
+        Assert.NotNull(note.LastError);
+        Assert.StartsWith("Não foi possível salvar: ", note.LastError);
     }
 
     [Fact]
