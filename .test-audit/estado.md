@@ -83,6 +83,14 @@ usado), EditorTapRouting (coberto), LaunchArgs (coberto).
 Ferramentas: sem Stryker/coverlet no repo (mutação manual em cópia temporária na
 Fase 4; cobertura por recomendação, não pontua).
 
+## Rodada 4 (28/12, HEAD 15c7d67) — reauditoria oficial
+
+- **Nota oficial: 9,0** (Fase 3: 5; rodada 1: 8; rodada 3: 8,6) — bruta 90/100 (24+17+18+8+9+5+4+5), nenhuma trava. Relatório: `.test-audit/relatorio-rodada4.md`.
+- **Seam verificado**: produção idêntica (SystemFileIo em todos os construtores públicos; grep sem uso do seam em produção; diffs de teste +84/-0 e +62/-0 puramente aditivos).
+- **Mutação independente (worktree)**: 6/7 mortos um a um; TODOS os sobreviventes históricos mortos (M4, MU4, R3-M3, R3-M5 re-checado, fallback de sucesso). Sobrevivente novo: **R4-M7** (overwrite-save não-atômico: alvo existente → escrita direta; 552 verdes) — lacuna de teste, correção só-teste (teste de seam salvando 2× no mesmo caminho + teste direto de SystemFileIo.Move).
+- **Cobertura** (Core apenas): 85,8% linhas/78,6% branches; WriteBytesSafeAsync 15/18 (fallback de sucesso coberto; falta guarda 235 + catch 254/257); SettingsStore 95,3%; SystemFileIo 100%.
+- **CI**: tests.yml:27/57 rodam o mesmo run-tests.ps1 verificado localmente (critério 8 = 5).
+- **Parada recomendada**: rodada 5 curta (itens 1-3 do §8 do relatório, só-teste, ~9,8) e depois parar — residual (critério 4, −2) depende de decisão do usuário.
 ## Rodada 4 (28/12, commit 25ea013) — seam de escrita (autorizada)
 
 - **Autorização do usuário**: "Rodada 4 com seam" (extração de seam de escrita
@@ -108,7 +116,7 @@ Fase 4; cobertura por recomendação, não pontua).
   conferidas com as autorizações deste ciclo (seams rodada 4; ThemeService
   rodada 2; UITests aposentadoria; comando único de CI; FileIo.cs novo fora
   dos testes = o seam).
-- **Pendência**: reauditoria oficial da rodada 4 (subagente) para a nota.
+- **Reauditoria oficial (subagente, concluída)**: nota **9,0** — .test-audit/relatorio-rodada4.md. 7 mutantes independentes (6 mortos: fallback removido, SettingsStore direto, NoteDocument direto, limpeza do tmp, SystemFileIo overwrite:false, R3-M5 re-checado; 1 sobrevivente não-equivalente R4-M7 = atomicidade de overwrite-save, severidade média-baixa). Suítes ×3 verdes; settings.json estável hash+mtime (medição). Travas: nenhuma. Recomendação: rodada 5 curta só-teste (overwrite-save + caminho inválido + asserções herdadas → ~9,8), depois parar (residual crítico = decisão do usuário: E2E CI / surface WinUI).
 
 ## Rodada 3 (28/12, HEAD 716786c) — reauditoria oficial
 
