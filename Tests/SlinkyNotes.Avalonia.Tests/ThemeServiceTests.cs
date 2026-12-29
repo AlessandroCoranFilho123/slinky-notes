@@ -230,6 +230,28 @@ public sealed class ThemeServiceTests : IDisposable
     // dialog chrome colors that the dialogs' stable brushes must keep.
 
     [AvaloniaFact]
+    public void Constructing_WithEmptyFolder_DoesNotCreateSettingsFile()
+    {
+        // Regra 6 na raiz: carregar tema não é persistir. O initializer estático
+        // (e qualquer instância isolada) que reescrevesse o settings.json ao
+        // carregar deixaria o teste escrevendo no perfil do usuário.
+        var dir = Path.Combine(Path.GetTempPath(), $"slinkynotes-theme-noop-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var service = new ThemeService(new AppServices(dir));
+
+            Assert.Equal(AppTheme.LightDefault, service.Current);
+            Assert.False(File.Exists(Path.Combine(dir, "settings.json")),
+                "construir ThemeService não pode criar/persistir settings.json");
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [AvaloniaFact]
     public void AccentButton_ForegroundKeepsAAContrast_InEveryTheme()
     {
         var service = ThemeService.Instance;

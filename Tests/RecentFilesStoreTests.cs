@@ -17,11 +17,9 @@ public sealed class RecentFilesStoreTests : IDisposable
 {
     private readonly string directory;
     private readonly RecentFilesStore store;
-    private readonly Xunit.Abstractions.ITestOutputHelper output;
 
-    public RecentFilesStoreTests(Xunit.Abstractions.ITestOutputHelper output)
+    public RecentFilesStoreTests()
     {
-        this.output = output;
         directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-recent-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         store = new RecentFilesStore(new AppPaths(directory));

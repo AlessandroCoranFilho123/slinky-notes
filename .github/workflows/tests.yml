@@ -22,23 +22,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Restaurar testes
-        run: dotnet restore Tests/SlinkyNotes.Tests.csproj
-
-      - name: Rodar testes headless
-        run: dotnet test Tests/SlinkyNotes.Tests.csproj --configuration Release --no-restore
-
-      - name: Restaurar testes de integração
-        run: dotnet restore Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj
-
-      - name: Rodar testes de integração
-        run: dotnet test Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj --configuration Release --no-restore
-
-      - name: Restaurar testes headless Avalonia
-        run: dotnet restore Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj
-
-      - name: Rodar testes headless Avalonia
-        run: dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj --configuration Release --no-restore
+      - name: Rodar suítes automatizáveis (um comando)
+        shell: pwsh
+        run: ./scripts/run-tests.ps1
 
       - name: Restaurar aplicativo WinUI x64
         run: dotnet restore SlinkyNotes/SlinkyNotes.csproj --runtime win-x64
@@ -66,11 +52,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Rodar testes headless (Core)
-        run: dotnet test Tests/SlinkyNotes.Tests.csproj --configuration Release
-
-      - name: Rodar testes headless Avalonia
-        run: dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj --configuration Release
+      - name: Rodar suítes automatizáveis (sem integração WinUI)
+        shell: pwsh
+        run: ./scripts/run-tests.ps1 -SkipIntegration
 
       - name: Empacotar Linux x64
         run: bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-ci

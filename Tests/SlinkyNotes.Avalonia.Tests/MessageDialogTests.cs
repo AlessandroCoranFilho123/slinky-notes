@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using SlinkyNotes.Core;
 using SlinkyNotes.Services;
 using Xunit;
 
@@ -18,12 +20,18 @@ namespace SlinkyNotes.Avalonia.Tests;
 /// </summary>
 public sealed class MessageDialogTests : IDisposable
 {
-    private readonly string originalTheme;
+    private readonly string directory;
+    private readonly ThemeService previousInstance;
     private readonly List<Window> windows = new();
 
     public MessageDialogTests()
     {
-        originalTheme = ThemeService.Instance.Current.ToString();
+        // Regra 6: instância isolada em pasta temporária (mesmo padrão dos
+        // ThemeServiceTests) — nenhum teste de diálogo toca o settings.json do
+        // usuário, mesmo se um teste futuro trocar o tema.
+        directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-msgdlg-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        previousInstance = ThemeService.SwapForTests(new ThemeService(new AppServices(directory)));
     }
 
     public void Dispose()
@@ -40,11 +48,8 @@ public sealed class MessageDialogTests : IDisposable
             }
         }
 
-        var original = Enum.Parse<AppTheme>(originalTheme);
-        if (ThemeService.Instance.Current != original)
-        {
-            ThemeService.Instance.Apply(original);
-        }
+        ThemeService.SwapForTests(previousInstance);
+        try { Directory.Delete(directory, recursive: true); } catch { }
 
         GC.SuppressFinalize(this);
     }
