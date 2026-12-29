@@ -83,6 +83,33 @@ usado), EditorTapRouting (coberto), LaunchArgs (coberto).
 Ferramentas: sem Stryker/coverlet no repo (mutação manual em cópia temporária na
 Fase 4; cobertura por recomendação, não pontua).
 
+## Rodada 4 (28/12, commit 25ea013) — seam de escrita (autorizada)
+
+- **Autorização do usuário**: "Rodada 4 com seam" (extração de seam de escrita
+  em WriteBytesSafeAsync/SaveTheme + testes de fallback de sucesso e
+  atomicidade; reauditar e fechar em ~9+).
+- **Produção (seam interno, forma pública intacta)**: novo
+  `SlinkyNotes.Core/FileIo.cs` com `IFileIo` (WriteAllBytesAsync/WriteAllText/
+  Move) + `SystemFileIo`. `NoteDocument` ganha campo `io` e construtores
+  internos com seam (`WriteBytesSafeAsync` virou instância); `SettingsStore`
+  ganha construtor interno com seam (`SaveTheme` grava via `io`). Produção
+  sempre usa `SystemFileIo` — comportamento idêntico.
+- **Testes novos (5)**: NoteDocumentTests — forma tmp→rename no caminho
+  feliz; fallback de sucesso quando o temporário não pode ser criado (conteúdo
+  correto + ordem de chamadas); rename falhando → escrita direta + limpeza do
+  tmp. SettingsStoreTests — forma tmp→rename; rename falhando mantém o
+  arquivo anterior intacto e não deixa tmp (mata o mutante "gravar direto").
+- **Mutação verificada (worktree, 3/3 mortos)**: MA fallback removido
+  (rethrow) → 2 vermelhos; MB SettingsStore direto → 2 vermelhos; MC
+  NoteDocument direto → 1 vermelho. Todos os sobreviventes das rodadas
+  anteriores (MU4, R3-M3, R3-M5, fallback de sucesso) agora estão mortos.
+- **Suítes**: Core 463/463, Avalonia 89/89, Integration 8/8 (run-tests.ps1
+  verde). **integridade.py check**: 8 violações/7 alertas, todas as linhas
+  conferidas com as autorizações deste ciclo (seams rodada 4; ThemeService
+  rodada 2; UITests aposentadoria; comando único de CI; FileIo.cs novo fora
+  dos testes = o seam).
+- **Pendência**: reauditoria oficial da rodada 4 (subagente) para a nota.
+
 ## Rodada 3 (28/12, HEAD 716786c) — reauditoria oficial
 
 - **Nota oficial: 8,6** (rodada 1: 8; Fase 3: 5) — relatório `.test-audit/relatorio-rodada3.md`.
@@ -118,9 +145,10 @@ Fase 4; cobertura por recomendação, não pontua).
   Integration 8/8 num comando só.
 - **Resíduos aceitos/pendentes de decisão**: fallback de sucesso do
   WriteBytesSafeAsync e atomicidade do SettingsStore.SaveTheme (mutantes vivos
-  R3-M3/M5-antigos) exigem seam de escrita em produção (regra 2: autorização);
+  R3-M3/M5-antigos) exigiam seam de escrita em produção (regra 2: autorização);
   cheiro residual Pump/Press/Click duplicados entre classes de teste.
-  Decisão do usuário pendente: rodada 4 com seam ou fechar em 8,6.
+  **Decisão do usuário**: rodada 4 com seam → executada na seção Rodada 4
+  (commit 25ea013). Cheiro Pump/Press/Click permanece aceito (cosmético).
 
 ## Rodada 2 (28/12, commits 7ef332b + aposentamento UITests)
 
