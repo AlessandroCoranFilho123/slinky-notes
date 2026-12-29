@@ -56,17 +56,17 @@ namespace SlinkyNotes.UITests
         }
 
         [Fact]
-        public void SettingSameText_DoesNotMarkDirty()
+        public async Task SettingSameText_OnCleanNote_DoesNotMarkDirty()
         {
-            var note = new Note { Text = "inicial" };
+            // O initializer marcava sujo ("" → "inicial" é mudança), então a versão
+            // antiga nunca passava. O contrato pretendido: nota LIMPA (aberta) que
+            // recebe o mesmo texto de volta continua limpa.
+            var file = await CreateFileAsync("limpo.txt", "inicial");
+            var note = new Note();
+            Assert.True(await note.OpenAsync(file));
 
-            // Simula um salvamento limpo via OpenAsync em um arquivo vazio não é possível aqui;
-            // em vez disso, verificamos que definir o mesmo texto não re-marca como sujo
-            // quando já está limpo (o setter só marca sujo se o texto mudou).
             note.Text = "inicial";
 
-            // Depois de definir o mesmo texto, IsDirty continua false (o setter
-            // retorna cedo se text == value).
             Assert.False(note.IsDirty);
         }
 
@@ -94,7 +94,7 @@ namespace SlinkyNotes.UITests
             Assert.Equal("conteúdo do arquivo", note.Text);
             Assert.False(note.IsDirty);
             Assert.Equal(file, note.File);
-            Assert.Equal("arquivo.txt •", note.DisplayName); // não sujo, sem ponto
+            Assert.Equal("arquivo.txt", note.DisplayName); // não sujo, sem ponto
         }
 
         [Fact]

@@ -230,6 +230,9 @@ namespace SlinkyNotes.UITests
         {
             var page = CreatePage("texto");
 
+            // O Copy não limpa o clipboard; isolar garante que a asserção mede
+            // este teste e não a ordem de execução.
+            Clipboard.SetContent(new DataPackage());
             page.Copy();
 
             var content = Clipboard.GetContent();
