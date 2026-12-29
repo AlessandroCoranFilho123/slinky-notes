@@ -54,10 +54,12 @@ até a release Avalonia.
   sem `UseWinUI`): serviços de armazenamento WinRT reais contra pasta temporária
   isolada (recovery, sessão, arquivos recentes, código de texto). Não instancia
   janelas WinUI.
-- `Tests/SlinkyNotes.UITests/` — xUnit WinUI (`net10.0-windows10.0.19041.0`, com
-  `UseWinUI=true`): instancia `NotePage` e testa interação de UI real — teclado
-  (Tab, Ctrl+V, Shift+Insert), colagem (Paste/Copy/Cut), zoom (FontSize), busca,
-  foco. Cobrem regressões de comportamento que o headless não alcança.
+- `Tests/SlinkyNotes.UITests/` — **aposentado em 28/12/2026 (rota B)**: o
+  testhost não empacotado não ativa a projeção WinRT (`REGDB_E_CLASSNOTREG`) e
+  não existe bootstrap NuGet/P/Invoke verificável (evidência e alternativas em
+  `.test-audit/decisoes.md`). Cobertura equivalente: IntegrationTests (WinRT
+  real), espelho Avalonia headless e `Tests/automation/*.ps1` (E2E no app
+  instalado). Histórico no git (commits `7ef332b`/`59695e5`).
 - `scripts/` — `Prepare-DevelopmentCertificate.ps1` (cert local `CN=Alessandro`),
   `Install-SlinkyNotes.ps1` (instala bundle de release, exige UAC — publicado como asset `Install-SlinkyNotes.ps1`),
   `Remove-StaleSlinkyNotesOpenWith.ps1` (limpa entradas antigas do SlinkyNotes em “Abrir com”),
@@ -100,7 +102,7 @@ dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
 .\SlinkyNotes.Avalonia\bin\Release\net10.0\SlinkyNotes.exe
 
 # Solução inteira (WinUI exige plataforma explícita — empacotamento MSIX não
-# aceita AnyCPU; UITests também precisa de -p:Platform)
+# aceita AnyCPU)
 dotnet build SlinkyNotes.slnx -c Release -p:Platform=x64
 
 # Pacotes do app Avalonia

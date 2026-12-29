@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -9,22 +11,25 @@ namespace SlinkyNotes.Avalonia.Tests;
 
 public sealed class ThemeServiceTests : IDisposable
 {
+    private readonly string directory;
+    private readonly ThemeService previousInstance;
     private readonly AppTheme original;
 
     public ThemeServiceTests()
     {
-        original = ThemeService.Instance.Current;
+        // Regra 6: a suíte nunca toca o settings.json do usuário. Instância
+        // isolada em pasta temporária substitui a singleton só durante o teste.
+        directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-theme-tests-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        var isolated = new ThemeService(new AppServices(directory));
+        previousInstance = ThemeService.SwapForTests(isolated);
+        original = isolated.Current;
     }
 
     public void Dispose()
     {
-        // ThemeService persists the applied theme to the real settings store;
-        // always put the user's theme back.
-        if (ThemeService.Instance.Current != original)
-        {
-            ThemeService.Instance.Apply(original);
-        }
-
+        ThemeService.SwapForTests(previousInstance);
+        try { Directory.Delete(directory, recursive: true); } catch { }
         GC.SuppressFinalize(this);
     }
 

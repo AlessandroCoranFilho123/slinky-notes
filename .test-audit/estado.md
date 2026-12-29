@@ -83,6 +83,19 @@ usado), EditorTapRouting (coberto), LaunchArgs (coberto).
 Ferramentas: sem Stryker/coverlet no repo (mutação manual em cópia temporária na
 Fase 4; cobertura por recomendação, não pontua).
 
+## Rodada 2 (28/12, commits 7ef332b + aposentamento UITests)
+
+- **Tests adicionados**: SettingsStoreTests (5), AppPathsTests (5),
+  RecentFilesStoreTests cap >10 (mata o mutante MU4 MaxEntries 10→20, verificado
+  em worktree), NoteDocumentTests falha de escrita (LastError em vez de throw),
+  MainWindowTests foco da aba reaberta. Core 458/458, Avalonia 88/88.
+- **UITests aposentadas (rota B, pré-aprovada)**: `.test-audit/decisoes.md`.
+  Rota A tentada (P/Invoke do bootstrap nativo) e falhou: ModuleInitializer do
+  assembly do app roda no primeiro toque a tipo do app e falha com REGDB antes
+  do registro ter efeito; sem documentação pública da assinatura. Projeto
+  removido (slnx + AGENTS.md atualizados); histórico em 7ef332b/59695e5.
+- **Reauditoria da rodada 1** (subagente): nota 8/10 — `.test-audit/relatorio-rodada1.md`.
+
 ## Rodada 1 (28/12, commit 5e1b156)
 
 - **Nota Fase 3 (oficial, subagente)**: 5/10 (bruta 6,7; trava "teste falhando"
