@@ -21,7 +21,19 @@ namespace SlinkyNotes;
 /// </summary>
 public class ThemeService : INotifyPropertyChanged
 {
-    public static ThemeService Instance { get; } = new ThemeService();
+    public static ThemeService Instance { get; private set; } = new ThemeService(AppServices.Default);
+
+    /// <summary>
+    /// Test seam (approved 28/12): swaps the process-wide instance so headless
+    /// tests run against an isolated AppServices (temp folder) instead of the
+    /// user's real settings.json. Returns the previous instance for restore.
+    /// </summary>
+    internal static ThemeService SwapForTests(ThemeService replacement)
+    {
+        var previous = Instance;
+        Instance = replacement;
+        return previous;
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event EventHandler? ThemeChanged;
@@ -158,7 +170,16 @@ public class ThemeService : INotifyPropertyChanged
     /// <summary>The FluentTheme variant matching the current palette group.</summary>
     public ThemeVariant Variant => IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
 
-    private ThemeService() => Apply(AppServices.Default.Settings.LoadTheme());
+    private readonly AppServices services;
+
+    public ThemeService(AppServices services)
+    {
+        this.services = services ?? throw new ArgumentNullException(nameof(services));
+
+        // Carregar não é persistir: o initializer estático (e instâncias isoladas
+        // de teste) não devem reescrever o settings.json com o valor já lido.
+        Apply(services.Settings.LoadTheme(), persist: false);
+    }
 
     /// <summary>
     /// Re-reads the theme persisted by any process of the same app and applies it
@@ -168,14 +189,14 @@ public class ThemeService : INotifyPropertyChanged
     /// </summary>
     public void RefreshFromStorage()
     {
-        var stored = AppServices.Default.Settings.ReadStoredThemeName();
+        var stored = services.Settings.ReadStoredThemeName();
         if (ThemeSync.Resolve(stored, Current) is AppTheme theme)
         {
             Apply(theme);
         }
     }
 
-    public void Apply(AppTheme theme)
+    public void Apply(AppTheme theme, bool persist = true)
     {
         if (initialized && Current == theme)
         {
@@ -211,7 +232,10 @@ public class ThemeService : INotifyPropertyChanged
         OnPropertyChanged(nameof(Variant));
         ThemeChanged?.Invoke(this, EventArgs.Empty);
 
-        AppServices.Default.Settings.SaveTheme(theme);
+        if (persist)
+        {
+            services.Settings.SaveTheme(theme);
+        }
     }
 
     /// <summary>
