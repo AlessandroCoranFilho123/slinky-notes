@@ -429,6 +429,51 @@ public sealed class MainWindowTests : AvaloniaUiTest
         WaitFor(() => !window.DialogHost.IsOpen);
     }
 
+    [AvaloniaFact]
+    public void Startup_RecoverySnapshot_OpensDialogAndRestoreConsumesIt()
+    {
+        // Snapshot de processo morto: o startup oferece a restauração e o botão
+        // "Restaurar" deve consumir o snapshot (F-04) e abrir a aba com o texto.
+        var recoveryDir = Services.Recovery.RecoveryDirectory;
+        Directory.CreateDirectory(recoveryDir);
+        var id = Guid.NewGuid();
+        var snapshotFile = Path.Combine(recoveryDir, $"{id}.json");
+        File.WriteAllText(snapshotFile,
+            System.Text.Json.JsonSerializer.Serialize(new RecoverySnapshot
+            {
+                OwnerProcessId = 999999,
+                Text = "texto recuperado",
+                SavedAt = DateTime.Now,
+            }));
+
+        var window = new MainWindow(Services);
+        window.Show();
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+
+        var card = Assert.IsType<MessageDialog>(window.DialogHost.CurrentCard);
+        Assert.Equal("Notas não salvas encontradas", card.TitleText.Text);
+
+        card.PrimaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Restaurar
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen);
+        WaitFor(() => window.IsStartupCompleted);
+
+        Assert.Equal("texto recuperado", window.ActivePage!.NoteEditor.Text);
+        Assert.False(File.Exists(snapshotFile), "Restaurar consome o snapshot");
+
+        // A nota restaurada nasce suja: descartar a aba antes de fechar a janela,
+        // senão a confirmação de fechamento deixa um diálogo vivo e vaza a guarda
+        // estática do DialogCoordinator para o teste seguinte.
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+        ((MessageDialog)window.DialogHost.CurrentCard).OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen);
+        window.Close();
+    }
+
     // ----- In-window dialogs (ContentDialog parity) --------------------------
 
     private void ClickTabCloseButton(MainWindow window)

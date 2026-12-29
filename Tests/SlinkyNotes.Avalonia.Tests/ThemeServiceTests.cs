@@ -219,6 +219,77 @@ public sealed class ThemeServiceTests : IDisposable
         Assert.True(SystemAccent.ContrastRatio(light, Colors.Black) > 4.5);
     }
 
+    // Restored after the 1d3f3d7 weakening (audit P1): the accent source moved
+    // from the system accent to the theme palette, and these exact assertions
+    // were dropped without replacement. They pin the WCAG AA floor and the
+    // dialog chrome colors that the dialogs' stable brushes must keep.
+
+    [AvaloniaFact]
+    public void AccentButton_ForegroundKeepsAAContrast_InEveryTheme()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            foreach (AppTheme theme in Enum.GetValues<AppTheme>())
+            {
+                service.Apply(theme);
+                var ratio = ContrastCalculator.ContrastRatio(
+                    (service.AccentButtonFill.Color.R, service.AccentButtonFill.Color.G, service.AccentButtonFill.Color.B),
+                    (service.AccentButtonForeground.Color.R, service.AccentButtonForeground.Color.G, service.AccentButtonForeground.Color.B));
+                Assert.True(ratio >= 4.5, $"{theme}: contrast {ratio:F2}:1 (needs >= 4.5:1)");
+            }
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
+    [AvaloniaFact]
+    public void DialogBrushes_FollowSystemGroups_NotTheAppPalette()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            service.Apply(AppTheme.DarkDefault);
+            Assert.Equal(ToColor((0x20, 0x20, 0x20)), service.DialogCard.Color);
+            Assert.Equal(Colors.White, service.DialogForeground.Color);
+            Assert.Equal(13, service.DialogContentOverlay.Color.A);
+            Assert.Equal(77, service.DialogSmoke.Color.A);
+            Assert.Equal(102, service.DialogBorder.Color.A);
+
+            service.Apply(AppTheme.LightDefault);
+            Assert.Equal(ToColor((0xF3, 0xF3, 0xF3)), service.DialogCard.Color);
+            Assert.Equal(Color.FromArgb(228, 0, 0, 0), service.DialogForeground.Color);
+            Assert.Equal(255, service.DialogContentOverlay.Color.A);
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
+    [AvaloniaFact]
+    public void AccentButton_FillDiffersBetweenLightAndDarkGroups()
+    {
+        var service = ThemeService.Instance;
+
+        try
+        {
+            service.Apply(AppTheme.DarkDefault);
+            var dark = service.AccentButtonFill.Color;
+            service.Apply(AppTheme.LightDefault);
+            var light = service.AccentButtonFill.Color;
+            Assert.NotEqual(dark, light);
+        }
+        finally
+        {
+            service.Apply(original);
+        }
+    }
+
     private static void Pump()
     {
         for (var i = 0; i < 5; i++)
