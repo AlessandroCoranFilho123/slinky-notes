@@ -291,8 +291,14 @@ public sealed class MainWindowTests : AvaloniaUiTest
         var window = ShowMainWindow();
 
         Open(window, path);
+        var filePage = window.ActivePage;
+
+        // Sai da aba do arquivo antes do segundo Open: o reabrir tem que focar a
+        // aba existente, não criar cópia nem deixar a seleção onde estava.
+        Click(Pills(window).Single(p => ((NoteDocument)p.Tag!).FilePath is null));
         Open(window, path);
 
+        Assert.Same(filePage, window.ActivePage);
         Assert.Equal(2, window.OpenTabCount); // blank tab + file tab
         Assert.Equal(1, Pills(window).Count(p => ((NoteDocument)p.Tag!).FilePath == path));
         Assert.Equal("reabrir.txt - Slinky Notes", window.Title);

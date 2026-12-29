@@ -33,6 +33,9 @@ namespace SlinkyNotes.UITests
             {
                 if (!_initialized)
                 {
+                    // O bootstrap do WindowsAppRuntime roda no ModuleInitializer do
+                    // pacote (define MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_BOOTSTRAP
+                    // no csproj); aqui só aguardamos o Application.Start.
                     var started = new ManualResetEvent(false);
                     TestApp.SetStartedEvent(started);
 
@@ -65,5 +68,6 @@ namespace SlinkyNotes.UITests
         {
             GC.SuppressFinalize(this);
         }
+
     }
 }

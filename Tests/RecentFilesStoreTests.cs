@@ -63,6 +63,30 @@ public sealed class RecentFilesStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Add_MoreThanTenDistinctFiles_KeepsOnlyTheTenMostRecent()
+    {
+        // O cap do PRÓPRIO store (RecentFilesStore.AddAsync), não só o da política:
+        // o mutante MaxEntries 10→20 sobrevivia com apenas 10 entradas distintas.
+        var files = Enumerable.Range(1, 12)
+            .Select(index => Path.Combine(directory, $"m-{index}.txt"))
+            .ToList();
+        foreach (var file in files)
+        {
+            await File.WriteAllTextAsync(file, "x");
+        }
+
+        foreach (var file in files)
+        {
+            await store.AddAsync(file);
+        }
+
+        var entries = await store.LoadAsync();
+
+        Assert.Equal(10, entries.Count);
+        Assert.Equal(files.TakeLast(10).AsEnumerable().Reverse(), entries.Select(entry => entry.Path));
+    }
+
+    [Fact]
     public async Task Add_BlankPath_IsIgnored()
     {
         await store.AddAsync("   ");

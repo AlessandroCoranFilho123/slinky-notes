@@ -10,6 +10,14 @@
     <IsTestProject>true</IsTestProject>
     <!-- WinUI Application é singleton por processo: desabilita paralelismo entre classes de teste -->
     <DisableTestParallelization>true</DisableTestParallelization>
+    <!--
+      Testhost não empacotado: sem o bootstrap do WindowsAppRuntime, a ativação
+      WinRT (e o próprio auto-initializer do pacote, que roda antes de qualquer
+      código do teste) falha com REGDB_E_CLASSNOTREG. O define faz o
+      ModuleInitializer do pacote chamar Bootstrap primeiro e só depois
+      DeploymentManager/UndockedRegFreeWinRT.
+    -->
+    <DefineConstants>$(DefineConstants);MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_BOOTSTRAP</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

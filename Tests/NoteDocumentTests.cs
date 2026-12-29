@@ -148,6 +148,22 @@ public sealed class NoteDocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveToPath_WhenTheFolderCannotBeWritten_ReportsLastErrorInsteadOfThrowing()
+    {
+        // Pasta que na verdade é um arquivo: nem o temporário nem a escrita direta
+        // conseguem criar o alvo. O contrato é reportar LastError (a UI mostra o
+        // diálogo), nunca lançar para dentro de um handler async void.
+        var blocker = Path.Combine(directory, "bloco.txt");
+        await File.WriteAllTextAsync(blocker, "x");
+
+        var note = new NoteDocument(new AppServices(directory));
+        note.Text = "conteúdo";
+
+        Assert.False(await note.SaveToPathAsync(Path.Combine(blocker, "x.txt")));
+        Assert.NotNull(note.LastError);
+    }
+
+    [Fact]
     public async Task Delete_RemovesTheFileAndClearsDirty()
     {
         var path = Path_("excluir.txt");
