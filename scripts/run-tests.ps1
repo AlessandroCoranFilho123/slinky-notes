@@ -1,8 +1,8 @@
-# Roda todas as suítes automatizáveis em um comando só (lacuna 7 da auditoria de
-# testes). UITests WinUI foram aposentadas em 28/12/2026 (.test-audit/decisoes.md):
-# o testhost não empacotado não ativa a projeção WinRT; a cobertura equivalente
-# vive em IntegrationTests (WinRT real), no espelho Avalonia headless e nos E2E
-# manuais de Tests/automation/*.ps1.
+# Roda todas as suites automatizaveis em um comando so (lacuna 7 da auditoria de
+# testes): Windows roda 3 suites (Core, UI headless Avalonia, IntegrationTests
+# WinRT); Linux roda 2 com -SkipIntegration. UITests WinUI foram aposentadas em
+# 28/12/2026 (.test-audit/decisoes.md) e os E2E UIA de Tests/automation/*.ps1
+# sao legado WinUI (sem alvo desde a desinstalacao do MSIX em 29/12/2026).
 param(
     [switch]$SkipIntegration
 )
@@ -20,7 +20,7 @@ if (-not $SkipIntegration) {
 
 foreach ($suite in $suites) {
     Write-Host "== $suite"
-    dotnet test $suite -c Release --nologo -v q
+    dotnet test $suite -c Release --nologo --logger "console;verbosity=minimal"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "FALHOU: $suite"
         exit $LASTEXITCODE
