@@ -1,5 +1,11 @@
 # Skill: memory-leak-harness
 
+> **Escopo (29/12/2026):** harness do app WinUI 3 legado (pacote MSIX
+> desinstalado; `NotePage.ReleaseForClose`/`Note.StopAutosave` existem em
+> `SlinkyNotes/`). O app atual `SlinkyNotes.Avalonia/` não foi medido com este
+> harness; para regressões do Avalonia, portar o harness para o exe não
+> empacotado antes de reutilizar os números abaixo.
+
 Harness de ciclos abrir/fechar aba para medir retenção de memória do Slinky Notes e validar critério de aceitação de leak.
 
 ## Quando usar

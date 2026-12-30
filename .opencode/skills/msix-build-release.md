@@ -1,6 +1,12 @@
 # Skill: msix-build-release
 
-Receita de build, assinatura e instalação de pacotes MSIX do Slinky Notes, seguida pela CI e usada localmente para validar releases.
+> **Escopo (29/12/2026):** legado WinUI 3. Desde 29/12 o produto é o app
+> Avalonia (pacotes zip/tar.gz/`.deb` via `scripts/build-windows-package.ps1` e
+> `scripts/build-linux-package.sh`) e o CI/release não gera mais MSIX. Esta
+> receita só vale para gerar o pacote WinUI manualmente (`SlinkyNotes/` continua
+> no repositório).
+
+Receita de build, assinatura e instalação de pacotes MSIX do Slinky Notes, seguida pela CI até 29/12/2026 e usada localmente para validar releases WinUI.
 
 ## Quando usar
 
@@ -44,8 +50,8 @@ Get-AppxPackage -Name '46cebc95-b2f1-4e6a-819f-0227204d1c62' | Select-Object Nam
 
 ## CI
 
-- `.github/workflows/tests.yml` — testes, builds x86/x64/ARM64, MSIX x64 assinado com cert efêmero, smoke de instalação, build trimmed diagnóstico.
-- `.github/workflows/release.yml` — packages assinados por arquitetura (cert efêmero `CN=SlinkyNotes Release`) publicados como release com `SlinkyNotes-Release.cer` e `Install-SlinkyNotes.ps1`.
+- `.github/workflows/tests.yml` — desde 29/12/2026 roda só as suítes e empacota o app Avalonia (Windows zip, Linux tar.gz/`.deb`); não há mais jobs de MSIX, arquiteturas x86/ARM64, instalação ou trimming diagnóstico.
+- `.github/workflows/release.yml` — desde 29/12/2026 publica apenas os pacotes Avalonia (`win-x64`, `linux-x64`); não gera certificado efêmero nem MSIXbundle. O histórico WinUI está em `docs/AVALONIA.MD`.
 
 ## Exemplo de erro de build (não ignorar)
 
@@ -60,4 +66,4 @@ Estes dois são benignos. Qualquer erro diferente (ex.: XamlCompiler falhou) exi
 - MSIX gerado com 0 erros (avisos benignos aceitáveis).
 - Pacote instalado e `Get-AppxPackage` mostra a versão correta.
 - App inicia normalmente (`Start-Process shell:AppsFolder\...!App` abre a janela).
-- `window-snap.ps1` passa (regressão de Aero Snap).
+- `window-snap.ps1` passa (regressão de Aero Snap; requer pacote WinUI instalado).

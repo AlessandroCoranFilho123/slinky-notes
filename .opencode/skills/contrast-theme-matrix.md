@@ -1,5 +1,10 @@
 # Skill: contrast-theme-matrix
 
+> **Escopo (29/12/2026):** legado WinUI 3 (pacote MSIX desinstalado). Para o app
+> Avalonia atual, trocas de tema são cobertas por testes headless de contraste e
+> de `ThemeService`; os scripts `Tests/automation/tab-hover.ps1` exigem o pacote
+> WinUI instalado.
+
 Validação da matriz 5×5 de transições de tema do Slinky Notes (claro/escuro × 5 temas) e detecção de resíduo de paleta anterior.
 
 ## Quando usar

@@ -8,26 +8,26 @@ Uma skill de terceiros só entra para o Slinky Notes se atender TODOS:
 
 | Critério | Pergunta |
 |---|---|
-| Relevância | Resolve uma dor real deste projeto (UI WinUI 3, MSIX, tema, memória, associação de arquivos)? |
+| Relevância | Resolve uma dor real deste projeto (UI Avalonia, tema, memória, associação de arquivos, empacotamento Windows/Linux)? |
 | Não sobreposição | Não duplica funcionalidade já coberta pelas skills locais em `.opencode/skills/`? |
 | Ação concreta | Tem comandos, scripts ou verificações copiáveis, não apenas teoria? |
-| Manutenível | Pode ser atualizada quando versões mudam (WinAppSDK, .NET, Windows)? |
+| Manutenível | Pode ser atualizada quando versões mudam (Avalonia, .NET, Windows/Linux)? |
 
 ## Skills de terceiros recomendadas (para procurar no catálogo do OpenCode)
 
 | Área | Nome sugerido | Dor que resolveria | Status |
 |---|---|---|---|
-| CI/CD | `github-actions-dotnet` | Otimizar `tests.yml` e `release.yml` (cache NuGet, matriz, upload MSIX) | Não verificada |
-| Trimming | `dotnet-trimming-analyzer` | Analisar impacto de trim em apps WinUI/reflection | Não verificada |
-| Tema | `winui-theme-auditor` | Varredura automática de `{ThemeResource}` órfãos após troca de tema | Não verificada |
-| Certificado | `msix-certificate-manager` | Gerenciar cert dev local vs CI efêmero, stores de máquina | Não verificada |
-| Linter | `wpf-winui-migration-linter` | Detectar APIs WPF/WinForms usadas acidentalmente em WinUI | Não verificada |
+| CI/CD | `github-actions-dotnet` | Otimizar `tests.yml` e `release.yml` (cache NuGet, matriz Windows/Linux, upload de artefatos) | Não verificada |
+| Testes | `dotnet-mutation-testing` | Automatizar mutation testing (Stryker.NET) na CI | Não verificada |
+| Tema | `avalonia-theme-auditor` | Varredura de recursos/estilos do Avalonia entre temas | Não verificada |
+| Empacotamento | `linux-deb-packaging` | Revisar `install.sh`, `.desktop` e pacote `.deb` | Não verificada |
 
 ## Não recomendado para este projeto
 
 - Skills de IA/ML (Copilot, codegen de LLM): o app é um editor de texto leve sem IA.
-- Skills de frontend web (React, Vue, Tailwind): o app é WinUI 3/XAML, não web.
-- Skills de mobile (MAUI, Xamarin): escopo diferente (desktop Windows).
+- Skills de frontend web (React, Vue, Tailwind): o app é desktop Avalonia/XAML, não web.
+- Skills de mobile (MAUI, Xamarin): escopo diferente (desktop Windows/Linux).
+- Skills específicas do WinUI 3/MSIX: o WinUI é legado (fora do CI/release desde 29/12/2026).
 
 ## Como adotar uma skill de terceiros
 

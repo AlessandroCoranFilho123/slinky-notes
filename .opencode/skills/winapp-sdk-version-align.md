@@ -1,5 +1,9 @@
 # Skill: winapp-sdk-version-align
 
+> **Escopo (29/12/2026):** legado WinUI 3 (`SlinkyNotes/SlinkyNotes.csproj`). O
+> app atual é o Avalonia (`SlinkyNotes.Avalonia/`) e não usa Windows App SDK; a
+> regra vale se o projeto WinUI voltar a ser compilado/publicado.
+
 Controla que os pacotes granulares do Windows App SDK (WinUI, Runtime, DWrite, Foundation) fiquem na mesma linha de versão, evitando bumps isolados que quebram a CI.
 
 ## Quando usar

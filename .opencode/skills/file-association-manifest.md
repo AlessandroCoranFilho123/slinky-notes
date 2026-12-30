@@ -1,5 +1,10 @@
 # Skill: file-association-manifest
 
+> **Escopo (29/12/2026):** legado WinUI 3. O app Avalonia é exe não empacotado e
+> a associação de arquivos no Windows/Linux depende de instalador/registro
+> (itens 1, 2 e 5 de `docs/PENDENCIAS.MD`); este documento cobre apenas o
+> `Package.appxmanifest` do WinUI legado.
+
 Gerencia associação de tipos de arquivo no manifesto MSIX do Slinky Notes e documenta limitações impostas pelo Windows.
 
 ## Quando usar

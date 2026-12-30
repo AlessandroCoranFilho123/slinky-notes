@@ -6,9 +6,9 @@ Documenta as 4 skills globais do ambiente OpenCode que são úteis para trabalha
 
 **Propósito:** gerenciar sessões, worktrees, modelos e configuração do próprio OpenCode.  
 **Quando usar no Slinky Notes:**
-- Criar worktree para testar uma versão antiga do WindowsAppSDK sem tocar no branch master:
-  `tools.opencode.worktree_create({ name: "test-winappsdk-1-8-1" })`
-- Criar sessão isolada para rodar build MSIX enquanto continua desenvolvendo no branch principal.
+- Criar worktree para testar uma mudança arriscada sem tocar no branch master:
+  `tools.opencode.worktree_create({ name: "test-mudanca" })`
+- Criar sessão isolada para rodar build/publish (Windows ou Linux) enquanto continua desenvolvendo no branch principal.
 - Trocar de modelo se precisar de contexto maior para ler docs longos.
 
 **Pré-requisito:** OpenCode instalado e autenticado.
@@ -17,8 +17,8 @@ Documenta as 4 skills globais do ambiente OpenCode que são úteis para trabalha
 
 **Propósito:** abrir issues e reportar bugs no GitHub com diagnósticos padrão.  
 **Quando usar no Slinky Notes:**
-- Reportar limitações do Windows que não dependem do app (ex.: `.bat`/`.cmd` rejeitados pelo MakeAppx, verbo **Editar** preso no Notepad, `UserChoice` não automatizável).
-- Reportar bugs do WindowsAppSDK encontrados durante testes (ex.: regressão de Aero Snap).
+- Reportar limitações do Windows que não dependem do app (ex.: verbo **Editar** preso no Notepad, `UserChoice` não automatizável).
+- Reportar bug do app ou do ambiente com diagnóstico reproduzível (ex.: falha de build/teste na CI).
 
 **Comando:** `gh issue create --repo AlessandroCoranFilho123/slinky-notes --title "<título>" --body "<corpo>"`  
 **Token exigido:** escopo `repo` (a credencial git local não tem — tentativa de 29/10 falhou com 404).
@@ -27,9 +27,9 @@ Documenta as 4 skills globais do ambiente OpenCode que são úteis para trabalha
 
 **Propósito:** abrir e ler páginas web no navegador in-app do OpenCode.  
 **Quando usar no Slinky Notes:**
-- Consultar release notes do WindowsAppSDK: `https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-notes/windows-app-sdk-1-8`
-- Consultar issues do microsoft/microsoft-ui-xaml (ex.: #10374, #10427).
-- Consultar nuget.org para versões dos pacotes granulares.
+- Consultar documentação e release notes do Avalonia: `https://docs.avaloniaui.net/`
+- Consultar o repositório do Avalonia para issues: `https://github.com/AvaloniaUI/Avalonia/issues`
+- Consultar nuget.org para versões dos pacotes (`Avalonia`, xUnit). Para o WinUI legado, release notes do Windows App SDK 1.8 e issues do microsoft-ui-xaml continuam válidos.
 
 **Comando:** `browser.tabs.open({ url: "https://..." })`
 

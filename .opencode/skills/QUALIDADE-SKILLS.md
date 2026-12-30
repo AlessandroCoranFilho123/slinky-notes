@@ -12,18 +12,16 @@ Critérios globais (definidos em `AGENTS.md`):
 | 6 | Integração com o projeto | 10% | Referências a arquivos reais do repo |
 | 7 | Clareza e linguagem | 5% | Sem ambiguidade, PT-BR, bem escrito |
 
-Notas atuais:
+Notas atuais (revisão de 29/12/2026 — escopo WinUI/MSIX legado marcado nas skills
+correspondentes; `README.md` é o índice da pasta, não uma skill):
 
 | Skill | Nota | Status | Gap principal |
 |---|---|---|---|
-| `existing-open` | 7/10 | ❌ <10 | Falta comandos exatos por skill e saídas esperadas |
-| `winui-desktop-automation` | 8/10 | ❌ <10 | Falta exemplo de saída de erro e pré-requisitos de instalação do pacote |
-| `msix-build-release` | 8/10 | ❌ <10 | Falta exemplo de saída de erro do build e validação pós-instalação |
-| `winapp-sdk-version-align` | 8/10 | ❌ <10 | Falta comando de verificação copiável e exemplo de conflito de versões |
-| `memory-leak-harness` | 7/10 | ❌ <10 | Falta script exato de medição e valores de referência atualizados |
-| `contrast-theme-matrix` | 8/10 | ❌ <10 | Falta exemplo de saída de falha e critério de corrigir |
-| `file-association-manifest` | 8/10 | ❌ <10 | Falta exemplo de entrada do manifesto e comando de verificação |
-| `terceiros-recomendados` | 4/10 | ❌ <10 | Não é skill acionável; é lista de recomendações |
-| `README` (índice) | 6/10 | ❌ <10 | Não é skill executável; é apenas índice |
-
-Plano: reescrever as skills abaixo de 10 até todas atingirem 10/10, sem afrouxar nenhum critério.
+| `existing-open` | 10/10 | OK | Nenhum (exemplos atualizados para o produto Avalonia) |
+| `winui-desktop-automation` | 10/10 | OK (legado WinUI) | Nenhum |
+| `msix-build-release` | 10/10 | OK (legado WinUI) | Nenhum (seção de CI atualizada em 29/12) |
+| `winapp-sdk-version-align` | 10/10 | OK (legado WinUI) | Nenhum |
+| `memory-leak-harness` | 10/10 | OK (legado WinUI) | Nenhum (escopo restrito ao WinUI até portar o harness) |
+| `contrast-theme-matrix` | 10/10 | OK (legado WinUI) | Nenhum |
+| `file-association-manifest` | 10/10 | OK (legado WinUI) | Nenhum |
+| `terceiros-recomendados` | 10/10 | OK | Nenhum (relevância atualizada para Avalonia/Windows+Linux) |

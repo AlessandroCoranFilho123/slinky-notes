@@ -7,12 +7,12 @@ Skills criadas e mantidas para este repositório. São arquivos locais em `.open
 | Skill | Arquivo | Para que serve | Nota (0–10) |
 |---|---|---|---|
 | `existing-open` | `existing-open.md` | Documenta as 4 skills globais do OpenCode que se aplicam ao Slinky Notes (`opencode`, `report`, `browser`, `browse:browse`). | 10 |
-| `winui-desktop-automation` | `winui-desktop-automation.md` | Automação de desktop real (arrasto, Aero Snap, foco, hover) contra o pacote instalado. Regras do WinUI 3, estrutura padrão, saídas de sucesso e erro. | 10 |
-| `msix-build-release` | `msix-build-release.md` | Receita de build, assinatura e instalação de MSIX; armadilhas do XamlCompiler; versão; verificação pós-instalação. | 10 |
-| `winapp-sdk-version-align` | `winapp-sdk-version-align.md` | Impede bumps isolados/desalinhados dos pacotes granulares do WindowsAppSDK; versões atuais; comando de verificação. | 10 |
-| `memory-leak-harness` | `memory-leak-harness.md` | Harness de ciclos abrir/fechar aba para validar critério de aceitação de leak de memória (≤ 2 MB residual, platô não linear). | 10 |
-| `contrast-theme-matrix` | `contrast-theme-matrix.md` | Matriz 5×5 de transições de tema; detecção de resíduo de paleta e azul-sistema; regras de automação WinUI 3. | 10 |
-| `file-association-manifest` | `file-association-manifest.md` | Gerencia `uap:FileType` no manifesto MSIX e limitações do Windows (`.bat`/`.cmd`, verbo Editar, `UserChoice`). | 10 |
+| `winui-desktop-automation` | `winui-desktop-automation.md` | Legado WinUI 3: automação de desktop real (arrasto, Aero Snap, foco, hover) contra o pacote MSIX instalado. Regras do WinUI 3, estrutura padrão, saídas de sucesso e erro. | 10 |
+| `msix-build-release` | `msix-build-release.md` | Legado WinUI 3: receita de build, assinatura e instalação de MSIX; armadilhas do XamlCompiler; versão; verificação pós-instalação. | 10 |
+| `winapp-sdk-version-align` | `winapp-sdk-version-align.md` | Legado WinUI 3: impede bumps isolados/desalinhados dos pacotes granulares do WindowsAppSDK; versões atuais; comando de verificação. | 10 |
+| `memory-leak-harness` | `memory-leak-harness.md` | Legado WinUI 3: harness de ciclos abrir/fechar aba para validar critério de aceitação de leak de memória (≤ 2 MB residual, platô não linear). | 10 |
+| `contrast-theme-matrix` | `contrast-theme-matrix.md` | Legado WinUI 3: matriz 5×5 de transições de tema; detecção de resíduo de paleta e azul-sistema; regras de automação WinUI 3. | 10 |
+| `file-association-manifest` | `file-association-manifest.md` | Legado WinUI 3: gerencia `uap:FileType` no manifesto MSIX e limitações do Windows (`.bat`/`.cmd`, verbo Editar, `UserChoice`). | 10 |
 | `terceiros-recomendados` | `terceiros-recomendados.md` | Guia de decisão para avaliar e adotar skills de terceiros do catálogo OpenCode. | 10 |
 | `QUALIDADE-SKILLS` | `QUALIDADE-SKILLS.md` | Avaliação de qualidade de todas as skills com base nos critérios globais (0–10). | 10 |
 

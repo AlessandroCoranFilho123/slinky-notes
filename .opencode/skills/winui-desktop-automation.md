@@ -1,5 +1,11 @@
 # Skill: winui-desktop-automation
 
+> **Escopo (29/12/2026):** legado WinUI 3. O produto atual é o app Avalonia
+> (`SlinkyNotes.Avalonia/`), coberto por testes headless; o pacote MSIX
+> (`46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj`) foi desinstalado e não
+> é mais publicado. Esta skill só se aplica se o pacote WinUI for gerado e
+> instalado manualmente.
+
 Automação de desktop real para regressão de UI do Slinky Notes (WinUI 3 / WindowsAppSDK). Roda contra o pacote de desenvolvimento instalado (`46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj`).
 
 ## Quando usar
