@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Slinky Notes: um editor de texto simples, rápido e nativo para Windows.">
+    <meta name="description" content="Slinky Notes: um editor de texto simples, rápido e leve para Windows e Linux.">
     <link rel="canonical" href="https://slinky-notes-site.vercel.app/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Slinky Notes">
-    <meta property="og:description" content="Um editor de texto leve, nativo e direto ao ponto para Windows.">
+    <meta property="og:description" content="Um editor de texto leve, direto ao ponto, para Windows e Linux.">
     <meta property="og:url" content="https://slinky-notes-site.vercel.app/">
     <meta property="og:image" content="https://slinky-notes-site.vercel.app/assets/social-preview.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Slinky Notes">
-    <meta name="twitter:description" content="Um editor de texto leve, nativo e direto ao ponto para Windows.">
+    <meta name="twitter:description" content="Um editor de texto leve, direto ao ponto, para Windows e Linux.">
     <meta name="twitter:image" content="https://slinky-notes-site.vercel.app/assets/social-preview.png">
     <title>Slinky Notes — texto sem distrações</title>
     <link rel="icon" href="assets/logo.png" type="image/png">
@@ -43,12 +43,12 @@
       <section class="hero section-shell">
         <div class="hero-copy">
           <h1>Escreva sem distrações.</h1>
-          <p class="hero-text">Um editor de texto leve, nativo e direto ao ponto, com abas, temas confortáveis e a simplicidade do Bloco de Notas clássico.</p>
+          <p class="hero-text">Um editor de texto leve e direto ao ponto, com abas, temas confortáveis e a simplicidade do Bloco de Notas clássico.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest" target="_blank" rel="noopener noreferrer">Abrir downloads</a>
             <a class="button button-quiet" href="https://github.com/AlessandroCoranFilho123/slinky-notes#readme" target="_blank" rel="noopener noreferrer">Ver documentação</a>
           </div>
-          <p class="microcopy">Windows 10 1809+, código aberto, MIT</p>
+          <p class="microcopy">Windows e Linux, código aberto, MIT</p>
         </div>
         <div class="editor-window" aria-label="Prévia visual do editor Slinky Notes">
           <div class="window-topbar">
@@ -87,7 +87,7 @@
             </article>
             <article class="feature-item">
               <h3>Rápido no uso diário</h3>
-              <p>Nativo em WinUI 3, abre rápido e mantém a edição simples, previsível e responsiva.</p>
+              <p>Feito em Avalonia UI, abre rápido e mantém a edição simples, previsível e responsiva.</p>
               <div class="speed-line"><span></span><span></span><span></span><span></span><span></span></div>
             </article>
           </div>
@@ -113,41 +113,41 @@
         <div class="section-intro">
           <h2>Stack transparente.</h2>
         </div>
-        <p class="section-copy">O Slinky Notes é construído só com ferramentas nativas do ecossistema .NET, nada de Electron ou dependências pesadas, com código aberto do instalador à esteira de release.</p>
+        <p class="section-copy">O Slinky Notes é construído só com ferramentas do ecossistema .NET, nada de Electron ou dependências pesadas, com código aberto do código à esteira de release.</p>
         <div class="stack-grid">
           <article class="stack-item">
             <h3>C# / .NET 10</h3>
-            <p>Linguagem e runtime mais atuais, com tipagem estrita e build rápido.</p>
-            <span class="stack-tag">net10.0-windows</span>
+            <p>Linguagem e runtime atuais, com tipagem estrita e build rápido.</p>
+            <span class="stack-tag">net10.0</span>
           </article>
           <article class="stack-item">
-            <h3>WinUI 3</h3>
-            <p>Interface Fluent nativa do Windows, sem camada web embutida.</p>
-            <span class="stack-tag">XAML, Fluent</span>
+            <h3>Avalonia UI</h3>
+            <p>Interface fluida multiplataforma com um único código para Windows e Linux, sem camada web embutida.</p>
+            <span class="stack-tag">12.2.2</span>
           </article>
           <article class="stack-item">
-            <h3>Windows App SDK</h3>
-            <p>Referências granulares (sem AI/Widgets) para um pacote enxuto.</p>
-            <span class="stack-tag">1.8.x</span>
+            <h3>Impressão nativa</h3>
+            <p>Windows via PrintDlgEx e GDI; Linux via CUPS (lp/lpr), com paginação compartilhada.</p>
+            <span class="stack-tag">Windows e Linux</span>
           </article>
           <article class="stack-item">
-            <h3>MSIX</h3>
-            <p>Distribuição assinada e self-contained, instalável fora da Store.</p>
-            <span class="stack-tag">x86, x64 e ARM64</span>
+            <h3>Pacotes</h3>
+            <p>Zip self-contained no Windows; tar.gz com install.sh e .deb no Linux.</p>
+            <span class="stack-tag">x64</span>
           </article>
           <article class="stack-item">
             <h3>xUnit</h3>
-            <p>Testes headless, de integração e de UI cobrindo persistência, temas e acessibilidade.</p>
+            <p>Testes de núcleo, headless de UI e de integração cobrindo persistência, temas e acessibilidade.</p>
             <span class="stack-tag">testes automatizados</span>
           </article>
           <article class="stack-item">
             <h3>GitHub Actions</h3>
-            <p>CI que builda, testa e publica releases assinadas por arquitetura.</p>
+            <p>CI que testa no Windows e no Linux, empacota as duas plataformas e publica as releases.</p>
             <span class="stack-tag">yml</span>
           </article>
           <article class="stack-item">
             <h3>PowerShell</h3>
-            <p>Scripts de instalação, certificado local e automação de smoke tests.</p>
+            <p>Scripts de build, empacotamento e execução das suítes de teste.</p>
             <span class="stack-tag">ps1</span>
           </article>
           <article class="stack-item">
@@ -162,7 +162,7 @@
       <section id="download" class="download-section section-shell">
         <div class="download-card">
           <div><h2>Abra uma nota e comece.</h2></div>
-          <div class="download-actions"><a class="button button-primary" href="https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest" target="_blank" rel="noopener noreferrer">Baixar para Windows</a><p>Na release, baixe o pacote, o certificado e <strong>Install-SlinkyNotes.ps1</strong> para instalar com confiança correta.</p></div>
+          <div class="download-actions"><a class="button button-primary" href="https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest" target="_blank" rel="noopener noreferrer">Baixar para Windows e Linux</a><p>Na release, baixe o <strong>.zip</strong> no Windows ou o <strong>.tar.gz</strong>/<strong>.deb</strong> no Linux.</p></div>
         </div>
       </section>
     </main>
