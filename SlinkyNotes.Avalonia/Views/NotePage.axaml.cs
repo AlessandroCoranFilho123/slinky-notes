@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
@@ -20,6 +21,14 @@ public sealed partial class NotePage : UserControl
     private const double DefaultFontSize = 14;
     private const double MinFontSize = 10;
     private const double MaxFontSize = 40;
+
+    // A UI é pt-BR (rótulos fixos); a contagem não pode variar com a cultura do
+    // sistema/runner (en-US mostrava "2,000,001 caracteres").
+    private static readonly NumberFormatInfo CharacterCountFormat = new()
+    {
+        NumberGroupSeparator = ".",
+        NumberDecimalDigits = 0,
+    };
 
     private readonly NoteDocument noteModel;
     private bool suppressEditorChange;
@@ -163,7 +172,7 @@ public sealed partial class NotePage : UserControl
         var encoding = TextFileCodec.EncodingLabel(noteModel.EncodingKind);
         var eol = TextFileCodec.LineEndingLabel(noteModel.LineEnding);
         var texto = EditorText;
-        var caracteres = texto.Length.ToString("N0");
+        var caracteres = texto.Length.ToString("N0", CharacterCountFormat);
 
         if (noteModel.Text.Length > 2_000_000)
         {
