@@ -454,6 +454,7 @@ legado WinUI (`INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`), `desempenho/`, `auditorias/`
 | [`docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD`](docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD) | Fase 4 do TODO: fuzz headless 252 casos + fuzz E2E 11 cenários |
 | [`docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD`](docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD) | Fase 6 do TODO: validação pós-otimização, sem regressão de desempenho |
 | [`docs/desempenho/LATENCIA-ABA-2026-12-18.MD`](docs/desempenho/LATENCIA-ABA-2026-12-18.MD) | Criação de aba: transições do strip removidas e latência medida (UIA, seleção lógica, quadros) |
+| [`docs/desempenho/DESEMPENHO-AVALONIA-2026-12-30.MD`](docs/desempenho/DESEMPENHO-AVALONIA-2026-12-30.MD) | App Avalonia: cold start (~913 ms até a janela), timing por operação (microbenchmarks do núcleo) e otimizações P0–P3 (digitação O(n)/tecla é o P0) |
 | [`docs/TODO.MD`](docs/TODO.MD) | Itens abertos da auditoria de otimizações (heap com depurador, observabilidade, mutation testing) |
 | [`docs/auditorias/QA-2026-10-30.MD`](docs/auditorias/QA-2026-10-30.MD) | QA profundo: codificações, arquivos grandes (limites), stress, integridade de dados, segurança |
 | [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |

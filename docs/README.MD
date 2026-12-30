@@ -27,6 +27,7 @@ no [`AGENTS.md`](../AGENTS.md) (seção "Documentação de referência").
 | [`TESTES-AVANCADOS-2026-12-12.MD`](desempenho/TESTES-AVANCADOS-2026-12-12.MD) | Fase 4 do TODO: fuzz headless 252 casos + fuzz E2E 11 cenários |
 | [`VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD`](desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD) | Fase 6 do TODO: validação pós-otimização, sem regressão de desempenho |
 | [`LATENCIA-ABA-2026-12-18.MD`](desempenho/LATENCIA-ABA-2026-12-18.MD) | Criação de aba: transições do strip removidas e latência medida (UIA, seleção lógica, quadros) |
+| [`DESEMPENHO-AVALONIA-2026-12-30.MD`](desempenho/DESEMPENHO-AVALONIA-2026-12-30.MD) | App Avalonia: cold start (~913 ms até a janela), timing por operação (microbenchmarks do núcleo) e otimizações P0–P3 (digitação O(n)/tecla é o P0) |
 
 ## `auditorias/` — auditorias e QA
 
