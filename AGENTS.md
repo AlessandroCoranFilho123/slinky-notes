@@ -66,8 +66,11 @@ autorização explícita).
   Windows, 2 com `-SkipIntegration`; é o comando único de teste do CI),
   `build-windows-package.ps1` (publish self-contained + zip do Avalonia) e
   `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb`
-  se houver `dpkg-deb`). Legado WinUI (fora do CI/produto): `Prepare-DevelopmentCertificate.ps1`,
-  `Install-SlinkyNotes.ps1`, `Remove-StaleSlinkyNotesOpenWith.ps1`.
+  se houver `dpkg-deb`) e `install-file-associations.ps1` (registro reversível, em
+  HKCU, da associação de `.txt`: ícone do Slinky, ProgId `SlinkyNotes.txt`, menu
+  “Novo” e recomendação em “Abrir com”; `-Uninstall` reverte). Legado WinUI (fora do
+  CI/produto): `Prepare-DevelopmentCertificate.ps1`, `Install-SlinkyNotes.ps1`,
+  `Remove-StaleSlinkyNotesOpenWith.ps1`.
 - `instalar-slinkynotes.bat` — legado WinUI: cert + build assinado self-contained +
   registro do cert nas stores de máquina (UAC) + `Add-AppxPackage`.
 - `.github/workflows/tests.yml` — CI: job `test` (windows-latest) roda as 3 suítes
@@ -87,9 +90,14 @@ autorização explícita).
   **“Slinky Notes”** (sem sufixo) no menu Iniciar. Estado compartilhado em `%APPDATA%\SlinkyNotes`
   (tema/settings persistem); recentes do WinUI migrados (`recent-files.json`, 10 entradas; o
   sandbox do pacote foi desinstalado, backup em `%TEMP%\opencode\winui-sandbox-backup-2026-12-29`).
-  **Sem associações de arquivo** (exe não empacotado — item 1 do `PENDENCIAS`, na release): para
-  abrir `.txt`, usar “Abrir com” → o exe, ou Ctrl+O no app. O menu “Novo > Arquivo de texto”
-  continua funcionando (correção de 29/12, independente do pacote).
+  **Associação de `.txt` registrada localmente em 29/12** via
+  `scripts/install-file-associations.ps1` (ícone do Slinky, ProgId `SlinkyNotes.txt`,
+  menu “Novo” e recomendação em “Abrir com”; reversível com `-Uninstall`). O app
+  **padrão** ainda exige uma confirmação do usuário (“Abrir com > Sempre”): o
+  `UserChoice` é protegido pelo Windows (ACE `Deny SetValue`) e apontava para um AppX
+  desinstalado — ver `docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`. O
+  instalador completo (todos os tipos de texto + Linux) segue no item 1 do
+  `PENDENCIAS`.
 - Direção de produto declarada pelo usuário (29/12): “Avalonia vai ser a única versão existente
   de Slinky Notes”. CI/release já só compilam e publicam o Avalonia; o fonte WinUI 3
   permanece no repositório, mas sua remoção do repo é decisão separada ainda não tomada.
@@ -119,6 +127,9 @@ dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
 # Pacotes do app Avalonia
 powershell -File scripts\build-windows-package.ps1 -OutputDir dist
 bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-dev
+
+# Associação de .txt (ícone + "Abrir com") no Windows — reversível com -Uninstall
+powershell -ExecutionPolicy Bypass -File scripts\install-file-associations.ps1
 ```
 
 Comandos legados do WinUI 3 (fora do CI e do produto; o fonte ainda está no repo):
@@ -459,3 +470,4 @@ legado WinUI (`INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`), `desempenho/`, `auditorias/`
 | [`docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD`](docs/correcoes/ATALHOS-TOOLTIP-2026-11-11.MD) | Tooltip "Ctrl+N" flutuante: causa raiz e correção |
 | [`docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`](docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD) | Botão default cinza (divisão inteira na math HSL) → accent da paleta; `ThemeWindow` → card in-window `ThemeDialog`; botão X nos cartões |
 | [`docs/correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](docs/correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD) | “Novo > Arquivo de texto”: ProgId órfão (`ZCode Text`) em `.txt` + falta de `txtfile\ShellNew`; correção + limpeza de 22 valores padrão pendurados + armadilhas de script |
+| [`docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD) | Associação de `.txt` + ícone do Slinky (Avalonia, exe não empacotado): ProgId `SlinkyNotes.txt`, ícone, menu Novo e “Abrir com”; `UserChoice` protegido pelo Windows exige “Sempre” uma vez; script reversível |

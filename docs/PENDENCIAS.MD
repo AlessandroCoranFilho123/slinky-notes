@@ -3,16 +3,19 @@
 Somente itens ainda não implementados, cada um com o que falta e os arquivos
 envolvidos.
 
-## 1. “Editar/Abrir com Slinky Notes” no menu de contexto (Windows e Linux)
+## 1. Verbo “Editar” no menu de contexto e app padrão para todos os tipos de texto (Windows e Linux)
 
-**Falta (Windows):** criar um instalador para o zip do app Avalonia (exe não
-empacotado) que registre os verbos de shell em
-`HKCU\Software\Classes\SystemFileAssociations\<extensão>\shell\…` para os tipos
-de texto suportados, incluindo o comando “Editar” e a opção “Abrir com”.
+A associação base de `.txt` (ícone + ProgId + “Abrir com”) foi registrada na máquina
+local em 29/12 por `scripts/install-file-associations.ps1` — ver
+`docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`.
+**Falta (Windows):** empacotar a associação num instalador do zip Avalonia, estendê-la
+aos demais tipos de texto suportados e registrar o verbo “Editar” no menu de contexto
+(`SystemFileAssociations\<extensão>\shell\…`).
 **Falta (Linux):** estender o `.desktop` gerado pelo `install.sh` com `MimeType`
 para “Abrir com Slinky Notes” e, se necessário, ação customizada para Nautilus
 e/ou Thunar.
-**Arquivos:** `scripts/` (instalador Windows + `install.sh`), `docs/` (evidência).
+**Arquivos:** `scripts/install-file-associations.ps1`, `scripts/` (instalador +
+`install.sh`), `docs/` (evidência).
 
 ## 2. Associação de `.bat` / `.cmd`
 
@@ -37,10 +40,13 @@ foi validado em um Linux real.
 
 ## 5. “Novo > Arquivo de texto” no fluxo de instalação/associação
 
-**Falta:** garantir no fluxo de instalação/associação que “Novo > Arquivo de
-texto” continue funcionando com o Slinky como editor principal — Windows:
-`ShellNew` para `.txt`/ProgId junto do item 1; Linux: templates XDG
+O `ShellNew`/ProgId de `.txt` foi registrado na máquina local em 29/12
+(`scripts/install-file-associations.ps1`, ProgId `SlinkyNotes.txt`).
+**Falta:** garantir que o fluxo de instalação/associação mantenha “Novo > Arquivo
+de texto” funcionando com o Slinky como editor principal — Windows: levar o
+`ShellNew`/ProgId do item 1 para o instalador; Linux: templates XDG
 (`~/Templates` ou `~/.local/share/templates`) para “Novo documento” dos
 gerenciadores de arquivos — e validar o menu “Novo” no Windows após a
 instalação/associação.
-**Arquivos:** `scripts/` (instaladores), `docs/` (evidência).
+**Arquivos:** `scripts/install-file-associations.ps1`, `scripts/` (instaladores),
+`docs/` (evidência).
