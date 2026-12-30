@@ -6,17 +6,17 @@ completa. Mantenha-o atualizado ao mudar o ambiente, os comandos ou o estado do 
 
 ## O que é o projeto
 
-Slinky Notes é um editor de texto leve para Windows em WinUI 3 (C#/.NET 10), com abas,
-cinco temas com contraste WCAG AA, busca/substituição, impressão e recuperação de
-conteúdo não salvo. Detalhes: [`README.md`](README.md) e
-[`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD).
+Slinky Notes é um editor de texto leve para **Windows e Linux** em **Avalonia UI
+12.2.2** (C#/.NET 10), com abas, cinco temas com contraste WCAG AA,
+busca/substituição, impressão nativa e recuperação de conteúdo não salvo. Detalhes:
+[`README.md`](README.md) e [`docs/AVALONIA.MD`](docs/AVALONIA.MD).
 
-A **reescrita multiplataforma em Avalonia UI 12.2.2** (Windows + Linux, mesmo
-código, compartilhando `SlinkyNotes.Core`) está pronta com paridade visual/funcional,
-impressão nativa, pacotes Windows/Linux e CI Linux; falta criar a tag de release
-(que gera os pacotes) e validar a execução em um Linux real. Estado e evidências:
-[`docs/AVALONIA.MD`](docs/AVALONIA.MD). O app WinUI permanece o produto publicado
-até a release Avalonia.
+Em 29/12/2026 o usuário declarou que “Avalonia vai ser a única versão existente de
+Slinky Notes”: o pacote WinUI MSIX foi desinstalado da máquina, a instalação local
+única é o Avalonia e o CI/release não compilam nem publicam mais o WinUI. O fonte
+WinUI 3 (`SlinkyNotes/`) permanece no repositório até decisão de remoção. Falta
+validar a execução em Linux real e criar a tag `v1.0.24` (push/tag somente com
+autorização explícita).
 
 ## Nomes
 
@@ -28,12 +28,13 @@ até a release Avalonia.
 - `SlinkyNotes.Core/` — núcleo **multiplataforma sem UI/WinRT** (`net10.0`):
   `NoteDocument`, stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`,
   `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`,
-  `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices`. Usado pelos
-  três apps (WinUI, Avalonia e testes).
-- `SlinkyNotes/` — app WinUI 3 (`SlinkyNotes.csproj`, `Package.appxmanifest`, serviços de
-  sessão, recovery, arquivos recentes e tema). Referencia `SlinkyNotes.Core`.
-- `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma
-  (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
+  `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices`. Usado pelo
+  app Avalonia, pelo legado WinUI e pelos testes.
+- `SlinkyNotes/` — app WinUI 3 **legado** (`SlinkyNotes.csproj`, `Package.appxmanifest`,
+  serviços de sessão, recovery, arquivos recentes e tema). Referencia
+  `SlinkyNotes.Core`; não é compilado nem publicado pelo CI/release desde 29/12.
+- `SlinkyNotes.Avalonia/` — app **Avalonia 12.2.2** multiplataforma — produto a partir
+  da v1.0.24 (`AssemblyName`/exe `SlinkyNotes`): `ThemeService` (pincéis estáveis), title bar
   customizada, strip de pills próprio, `NotePage`, `DialogHost` +
   `MessageDialog`/`PrintSettingsDialog` (modais in-window, sem title bar própria) +
   `DialogCoordinator`, single-instancing por lock/pipe, `Printing/PrintService` +
@@ -58,24 +59,24 @@ até a release Avalonia.
   testhost não empacotado não ativa a projeção WinRT (`REGDB_E_CLASSNOTREG`) e
   não existe bootstrap NuGet/P/Invoke verificável (evidência e alternativas em
   `.test-audit/decisoes.md`). Cobertura equivalente: IntegrationTests (WinRT
-  real), espelho Avalonia headless e `Tests/automation/*.ps1` (E2E no app
-  instalado). Histórico no git (commits `7ef332b`/`59695e5`).
-- `scripts/` — `run-tests.ps1` (roda as 3 suítes automatizáveis num comando; é o
-  comando único de teste do CI), `Prepare-DevelopmentCertificate.ps1` (cert local `CN=Alessandro`),
-  `Install-SlinkyNotes.ps1` (instala bundle de release, exige UAC — publicado como asset `Install-SlinkyNotes.ps1`),
-  `Remove-StaleSlinkyNotesOpenWith.ps1` (limpa entradas antigas do SlinkyNotes em “Abrir com”),
+  real) e espelho Avalonia headless; `Tests/automation/*.ps1` são E2E legados do
+  WinUI (sem alvo desde a desinstalação do MSIX). Histórico no git (commits
+  `7ef332b`/`59695e5`).
+- `scripts/` — `run-tests.ps1` (roda as suítes automatizáveis num comando: 3 no
+  Windows, 2 com `-SkipIntegration`; é o comando único de teste do CI),
   `build-windows-package.ps1` (publish self-contained + zip do Avalonia) e
-  `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb` se houver `dpkg-deb`).
-- `instalar-slinkynotes.bat` — fluxo local completo: cert + build assinado self-contained +
+  `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb`
+  se houver `dpkg-deb`). Legado WinUI (fora do CI/produto): `Prepare-DevelopmentCertificate.ps1`,
+  `Install-SlinkyNotes.ps1`, `Remove-StaleSlinkyNotesOpenWith.ps1`.
+- `instalar-slinkynotes.bat` — legado WinUI: cert + build assinado self-contained +
   registro do cert nas stores de máquina (UAC) + `Add-AppxPackage`.
-- `.github/workflows/tests.yml` — CI: testes via `scripts/run-tests.ps1` (comando
-  único; windows roda as 3 suítes, ubuntu roda com `-SkipIntegration`), builds
-  x86/x64/ARM64, MSIX x64 assinado com cert efêmero, smoke de instalação, build
-  trimmed diagnóstico e job `avalonia-linux` (ubuntu-latest: testes Core + Avalonia
-  headless + pacote Linux).
-- `.github/workflows/release.yml` — packages assinados por arquitetura
-  (cert efêmero `CN=SlinkyNotes Release`) publicados como release com `SlinkyNotes-Release.cer`;
-  job `avalonia` publica também os pacotes Avalonia Windows (zip) e Linux (tar.gz/deb).
+- `.github/workflows/tests.yml` — CI: job `test` (windows-latest) roda as 3 suítes
+  via `scripts/run-tests.ps1` e empacota o Windows x64 (`slinkynotes-windows-x64`);
+  job `avalonia-linux` (ubuntu-latest) roda com `-SkipIntegration` e empacota o
+  Linux x64 (`slinkynotes-linux-x64`). Sem jobs WinUI/MSIX/trimming desde 29/12.
+- `.github/workflows/release.yml` — job `avalonia` (matriz `win-x64` e `linux-x64`)
+  gera os pacotes zip/tar.gz/`.deb` e a release publica apenas esses assets (sem
+  MSIXbundle do WinUI).
 
 ## Ambiente (máquina do Alessandro, verificado em 22/12/2026)
 
@@ -90,9 +91,9 @@ até a release Avalonia.
   abrir `.txt`, usar “Abrir com” → o exe, ou Ctrl+O no app. O menu “Novo > Arquivo de texto”
   continua funcionando (correção de 29/12, independente do pacote).
 - Direção de produto declarada pelo usuário (29/12): “Avalonia vai ser a única versão existente
-  de Slinky Notes”. O repositório e a release v1.0.24 **ainda** incluem o app WinUI e publicam o
-  MSIXbundle; remover o WinUI do repo/release é decisão separada, ainda não tomada.
-- .NET SDKs locais: `10.0.401` (alvo), `11.0.101`, `10.0.301` e `8.0.428`; alvo `net10.0-windows10.0.19041.0` (mínimo 17763).
+  de Slinky Notes”. CI/release já só compilam e publicam o Avalonia; o fonte WinUI 3
+  permanece no repositório, mas sua remoção do repo é decisão separada ainda não tomada.
+- .NET SDKs locais: `10.0.401` (alvo), `11.0.101`, `10.0.301` e `8.0.428`; app Avalonia/Core em `net10.0`; WinUI legado em `net10.0-windows10.0.19041.0` (mínimo 17763).
 - Apenas Windows PowerShell 5.1 (`powershell.exe`). **Não há `pwsh` instalado.** `gh` está disponível em `C:\Program Files\GitHub CLI\gh.exe`.
 - Modo de desenvolvedor ativo (`AllowAllTrustedApps=1`); AppXSvc em execução.
 - Certificados de assinatura locais: dois `CN=Alessandro` em `CurrentUser\My` com
@@ -105,33 +106,38 @@ até a release Avalonia.
 ## Comandos essenciais
 
 ```bash
-# Testes (devem passar antes de qualquer commit) — ou as três suítes num comando:
+# Testes (devem passar antes de qualquer commit) — ou as suítes num comando:
 #   powershell -ExecutionPolicy Bypass -File scripts\run-tests.ps1 [-SkipIntegration]
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
-
-# Build Release x64
-dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release -p:Platform=x64
+dotnet test Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj -c Release
 
 # Build + execução do app Avalonia (multiplataforma; 0 warnings)
 dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
 .\SlinkyNotes.Avalonia\bin\Release\net10.0\SlinkyNotes.exe
-
-# Solução inteira (WinUI exige plataforma explícita — empacotamento MSIX não
-# aceita AnyCPU)
-dotnet build SlinkyNotes.slnx -c Release -p:Platform=x64
 
 # Pacotes do app Avalonia
 powershell -File scripts\build-windows-package.ps1 -OutputDir dist
 bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-dev
 ```
 
+Comandos legados do WinUI 3 (fora do CI e do produto; o fonte ainda está no repo):
+
+```bash
+# Build Release x64
+dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release -p:Platform=x64
+
+# Solução inteira (WinUI exige plataforma explícita — empacotamento MSIX não
+# aceita AnyCPU)
+dotnet build SlinkyNotes.slnx -c Release -p:Platform=x64
+```
+
 **Armadilha do Avalonia**: o build incremental pode manter binário obsoleto e
 mascarar mudanças (inclusive C#); antes de smoke ou medição, use
 `dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release --no-incremental`.
 
-MSIX assinado self-contained (receita idêntica à da CI; troque o thumbprint se o
-certificado mudou):
+MSIX assinado self-contained — receita manual do WinUI legado (fora do CI desde
+29/12; troque o thumbprint se o certificado mudou):
 
 ```bash
 dotnet build SlinkyNotes/SlinkyNotes.csproj -c Release --no-restore \
@@ -150,18 +156,18 @@ offset `0x39dce5`). Sempre rode `--no-incremental` (ou limpe `obj/`) após
 qualquer falha do XamlCompiler antes de gerar o MSIX. Veja
 `docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD` seção 4.
 
-Instalação e lançamento (PowerShell) — leia [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD)
-antes de instalar pela primeira vez:
+Instalação e lançamento do MSIX legado (PowerShell) — leia
+[`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD) antes de instalar pela primeira vez:
 
 ```powershell
 Add-AppxPackage -Path <bundle> -ForceUpdateFromAnyVersion
 Start-Process 'shell:AppsFolder\46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90qj!App'
 ```
 
-Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
-`PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
+Avisos de build benignos (WinUI legado): `mspdbcmf.exe` não encontrado (pacote de
+símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
 
-## Estado atual (28/12/2026)
+## Estado atual (29/12/2026)
 
 - **Avalonia com paridade (`docs/AVALONIA.MD`)**: `SlinkyNotes.Core` extraído
   (468/468), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
@@ -172,6 +178,12 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
+- **CI corrigido (29/12)**: `StatusBar_OmitsLineAndColumnForLargeDocuments`
+  falhava nos runners en-US/invariant porque `NotePage` formatava a contagem de
+  caracteres com a cultura atual; corrigido para separador pt-BR próprio
+  (`NumberFormatInfo`), validado com `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`;
+  `scripts/run-tests.ps1` passou a usar console logger `minimal` (mostra detalhe
+  de falha); `tests.yml`/`release.yml` alinhados ao produto Avalonia-only.
 - **Auditoria de testes concluída (28/12, skill `auditoria-testes`, ciclo completo)**:
   nota oficial final **9,7/10** (5 → 8 → 8,6 → 9,0 → 9,7), zero travas e zero
   mutantes sobreviventes não-equivalentes (31 mutantes acumulados). Estado,
@@ -181,7 +193,7 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   escrita `IFileIo` em `NoteDocument`/`SettingsStore` (produção intocada);
   suítes: Core 468/468, Avalonia 89/89, Integration 8/8 via `scripts/run-tests.ps1`.
   Resíduos aceitos (decisão de produto, não de teste): E2E automatizado no CI e
-  superfície WinUI até a release Avalonia.
+  superfície WinUI (retirada do CI em 29/12).
 - **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
   botão default usava o accent da paleta do tema (o cinza `#6A6A6A` vinha de divisão
   inteira na math HSL: `1 / 6` == 0 calava as branches de `HueToRgb`); o seletor de
@@ -195,12 +207,14 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   0–3 passo 0,25, escala 25–200% passo 5). Caminho Windows validado em smoke UIA
   com "Microsoft Print to PDF" (PDF de 42 KB); `nStartPage`/`nMaxPage` do
   `PRINTDLGEX` precisam ser `START_PAGE_GENERAL`/`0xFFFF` (senão `E_INVALIDARG`).
-- **Empacotamento/CI**: `scripts/build-windows-package.ps1` (zip) e
-  `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`); job
-  `avalonia-linux` no `tests.yml`; job `avalonia` no `release.yml` publica os
-  pacotes junto com os MSIXbundle. Tamanhos locais: publish Linux 101,6 MB,
-  publish Windows 204,4 MB, zip Windows 70,1 MB. Script Linux não executado
-  localmente (sem bash/WSL): o tar.gz/`.deb` saem no job `avalonia-linux`.
+- **Empacotamento/CI (29/12)**: `scripts/build-windows-package.ps1` (zip) e
+  `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`). `tests.yml`:
+  job `test` (Windows, 3 suítes via `run-tests.ps1`, artefato zip) e
+  `avalonia-linux` (Linux, 2 suítes com `-SkipIntegration`, artefato tar.gz/`.deb`);
+  `release.yml`: só o job `avalonia` (matriz win-x64/linux-x64), sem MSIXbundle do
+  WinUI. Tamanhos locais: publish Linux 101,6 MB, publish Windows 204,4 MB,
+  zip Windows 70,1 MB. Script Linux não executado localmente (sem bash/WSL):
+  o tar.gz/`.deb` saem no job `avalonia-linux`.
 - **Smoke real (28/12, build `--no-incremental`)**: drag & drop de
   `arrastado.txt` do Explorer sobre o editor abriu a aba com o conteúdo
   (685 caracteres); zoom `Ctrl+=` 2× pitch 16,23 → 20,92 px (razão 1,289) e
@@ -214,17 +228,17 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
   sem impressora física com destino `file:///dev/null` ou PDF printer via
   `lp -d`); (2) registrar a evidência em `docs/AVALONIA.MD`; (3) push + tag
   `v1.0.24` — **somente com autorização explícita** (push NÃO autorizado);
-  a tag dispara o `release.yml` (pacotes Windows zip + Linux tar.gz/.deb +
-  MSIXbundle, corpo do `RELEASE-NOTES.md` já atualizado); (4) reauditoria de
-  testes fecha os resíduos dos critérios 4/7 (nota esperada ~9,8). Impressão
-  segue sem teste automatizado de ponta a ponta (N/A registrado na auditoria).
+  a tag dispara o `release.yml` (pacotes Windows zip + Linux tar.gz/.deb,
+  corpo do `RELEASE-NOTES.md` já atualizado); (4) reauditoria de testes fecha os
+  resíduos dos critérios 4/7 (nota esperada ~9,8). Impressão segue sem teste
+  automatizado de ponta a ponta (N/A registrado na auditoria).
 
 ## Estado anterior (26/12/2026)
 
 - Reescrita Avalonia iniciada: `SlinkyNotes.Core` extraído (16 arquivos via
   `git mv`), primeira versão funcional do app Avalonia 12.2.2 verificada por
-  smoke UIA e 45/45 testes headless. O app WinUI segue intacto como produto
-  publicado.
+  smoke UIA e 45/45 testes headless. O app WinUI seguia intacto como produto
+  publicado até 29/12.
 - Correção de build pré-existente achada no caminho: pacotes WindowsAppSDK do
   `Tests/SlinkyNotes.UITests` estavam desalinhados do conjunto 1.8.12 do app
   (NU1605 desde o bump de 18/12) — realinhados; fontes linkadas do
@@ -385,9 +399,9 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 - Documentação em PT-BR. Um item do checklist só é marcado com evidência (código,
   teste aprovado ou registro de smoke com data).
 - Produção permanece **sem trimming** (sessão/recovery usam `System.Text.Json`
-  reflexivo); build trimmed existe só como diagnóstico na CI.
-- Nunca commitar `.cer`/`.pfx` (cobertos pelo `.gitignore`); a CI gera certificado
-  efêmero por execução.
+  reflexivo); o build trimmed diagnóstico do CI foi removido em 29/12/2026.
+- Nunca commitar `.cer`/`.pfx` (cobertos pelo `.gitignore`); com o WinUI fora do
+  CI/release, a CI não gera mais certificado de assinatura MSIX.
 - Ao trocar de tema/paleta, rodar os testes de contraste — AA é requisito.
 - **Regra global de documentação**: a cada vez que mexer no código (csproj, XAML, cs, manifesto, scripts, workflows), verificar se alguma documentação precisa ser atualizada (AGENTS.md, docs/correcoes/, docs/desempenho/, docs/auditorias/, docs/README.MD, RELEASE-NOTES.md, Tests/automation/README.md, docs/PENDENCIAS.MD, docs/TODO.MD). Não marcar item como concluído sem evidência (código, teste aprovado ou registro de smoke com data). Nunca deixar versões, contagens de testes ou números de pacote desatualizados na documentação.
 - **Critérios globais de qualidade de skill (0–10)**:
@@ -402,20 +416,21 @@ Avisos de build benignos: `mspdbcmf.exe` não encontrado (pacote de símbolos) e
 
 ## Documentação de referência
 
-A documentação vive em `docs/` organizada por categoria: ativos/operacionais na
-raiz (`TODO.MD`, `PENDENCIAS.MD`, `INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`),
-`desempenho/`, `auditorias/`, `correcoes/` e registros históricos em
-`arquivados/` — índice completo em [`docs/README.MD`](docs/README.MD). Evidências
-visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
+A documentação vive em `docs/` organizada por categoria: ativos na raiz
+(`TODO.MD`, `PENDENCIAS.MD`, `AVALONIA.MD`, `CONVENCAO-NOMES.MD`) e documentos do
+legado WinUI (`INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`), `desempenho/`, `auditorias/`,
+`correcoes/` e registros históricos em `arquivados/` — índice completo em
+[`docs/README.MD`](docs/README.MD). Evidências visuais ficam em
+`docs/smoke-fotos/` (paths estáveis, não mover).
 
 | Arquivo | Conteúdo |
 |---|---|
 | [`docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD`](docs/auditorias/AUDITORIA-ARQUITETURA-E-PLANO.MD) | Auditoria completa da arquitetura e plano original |
 | [`docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.MD`](docs/arquivados/PLANO-CORRECOES-E-CHECKLIST.MD) | Checklist de execução com evidências por item |
-| [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD) | Erros de MSIX: causas raiz, evidências e receita de instalação verificada |
-| [`docs/AVALONIA.MD`](docs/AVALONIA.MD) | Reescrita multiplataforma em Avalonia: mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
+| [`docs/INSTALACAO-MSIX.MD`](docs/INSTALACAO-MSIX.MD) | Legado WinUI 3: erros de MSIX, causas raiz, evidências e receita de instalação verificada |
+| [`docs/AVALONIA.MD`](docs/AVALONIA.MD) | App atual em Avalonia: mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
 | [`docs/CONVENCAO-NOMES.MD`](docs/CONVENCAO-NOMES.MD) | Checklist completo de uniformidade para renomeação/rebranding de projetos |
-| [`docs/SMOKE-UI.MD`](docs/SMOKE-UI.MD) | Roteiro de smoke test visual a executar no app instalado |
+| [`docs/SMOKE-UI.MD`](docs/SMOKE-UI.MD) | Legado WinUI 3: roteiro de smoke test visual no pacote MSIX |
 | [`docs/arquivados/SMOKE-TESTES-2026-10-22.MD`](docs/arquivados/SMOKE-TESTES-2026-10-22.MD) | Registro da tentativa de 22/10 e dos bloqueios da época |
 | [`docs/arquivados/SMOKE-TESTES-2026-10-28.MD`](docs/arquivados/SMOKE-TESTES-2026-10-28.MD) | Registro de 28–29/10: testes, build, MSIX, instalação e lançamento |
 | [`docs/arquivados/VISTORIA-2026-11-19.MD`](docs/arquivados/VISTORIA-2026-11-19.MD) | Vistoria técnica da janela Codex → GLM (19–20/11) |
@@ -428,7 +443,7 @@ visuais ficam em `docs/smoke-fotos/` (paths estáveis, não mover).
 | [`docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD`](docs/desempenho/TESTES-AVANCADOS-2026-12-12.MD) | Fase 4 do TODO: fuzz headless 252 casos + fuzz E2E 11 cenários |
 | [`docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD`](docs/desempenho/VALIDACAO-POS-OTIMIZACAO-2026-12-12.MD) | Fase 6 do TODO: validação pós-otimização, sem regressão de desempenho |
 | [`docs/desempenho/LATENCIA-ABA-2026-12-18.MD`](docs/desempenho/LATENCIA-ABA-2026-12-18.MD) | Criação de aba: transições do strip removidas e latência medida (UIA, seleção lógica, quadros) |
-| [`docs/TODO.MD`](docs/TODO.MD) | Itens abertos da auditoria de otimizações (soak prolongado, heap com depurador, observabilidade, mutation testing) |
+| [`docs/TODO.MD`](docs/TODO.MD) | Itens abertos da auditoria de otimizações (heap com depurador, observabilidade, mutation testing) |
 | [`docs/auditorias/QA-2026-10-30.MD`](docs/auditorias/QA-2026-10-30.MD) | QA profundo: codificações, arquivos grandes (limites), stress, integridade de dados, segurança |
 | [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
 | [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |

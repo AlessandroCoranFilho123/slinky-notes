@@ -14,10 +14,12 @@ corpo curado pelo changelog automático (observado em v1.0.4).
 **Slinky Notes em Avalonia (Windows e Linux)**
 
 - **App multiplataforma em Avalonia UI 12.2.2** (.NET 10), com o mesmo visual e
-  comportamento do app WinUI 3: abas de largura igual (100–240), cinco temas
-  com contraste WCAG AA, menus com aceleradores, busca/substituição, barra de
-  status, recuperação de conteúdo não salvo, instância única e drag & drop de
-  arquivos.
+  comportamento da versão anterior WinUI 3: abas de largura igual (100–240),
+  cinco temas com contraste WCAG AA, menus com aceleradores,
+  busca/substituição, barra de status, recuperação de conteúdo não salvo,
+  instância única e drag & drop de arquivos. Esta é a única versão distribuída
+  do Slinky Notes a partir desta release; os pacotes MSIX do app WinUI 3 não
+  são mais publicados.
 - **Impressão nativa** no Avalonia (Windows via `PrintDlgEx`/GDI; Linux via
   CUPS `lp`/`lpr`) com diálogo de orientação, margens e escala equivalente ao
   WinUI.
@@ -26,14 +28,15 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   com a cor de accent do tema e botão X para fechar), com Enter/Esc e clique fora
   do cartão funcionando como no `ContentDialog` do WinUI; o seletor de tema também
   é cartão in-window (não há mais janela separada para trocar de tema).
-- **Pacotes novos**: `SlinkyNotes-<versão>-win-x64.zip` (Windows,
-  self-contained) e `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`
-  (e `.deb` quando disponível), além dos MSIXbundle do app WinUI.
+- **Pacotes**: `SlinkyNotes-<versão>-win-x64.zip` (Windows, self-contained) e
+  `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` (e `.deb` quando
+  disponível).
 - **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
-  atômica) e 89 testes headless de UI do Avalonia (incluindo `MainWindow`,
-  drag & drop, diálogos in-window e diálogo de impressão), todos num comando
-  único (`scripts/run-tests.ps1`) e no job de CI Linux que roda os testes e
-  empacota.
+  atômica), 89 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  drag & drop, diálogos in-window e diálogo de impressão) e 8 testes de
+  integração WinRT no Windows, todos num comando único
+  (`scripts/run-tests.ps1`). O CI roda as suítes no Windows e no Linux e
+  empacota as duas plataformas.
 
 ## v1.0.23
 

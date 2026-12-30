@@ -5,12 +5,14 @@ com um único código-fonte para **Windows e Linux**, preservando a aparência e
 comportamento do app WinUI 3 existente. Iniciada em 25/12/2026; primeira versão
 funcional verificada em **26/12/2026**.
 
-O app WinUI 3 (`SlinkyNotes/`) permanece no repositório e é o produto publicado
-até a publicação da release Avalonia. A versão Avalonia está pronta para
-substituí-lo: paridade visual/funcional, impressão nativa, drag & drop e zoom
-verificados em uso real, pacotes Windows/Linux e CI Linux. Falta validar a
-execução em Linux real (instalação na máquina do Alessandro prevista para
-31/12–01/01) e publicar a tag `v1.0.24` (que gera os pacotes no workflow de
+A versão Avalonia é o produto do Slinky Notes: em 29/12/2026 o usuário declarou
+que “Avalonia vai ser a única versão existente de Slinky Notes”, desinstalou o
+pacote WinUI MSIX da máquina e instalou apenas o Avalonia em
+`%LOCALAPPDATA%\Programs\SlinkyNotes` com atalho “Slinky Notes”. O fonte WinUI 3
+(`SlinkyNotes/`) permanece no repositório até decisão de remoção, mas não é mais
+compilado nem publicado pelo CI/release e não é o produto distribuído. Falta
+validar a execução em Linux real (instalação na máquina do Alessandro prevista
+para 31/12–01/01) e publicar a tag `v1.0.24` (que gera os pacotes no workflow de
 release) — push e tag somente com autorização explícita (combinado em 29/12).
 Os dois apps compartilham `SlinkyNotes.Core`.
 
@@ -19,8 +21,8 @@ Os dois apps compartilham `SlinkyNotes.Core`.
 | Projeto | Alvo | Papel |
 |---|---|---|
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
-| `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App Windows publicado (referencia `SlinkyNotes.Core`) |
-| `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
+| `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App WinUI 3 legado (referencia `SlinkyNotes.Core`; fonte mantido no repositório, não compilado nem publicado pelo CI/release) |
+| `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma — produto a partir da v1.0.24; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
 | `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **89 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
@@ -156,12 +158,17 @@ isolada em pasta temporária e restauram no `Dispose` — o `settings.json` do u
   `install.sh` (instala em `~/.local/share/SlinkyNotes`, atalho
   `~/.local/bin/slinky-notes`, `.desktop` e ícone hicolor 512×512) e, quando
   `dpkg-deb` existe, `slinky-notes_<versao-sem-v>_<amd64|arm64>.deb`.
-- `.github/workflows/tests.yml`: job `avalonia-linux` (ubuntu-latest) roda os
-  testes Core e Avalonia headless e gera o pacote Linux (artefato
-  `slinkynotes-linux-x64`).
-- `.github/workflows/release.yml`: job `avalonia` (matriz `win-x64` e
-  `linux-x64`) gera os pacotes Avalonia e a release do GitHub publica junto com
-  os MSIXbundle do WinUI. `*.sh` usa EOL LF (`.gitattributes`).
+- `.github/workflows/tests.yml`: job `test` (windows-latest) roda as três
+  suítes via `scripts/run-tests.ps1` e gera o pacote Windows (artefato
+  `slinkynotes-windows-x64`); job `avalonia-linux` (ubuntu-latest) roda as
+  suítes Core e Avalonia headless (`-SkipIntegration`) e gera o pacote Linux
+  (artefato `slinkynotes-linux-x64`). Os jobs WinUI (MSIX, arquiteturas,
+  instalação, trimming) foram removidos em 29/12/2026.
+- `.github/workflows/release.yml`: job `avalonia` (matriz `win-x64` em
+  windows-latest e `linux-x64` em ubuntu-latest) gera os pacotes Avalonia
+  (zip; tar.gz/`.deb`) e a release do GitHub publica apenas esses assets — não
+  há mais publicação de MSIXbundle do WinUI. `*.sh` usa EOL LF
+  (`.gitattributes`).
 
 Medições locais (28/12/2026): Linux x64 publish **101,6 MB** (o script
 `build-linux-package.sh` não foi executado no Windows — sem bash/WSL local —,
@@ -187,10 +194,15 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   startup com aba em branco/arquivo pendente/sessão restaurada, abas, menus
   Novo/Nova aba/zoom, atalhos Ctrl+T/W/+/-/0, abrir arquivo e recentes/sessão,
   largura igual das abas, fechamento e drag & drop de arquivo roteado pelo editor).
-- WinUI x64 + IntegrationTests + UITests (`-p:Platform=x64`): buildam sem erro
-  após a extração do Core (caminhos dos fontes linkados do IntegrationTests
-  atualizados; pacotes WindowsAppSDK do UITests realinhados ao conjunto 1.8.12 —
-  o NU1605 era pré-existente desde o bump de 18/12).
+  A contagem de caracteres da barra de status usa separador pt-BR próprio
+  (`NumberFormatInfo`), independente da cultura do sistema/runner (corrigido em
+  29/12 depois de o CI en-US/invariant falhar em
+  `StatusBar_OmitsLineAndColumnForLargeDocuments`).
+- WinUI x64 + IntegrationTests + UITests (`-p:Platform=x64`): evidência
+  histórica do porto (26–28/12), buildavam sem erro após a extração do Core
+  (caminhos dos fontes linkados do IntegrationTests atualizados; pacotes
+  WindowsAppSDK do UITests realinhados ao conjunto 1.8.12 — o NU1605 era
+  pré-existente desde o bump de 18/12); o WinUI saiu do CI em 29/12.
 - Smoke UIA do app Avalonia (medições via UIA + SendKeys):
   - Métricas idênticas ao WinUI: title bar 33 px desde 27/12 (antes 32 — conteúdo
     1 px acima do WinUI; ver item 5; ícone 16×16, margem `0,0,16,0`), menu 32 px
@@ -200,9 +212,11 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
     (incl. "Abrir recente" com "(nenhum arquivo recente)" desabilitado).
   - Digitação → status `Ln 1, Col 4 · UTF-8 · CRLF · 3 caracteres`; bullet `•`
     de não salvo no pill e no título da janela (`Sem título • - Slinky Notes`).
-  - Tema: janela "Configurar tema" abre (owned), 5 rádios nos grupos certo,
-    seleção aplica + grava `settings.json` (verificado DarkDracula → LightDefault),
-    fechar a janela de tema não afeta a principal.
+  - Tema: seletor “Configurar tema” abre como card in-window no `DialogHost`
+    (substituiu a janela owned das primeiras rodadas; ver evidência de 28/12),
+    5 rádios nos grupos certos, seleção aplica + grava `settings.json`
+    (verificado DarkDracula → LightDefault), fechar o seletor não afeta a
+    janela principal.
   - Fechamento com nota suja: diálogo "Alterações não salvas" com
     Salvar/Não salvar/Cancelar; "Não salvar" → app sai e **consome os snapshots
     de recovery** (0 arquivos após a saída).
@@ -283,25 +297,24 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
 3. No ambiente de testes, janelas do app foram observadas minimizadas por causas
    externas ao app (não reproduzido dentro do app em 12 s de idled + ciclos de
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
-4. **Publicação pendente (plano acordado em 29/12)**: o app WinUI 3 continua
-   sendo o produto publicado até a tag `v1.0.24` gerar os pacotes (o workflow
-   já os monta); `README.md`/`RELEASE-NOTES.md` já mencionam a versão Avalonia
-   (seção v1.0.24 atualizada), mas a troca oficial de produto depende dessa
-   release. Sequência: (1) validação em Linux real na máquina do Alessandro
-   (instalação prevista 31/12–01/01: execução, fontes com fallback, impressão
-   CUPS — sem impressora física o CUPS pode ser validado com destino
-   `file:///dev/null` ou uma PDF printer via `lp -d`); (2) registrar a evidência
-   neste arquivo; (3) push + tag `v1.0.24` — **somente com autorização
-   explícita** (push não autorizado); (4) conferir os assets da release no
-   GitHub; (5) reauditoria de testes fecha os resíduos dos critérios 4/7
-   (nota esperada ~9,8). Após a release, os scripts WinUI de
-   `Tests/automation/` deixam de ter alvo e a superfície testada passa a ser a
-   Avalonia (100% headless no CI). **Instalação local (29/12, aprovada)**:
-   `%LOCALAPPDATA%\Programs\SlinkyNotesAvalonia` (framework-dependent win-x64,
-   127,7 MB) + atalho “Slinky Notes (Avalonia)” no menu Iniciar; partida
-   validada (janela “Sem título - Slinky Notes”, WS 152,1 MB / Private 125,4 MB)
-   e fechamento gracioso via `CloseMainWindow`. Estado compartilhado com o
-   WinUI (`%APPDATA%\SlinkyNotes`).
+4. **Publicação pendente (plano acordado em 29/12)**: o app Avalonia é o único
+   produto distribuído; CI e release não compilam nem publicam mais o WinUI.
+   Falta: (1) validação em Linux real na máquina do Alessandro (instalação
+   prevista 31/12–01/01: execução, fontes com fallback, impressão CUPS — sem
+   impressora física o CUPS pode ser validado com destino `file:///dev/null` ou
+   uma PDF printer via `lp -d`); (2) registrar a evidência neste arquivo;
+   (3) push + tag `v1.0.24` — **somente com autorização explícita** (push não
+   autorizado); a tag gera os pacotes Windows zip e Linux tar.gz/`.deb`;
+   (4) conferir os assets da release no GitHub; (5) reauditoria de testes
+   fecha os resíduos dos critérios 4/7 (nota esperada ~9,8). Os scripts WinUI
+   de `Tests/automation/` são legados sem alvo desde a desinstalação do MSIX; a
+   cobertura atual é a Avalonia headless no CI. **Instalação local única
+   (29/12, aprovada)**: `%LOCALAPPDATA%\Programs\SlinkyNotes`
+   (framework-dependent win-x64, ~128 MB) + atalho “Slinky Notes” no menu
+   Iniciar; pacote WinUI MSIX desinstalado; partida validada (janela “Sem
+   título - Slinky Notes”, WS 144,1 MB / Private 117,3 MB) e fechamento
+   gracioso via `CloseMainWindow`; estado compartilhado em
+   `%APPDATA%\SlinkyNotes` com 10 arquivos recentes migrados.
 5. **Polimento visual fino — em andamento (conferência lado a lado com o WinUI
    instalado, 26–27/12; UIA + amostragem de pixel como evidência)**: já equalizados
    — fonte Segoe UI (override `ContentControlThemeFontFamily` **via código** em
@@ -353,7 +366,7 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
    `Apply_DarkForegroundIsLiftedToPeak240_AndLightIsUntouched` (então 46/46; hoje 89/89). Medido
    após o ajuste: pico 240, ink médio 197 (era 171); ainda abaixo do WinUI (218/255),
    mas sem o aspecto apagado. **Modais sem chrome + botões com accent (28/12)**: os
-diálogos deixou de ser janela modal (title bar com minimizar/maximizar/fechar que o
+diálogos deixaram de ser janelas modais (title bar com minimizar/maximizar/fechar que o
 WinUI não tem) e viraram cards dentro do `DialogHost` da própria janela (smoke +
 card arredondado, métricas e cores medidas no app WinUI publicado); o botão default
 recebe o accent da paleta do tema (fill = accent as-is, shift HSL em hover/pressed,

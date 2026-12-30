@@ -1,5 +1,12 @@
 ﻿# Roteiro de smoke test da interface
 
+> **Escopo (29/12/2026):** este roteiro se aplica ao app **WinUI 3 legado**
+> (`SlinkyNotes/`), cujo pacote MSIX não é mais publicado nem está instalado na
+> máquina do Alessandro desde a adoção do app Avalonia como único produto. A
+> cobertura atual do produto é a suíte headless `Tests/SlinkyNotes.Avalonia.Tests`
+> e o roteiro fica como referência histórica/reuso caso o WinUI volte a ser
+> empacotado.
+
 Este roteiro valida comportamentos que os testes headless não conseguem observar. Execute-o em uma instalação MSIX funcional do SlinkyNotes e registre a data, a versão do Windows, a arquitetura e o resultado de cada cenário. Não marque um cenário como aprovado apenas porque o teste unitário correspondente passou.
 
 ## Preparação

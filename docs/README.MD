@@ -1,20 +1,20 @@
 # Documentação — Slinky Notes
 
-Documentação em PT-BR. Organização: arquivos **ativos/operacionais na raiz**,
-demais documentos agrupados por categoria e **registros históricos em
-`arquivados/`**. O mapa com contexto de uso de cada documento está no
-[`AGENTS.md`](../AGENTS.md) (seção "Documentação de referência").
+Documentação em PT-BR. Organização: arquivos **ativos do produto e do legado
+WinUI na raiz**, demais documentos agrupados por categoria e **registros
+históricos em `arquivados/`**. O mapa com contexto de uso de cada documento está
+no [`AGENTS.md`](../AGENTS.md) (seção "Documentação de referência").
 
-## Ativos e operacionais (raiz)
+## Raiz — ativos, produto atual e legado WinUI
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`TODO.MD`](TODO.MD) | Itens abertos da auditoria de otimizações (soak prolongado, heap com depurador, observabilidade, mutation testing) |
+| [`TODO.MD`](TODO.MD) | Itens abertos da auditoria de otimizações (heap com depurador, observabilidade, mutation testing) |
 | [`PENDENCIAS.MD`](PENDENCIAS.MD) | Pendências conhecidas e limitações registradas |
-| [`INSTALACAO-MSIX.MD`](INSTALACAO-MSIX.MD) | Erros de MSIX: causas raiz, evidências e receita de instalação verificada |
-| [`AVALONIA.MD`](AVALONIA.MD) | Reescrita multiplataforma em Avalonia (Windows+Linux): mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
+| [`AVALONIA.MD`](AVALONIA.MD) | App atual em Avalonia (Windows+Linux): mapeamento WinUI→Avalonia, armadilhas do Avalonia 12.2.2, evidência da verificação e limitações |
 | [`CONVENCAO-NOMES.MD`](CONVENCAO-NOMES.MD) | Checklist de uniformidade para renomeação/rebranding de projetos |
-| [`SMOKE-UI.MD`](SMOKE-UI.MD) | Roteiro de smoke test visual a executar no app instalado |
+| [`INSTALACAO-MSIX.MD`](INSTALACAO-MSIX.MD) | Legado WinUI 3: erros de MSIX, causas raiz, evidências e receita de instalação verificada |
+| [`SMOKE-UI.MD`](SMOKE-UI.MD) | Legado WinUI 3: roteiro de smoke test visual no pacote MSIX |
 
 ## `desempenho/` — medições e otimizações
 

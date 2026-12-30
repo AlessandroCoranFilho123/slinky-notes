@@ -1,5 +1,12 @@
 # Automação de interface — SlinkyNotes
 
+> **Escopo (29/12/2026):** scripts **legados do app WinUI 3**, executados contra o
+> pacote MSIX de desenvolvimento (família `46cebc95-…_1xsa4dc8b90qj`), que foi
+> desinstalado da máquina e não é mais publicado pelo CI/release. O produto atual
+> é o app Avalonia (`SlinkyNotes.Avalonia/`), coberto pelos testes headless
+> `Tests/SlinkyNotes.Avalonia.Tests/`; estes scripts só se aplicam se o pacote
+> WinUI for gerado manualmente (ver `docs/INSTALACAO-MSIX.MD`).
+
 Scripts de validação de interface executados contra o **pacote de desenvolvimento
 instalado** (família `46cebc95-…_1xsa4dc8b90qj`). Requisitos: Windows com o pacote
 instalado (`Add-AppxPackage` — ver `docs/INSTALACAO-MSIX.MD`), PowerShell 5.1
@@ -22,7 +29,7 @@ instalado (`Add-AppxPackage` — ver `docs/INSTALACAO-MSIX.MD`), PowerShell 5.1
 
 | Script | O que valida | Execução |
 |---|---|---|
-| `run-all.ps1` | **Comando único**: testes headless (xUnit) + build Release x64 | `powershell -ExecutionPolicy Bypass -File Tests\automation\run-all.ps1` |
+| `run-all.ps1` | **Comando único (legado WinUI)**: testes headless (xUnit) + build Release x64 do projeto WinUI; para o fluxo atual use `scripts/run-tests.ps1` | `powershell -ExecutionPolicy Bypass -File Tests\automation\run-all.ps1` |
 | `smoke-e2e.ps1` | Recovery E2E: digitar → autosave → crash → Restaurar → conferir conteúdo (2 ciclos). **Orquestrador + powershell filho** (`e2e-child.ps1`): o client UIA do processo que executa `Stop-Process` fica amarrado à janela morta — leituras pós-kill exigem PS novo; asserts de recovery por DISCO (snapshot contém o texto) | **manual** — estável com filhos, segue manual por exigir pacote instalado |
 | `theme-sync.ps1` | Tema entre duas instâncias: troca em B, ativação de A, fundo pixel-exato contra `ThemePalette`; restaura o tema inicial ao final | **manual** |
 | `accelerators.ps1` | Atalhos globais vivos (Ctrl+T/Ctrl+N/Ctrl+F) e ausência da tooltip de acelerador no hover da barra de título (pixel-diff com captura ao redor da janela) | **manual** |

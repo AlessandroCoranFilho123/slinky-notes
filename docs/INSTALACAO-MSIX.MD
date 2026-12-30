@@ -1,5 +1,11 @@
 # Instalação MSIX: causas raiz e receita verificada
 
+> **Escopo (29/12/2026):** documento histórico do app **WinUI 3 legado**
+> (`SlinkyNotes/`). A partir da v1.0.24 o Slinky Notes é distribuído como app
+> Avalonia (zip no Windows, tar.gz/`.deb` no Linux) e não há mais publicação de
+> MSIXbundle; esta receita só se aplica se o pacote WinUI for gerado
+> manualmente.
+
 Diagnóstico consolidado em 28/10/2026 a partir do log de eventos
 `Microsoft-Windows-AppXDeploymentServer/Operational` (88 eventos do Slinky Notes entre
 14/10 e 21/10), do estado das stores de certificados e de reproduções controladas.

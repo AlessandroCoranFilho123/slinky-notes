@@ -68,7 +68,7 @@ O crash `0xc000027b` / offset `0x39dce5` no `Microsoft.UI.Xaml.dll` (dump `Slink
 
 ## O que ainda não foi feito da Fase 4 (escopo original do TODO.MD)
 
-- **Soak test prolongado (12–24 h):** não executado. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
+- **Soak test prolongado (12-24 h):** não executado e cancelado pelo usuário em 29/12/2026 (sem disponibilidade para deixar a máquina dedicada ao teste); removido do `TODO.MD`. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
 - **Análise com WinDbg dos dumps do WER:** não possível — não há `cdb.exe`/`windbg.exe` instalado na máquina. Análise feita por Event Log + código (caminho `RestoreFromSnapshot` → `TryReattachSavedFileAsync` → `AddNoteTab` em `MainWindow.xaml.cs:400-451`).
 - **Testes de concorrência:** não executados separadamente (cobertos indiretamente pelo cenário 8/9 do fuzz E2E).
 
@@ -88,7 +88,7 @@ O crash `0xc000027b` / offset `0x39dce5` no `Microsoft.UI.Xaml.dll` (dump `Slink
 O crash `0xc000027b` / `0x39dce5` no `Microsoft.UI.Xaml.dll` permanece como a **armadilha de build** conhecida (não bug de código do SlinkyNotes). Não há `cdb.exe`/`windbg.exe` na máquina para análise WinDbg; a análise foi feita por Event Log + código-fonte.
 
 O que ainda não foi feito da Fase 4 (escopo original do TODO.MD):
-- **Soak test prolongado (12–24 h):** não executado. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
+- **Soak test prolongado (12-24 h):** não executado; cancelado pelo usuário em 29/12/2026 e removido do `TODO.MD`. Existe apenas `Tests/automation/stress.ps1` (100 abas, 300 edições/undos, execução manual).
 - **Análise com WinDbg dos dumps do WER:** não possível — não há `cdb.exe`/`windbg.exe` instalado na máquina.
 - **Testes de concorrência:** não executados separadamente (cobertos indiretamente pelo cenário 8/9 do fuzz E2E).
 
