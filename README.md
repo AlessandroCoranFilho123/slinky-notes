@@ -61,14 +61,11 @@ dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 # UI headless do app Avalonia (90 testes)
 dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 
-# Testes de integração WinRT (8 testes, apenas Windows)
-dotnet test Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj -c Release
-
-# Todas as suítes automatizáveis num comando (no Linux, use -SkipIntegration)
+# As duas suítes num comando (Windows; no Linux rode os dois acima, não há pwsh)
 powershell -ExecutionPolicy Bypass -File scripts/run-tests.ps1
 ```
 
-O CI (`.github/workflows/tests.yml`) roda as suítes no Windows e no Linux, gera o pacote Windows (`.zip`) e o pacote Linux (`.tar.gz`/`.deb`) como artefatos. Os scripts UIA em [`Tests/automation/`](Tests/automation/README.md) são legados da versão WinUI 3 (pacote MSIX descontinuado; ver [`Tests/automation/README.md`](Tests/automation/README.md)).
+O CI (`.github/workflows/tests.yml`) roda as duas suítes no Windows e no Linux e gera o pacote Windows (`.zip`) e o pacote Linux (`.tar.gz`/`.deb`) como artefatos. O legado WinUI 3 (projeto, IntegrationTests WinRT e E2E UIA) foi removido do repo em 01/01/2027.
 
 ## Pacotes e instalação
 

@@ -1,12 +1,8 @@
-# Roda todas as suites automatizaveis em um comando so (lacuna 7 da auditoria de
-# testes): Windows roda 3 suites (Core, UI headless Avalonia, IntegrationTests
-# WinRT); Linux roda 2 com -SkipIntegration. UITests WinUI foram aposentadas em
-# 28/12/2026 (.test-audit/decisoes.md) e os E2E UIA de Tests/automation/*.ps1
-# sao legado WinUI (sem alvo desde a desinstalacao do MSIX em 29/12/2026).
-param(
-    [switch]$SkipIntegration
-)
-
+# Roda todas as suites automatizaveis em um comando so: Core (SlinkyNotes.Tests)
+# e UI headless do Avalonia (SlinkyNotes.Avalonia.Tests). O legado WinUI 3 (projeto,
+# IntegrationTests WinRT e E2E UIA de Tests/automation) foi removido do repo em
+# 01/01/2027 — o produto e o app Avalonia, coberto por estas duas suites no CI
+# (Windows e Linux).
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
@@ -14,9 +10,6 @@ $suites = @(
     'Tests/SlinkyNotes.Tests.csproj',
     'Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj'
 )
-if (-not $SkipIntegration) {
-    $suites += 'Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj'
-}
 
 foreach ($suite in $suites) {
     Write-Host "== $suite"

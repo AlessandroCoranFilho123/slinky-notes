@@ -9,14 +9,13 @@ A versão Avalonia é o produto do Slinky Notes: em 29/12/2026 o usuário declar
 que “Avalonia vai ser a única versão existente de Slinky Notes”, desinstalou o
 pacote WinUI MSIX da máquina e instalou apenas o Avalonia em
 `%LOCALAPPDATA%\Programs\SlinkyNotes` com atalho “Slinky Notes”. O fonte WinUI 3
-(`SlinkyNotes/`) permanece no repositório até decisão de remoção, mas não é mais
-compilado nem publicado pelo CI/release e não é o produto distribuído. A
-execução em Linux real foi validada em **01/01/2027** (Zorin OS 18.2, sessão
-GNOME/Wayland com XWayland — ver
+(`SlinkyNotes/`) foi **removido do repositório em 01/01/2027** (junto com os
+IntegrationTests WinRT, os E2E UIA de `Tests/automation/`, os scripts/bat MSIX e
+os docs de MSIX; histórico no git). A execução em Linux real foi validada em
+**01/01/2027** (Zorin OS 18.2, sessão GNOME/Wayland com XWayland — ver
 [Validação em Linux real](#validação-em-linux-real-01012027-zorin-os-182--gnome-wayland--xwayland));
 falta publicar a tag `v1.0.24` (que gera os pacotes no workflow de release) —
 push e tag somente com autorização explícita (combinado em 29/12).
-Os dois apps compartilham `SlinkyNotes.Core`.
 
 ## Projetos
 
@@ -291,8 +290,8 @@ Primeira execução do app Avalonia em um Linux real (máquina do Alessandro,
 sessão GNOME Wayland; as janelas X11 do app são decoradas por `mutter-x11-frames`
 e o `TitleBarRow` próprio fica oculto, como projetado). Ambiente: .NET SDK
 10.0.405 em `~/.dotnet`; build Release `--no-incremental` com **0 warnings,
-0 erros**; suítes no Linux: Core **468/468** e Avalonia **90/90** (`dotnet test`,
-sem os IntegrationTests do Windows). Smoke interativo via X11/XWayland
+0 erros**; suítes no Linux: Core **468/468** e Avalonia **90/90** (`dotnet test`).
+Smoke interativo via X11/XWayland
 (`DISPLAY=:0`, teclas/eventos por `XTest` + `XSetInputFocus`, capturas por
 `import`, comparação por `compare -metric AE`):
 
@@ -362,9 +361,9 @@ sem os IntegrationTests do Windows). Smoke interativo via X11/XWayland
    **somente com autorização explícita** (push não autorizado); a tag gera os
    pacotes Windows zip e Linux tar.gz/`.deb`; (2) conferir os assets da release
    no GitHub; (3) reauditoria de testes fecha os resíduos dos critérios 4/7
-   (nota esperada ~9,8). Os scripts WinUI
-   de `Tests/automation/` são legados sem alvo desde a desinstalação do MSIX; a
-   cobertura atual é a Avalonia headless no CI. **Instalação local única
+   (nota esperada ~9,8). A cobertura atual é a Avalonia headless no CI (os E2E
+   UIA de `Tests/automation/` saíram do repo em 01/01/2027 junto com o WinUI).
+   **Instalação local única
    (29/12, aprovada)**: `%LOCALAPPDATA%\Programs\SlinkyNotes`
    (framework-dependent win-x64, ~128 MB) + atalho “Slinky Notes” no menu
    Iniciar; pacote WinUI MSIX desinstalado; partida validada (janela “Sem
