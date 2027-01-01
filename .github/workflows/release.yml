@@ -34,6 +34,11 @@ jobs:
         shell: pwsh
         run: ./scripts/build-windows-package.ps1 -Rid '${{ matrix.rid }}' -OutputDir release-assets -Version '${{ github.ref_name }}'
 
+      - name: Gerar instalador Windows (Inno Setup)
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: ./scripts/build-windows-installer.ps1 -Rid '${{ matrix.rid }}' -OutputDir release-assets -Version '${{ github.ref_name }}'
+
       - name: Gerar pacote Linux
         if: matrix.rid == 'linux-x64'
         run: bash scripts/build-linux-package.sh '${{ matrix.rid }}' release-assets '${{ github.ref_name }}'
