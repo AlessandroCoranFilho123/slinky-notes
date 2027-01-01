@@ -15,7 +15,7 @@ Fase 4 foi executada.
 **Falta:** métricas e traces de runtime (tempo de partida, alocações por
 operação, operações lentas) para investigar problemas sem reprodução manual;
 hoje só existe o `crash.log` com rotação.
-**Arquivos:** `SlinkyNotes.Avalonia/App.axaml.cs`, `SlinkyNotes/App.xaml.cs`,
+**Arquivos:** `SlinkyNotes.Avalonia/App.axaml.cs`,
 `SlinkyNotes.Core/` (pontos de medição).
 
 ## 3. Mutador automatizado de mutação
