@@ -58,7 +58,7 @@ Antes de um smoke test ou medição, use `--no-incremental` no build do Avalonia
 # Núcleo multiplataforma (468 testes)
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 
-# UI headless do app Avalonia (89 testes)
+# UI headless do app Avalonia (90 testes)
 dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 
 # Testes de integração WinRT (8 testes, apenas Windows)
