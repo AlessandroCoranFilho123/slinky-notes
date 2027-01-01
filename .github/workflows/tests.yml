@@ -51,12 +51,22 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Setup Xvfb for headless UI tests
-        uses: GabrielBB/xvfb-action@v1
-        with:
-          run: |
-            export DISPLAY=:99
-            ./scripts/run-tests.ps1
+      # Display virtual (Xvfb): as suítes headless do Avalonia não precisam de
+      # display, mas o X11 E2E futuro (XTest/xdotool) vai precisar; deixar o
+      # display pronto e exportado para os passos seguintes.
+      - name: Iniciar display virtual (Xvfb)
+        shell: bash
+        run: |
+          if ! command -v Xvfb >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends xvfb
+          fi
+          Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: Rodar suítes automatizáveis
+        shell: pwsh
+        run: ./scripts/run-tests.ps1
 
       - name: Empacotar Linux x64
         run: bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-ci
