@@ -9,11 +9,14 @@ e `docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`.
 
 A associação base de `.txt` (ícone + ProgId + “Abrir com”) foi registrada na máquina
 local Windows em 29/12 por `scripts/install-file-associations.ps1` — ver
-`docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`. No Linux, o
+`docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`. A partir da v1.0.24 o
+instalador `.exe` (Inno Setup, `scripts/installer/slinkynotes.iss`) empacota esse
+script e o roda na tarefa “Associar .txt” (reverte na desinstalação). No Linux, o
 `install.sh` do pacote já gera `.desktop` com `MimeType` para os tipos básicos
 (testado em 01/01/2027).
-**Falta (Windows):** empacotar a associação num instalador do zip Avalonia, estendê-la
-aos demais tipos de texto suportados e registrar o verbo “Editar” no menu de contexto
+**Falta (Windows):** estender a associação aos demais tipos de texto suportados
+(`-Extensions .txt,.md,.log,...` no `install-file-associations.ps1`, hoje padrão
+só `.txt`) e registrar o verbo “Editar” no menu de contexto
 (`SystemFileAssociations\<extensão>\shell\…`).
 **Falta (Linux):** estender o `MimeType` do `.desktop` gerado pelo `install.sh` aos
 demais tipos suportados e, se necessário, ação customizada para Nautilus e/ou Thunar.

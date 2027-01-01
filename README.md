@@ -74,13 +74,16 @@ O CI (`.github/workflows/tests.yml`) roda as suítes no Windows e no Linux, gera
 
 Na [release mais recente](https://github.com/AlessandroCoranFilho123/slinky-notes/releases/latest), baixe o pacote da sua plataforma:
 
-- **Windows**: `SlinkyNotes-<versão>-win-x64.zip` (self-contained). Extraia e execute `SlinkyNotes.exe`. Ainda não há instalador nem associação de arquivos registrada no sistema (item 1 de [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD)).
+- **Windows**: duas opções —
+  - `SlinkyNotes-Setup-<versão>.exe`: instalador por usuário (Inno Setup, sem UAC/admin). Instala em `%LOCALAPPDATA%\Programs\SlinkyNotes`, cria o atalho no menu Iniciar, e oferece atalho na área de trabalho e a associação de `.txt` (ícone, “Abrir com” e menu “Novo”, reversíveis na desinstalação).
+  - `SlinkyNotes-<versão>-win-x64.zip` (self-contained): versão portable — extraia e execute `SlinkyNotes.exe` (sem instalador nem associação automática; item 1 de [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) segue aberto para os demais tipos de texto e o verbo “Editar”).
 - **Linux**: `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh`, que instala em `~/.local/share/SlinkyNotes`, cria o atalho `~/.local/bin/slinky-notes`, a entrada `.desktop` e o ícone; quando disponível, há também `slinky-notes_<versão>_amd64.deb`.
 
 Para gerar os pacotes localmente:
 
 ```bash
 powershell -File scripts/build-windows-package.ps1 -OutputDir dist
+powershell -File scripts/build-windows-installer.ps1 -Version 0.0.0-dev   # requer Inno Setup 6 (ISCC)
 bash scripts/build-linux-package.sh linux-x64 dist 0.0.0-dev
 ```
 

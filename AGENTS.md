@@ -65,13 +65,21 @@ autorização explícita).
   `7ef332b`/`59695e5`).
 - `scripts/` — `run-tests.ps1` (roda as suítes automatizáveis num comando: 3 no
   Windows, 2 com `-SkipIntegration`; é o comando único de teste do CI),
-  `build-windows-package.ps1` (publish self-contained + zip do Avalonia) e
+  `build-windows-package.ps1` (publish self-contained + zip do Avalonia),
+  `build-windows-installer.ps1` (publish + compila `installer/slinkynotes.iss` com
+  o Inno Setup 6 e gera `SlinkyNotes-Setup-<versão>.exe`; instala via
+  Chocolatey se o ISCC não existir) e
   `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb`
   se houver `dpkg-deb`) e `install-file-associations.ps1` (registro reversível, em
   HKCU, da associação de `.txt`: ícone do Slinky, ProgId `SlinkyNotes.txt`, menu
-  “Novo” e recomendação em “Abrir com”; `-Uninstall` reverte). Legado WinUI (fora do
+  “Novo” e recomendação em “Abrir com”; `-Uninstall` reverte — é o script que o
+  instalador `.exe` empacota e roda na tarefa “Associar .txt”). Legado WinUI (fora do
   CI/produto): `Prepare-DevelopmentCertificate.ps1`, `Install-SlinkyNotes.ps1`,
   `Remove-StaleSlinkyNotesOpenWith.ps1`.
+- `scripts/installer/slinkynotes.iss` — script Inno Setup 6 do instalador Windows
+  (instalador por usuário em `%LOCALAPPDATA%\Programs\SlinkyNotes`, sem UAC; AppId
+  próprio `{8FEB6BAB-…}`, distinto do GUID MSIX legado; tarefas de área de trabalho
+  e associação de `.txt`; `[UninstallRun]` reverte a associação).
 - `instalar-slinkynotes.bat` — legado WinUI: cert + build assinado self-contained +
   registro do cert nas stores de máquina (UAC) + `Add-AppxPackage`.
 - `.github/workflows/tests.yml` — CI: job `test` (windows-latest) roda as 3 suítes
@@ -79,8 +87,8 @@ autorização explícita).
   job `avalonia-linux` (ubuntu-latest) roda com `-SkipIntegration` e empacota o
   Linux x64 (`slinkynotes-linux-x64`). Sem jobs WinUI/MSIX/trimming desde 29/12.
 - `.github/workflows/release.yml` — job `avalonia` (matriz `win-x64` e `linux-x64`)
-  gera os pacotes zip/tar.gz/`.deb` e a release publica apenas esses assets (sem
-  MSIXbundle do WinUI).
+  gera os pacotes zip/**instalador `.exe` (Inno Setup)**/tar.gz/`.deb` e a release
+  publica apenas esses assets (sem MSIXbundle do WinUI).
 
 ## Ambiente (máquina do Alessandro, verificado em 22/12/2026)
 
@@ -253,8 +261,11 @@ símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
   0–3 passo 0,25, escala 25–200% passo 5). Caminho Windows validado em smoke UIA
   com "Microsoft Print to PDF" (PDF de 42 KB); `nStartPage`/`nMaxPage` do
   `PRINTDLGEX` precisam ser `START_PAGE_GENERAL`/`0xFFFF` (senão `E_INVALIDARG`).
-- **Empacotamento/CI (29/12)**: `scripts/build-windows-package.ps1` (zip) e
-  `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`). `tests.yml`:
+- **Empacotamento/CI (29/12; instalador Windows em 01/01/2027)**:
+  `scripts/build-windows-package.ps1` (zip), `scripts/build-windows-installer.ps1`
+  + `scripts/installer/slinkynotes.iss` (instalador `.exe` Inno Setup por usuário,
+  com tarefa opcional de associação de `.txt` via `install-file-associations.ps1`)
+  e `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`). `tests.yml`:
   job `test` (Windows, 3 suítes via `run-tests.ps1`, artefato zip) e
   `avalonia-linux` (Linux, 2 suítes com `-SkipIntegration`, artefato tar.gz/`.deb`);
   `release.yml`: só o job `avalonia` (matriz win-x64/linux-x64), sem MSIXbundle do

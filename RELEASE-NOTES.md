@@ -28,9 +28,12 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   com a cor de accent do tema e botão X para fechar), com Enter/Esc e clique fora
   do cartão funcionando como no `ContentDialog` do WinUI; o seletor de tema também
   é cartão in-window (não há mais janela separada para trocar de tema).
-- **Pacotes**: `SlinkyNotes-<versão>-win-x64.zip` (Windows, self-contained) e
-  `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` (e `.deb` quando
-  disponível).
+- **Pacotes**:
+  - **Windows**: `SlinkyNotes-Setup-<versão>.exe` (instalador por usuário, sem
+    UAC/admin, com atalho no menu Iniciar e associação opcional de `.txt`) e
+    `SlinkyNotes-<versão>-win-x64.zip` (versão portable self-contained).
+  - **Linux**: `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` e
+    `slinky-notes_<versão>_amd64.deb`.
 - **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
   atômica), 90 testes headless de UI do Avalonia (incluindo `MainWindow`,
   drag & drop, diálogos in-window e diálogo de impressão) e 8 testes de
