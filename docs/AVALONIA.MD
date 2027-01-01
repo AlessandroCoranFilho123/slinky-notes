@@ -24,7 +24,7 @@ push e tag somente com autorização explícita (combinado em 29/12).
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App WinUI 3 legado (referencia `SlinkyNotes.Core`; fonte mantido no repositório, não compilado nem publicado pelo CI/release) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma — produto a partir da v1.0.24; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **90 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **91 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela, título do SO sem marcador de sujo); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -184,8 +184,10 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   (após a auditoria de testes de 28/12: stores, NoteDocument, ThemeService e
   seam de escrita; contagem histórica da baseline era 416).
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **90/90** no Linux (01/01/2027; a contagem Windows era 89/89 até o teste novo
-  `SaveViaPage_ClearsDirtyMarkerFromWindowTitle` de 01/01) (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  **91/91** no Linux (01/01/2027; o 91º teste
+  `DirtyUntitledNote_KeepsWindowTitlePlain_ButShowsBulletOnPill` e o
+  `SaveViaPage_..._TabPill_...` renomeado cobrem o título do SO sem `•`;
+  antes eram 90) (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
   digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
   salvar; busca/substituição com MatchCase/Enter/Esc; `DialogHost` + `MessageDialog`
   (resultados por clique, Esc, Enter com/sem default, light dismiss, swallow de
@@ -213,7 +215,10 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   - Menu Arquivo: 12 itens + 4 separadores na ordem/exato texto do WinUI
     (incl. "Abrir recente" com "(nenhum arquivo recente)" desabilitado).
   - Digitação → status `Ln 1, Col 4 · UTF-8 · CRLF · 3 caracteres`; bullet `•`
-    de não salvo no pill e no título da janela (`Sem título • - Slinky Notes`).
+    de não salvo **só no pill da aba**. O título do SO fica com o nome limpo
+    (`Sem título - Slinky Notes`; antes levava `•`, que o frame
+    `mutter-x11-frames` renderizava como glifo errado — ver
+    [`correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD)).
   - Tema: seletor “Configurar tema” abre como card in-window no `DialogHost`
     (substituiu a janela owned das primeiras rodadas; ver evidência de 28/12),
     5 rádios nos grupos certos, seleção aplica + grava `settings.json`
@@ -290,14 +295,16 @@ Primeira execução do app Avalonia em um Linux real (máquina do Alessandro,
 sessão GNOME Wayland; as janelas X11 do app são decoradas por `mutter-x11-frames`
 e o `TitleBarRow` próprio fica oculto, como projetado). Ambiente: .NET SDK
 10.0.405 em `~/.dotnet`; build Release `--no-incremental` com **0 warnings,
-0 erros**; suítes no Linux: Core **468/468** e Avalonia **90/90** (`dotnet test`).
+0 erros**; suítes no Linux: Core **468/468** e Avalonia **91/91** (`dotnet test`).
 Smoke interativo via X11/XWayland
 (`DISPLAY=:0`, teclas/eventos por `XTest` + `XSetInputFocus`, capturas por
 `import`, comparação por `compare -metric AE`):
 
 - **Partida por argv**: `SlinkyNotes arquivo.txt` abre a aba e o título vira
-  `arquivo.txt - Slinky Notes`; digitação marca o `•` de não salvo; `Ctrl+S`
-  grava o arquivo e limpa o marcador no título e no pill.
+  `arquivo.txt - Slinky Notes`; digitação marca o `•` de não salvo **no pill
+  da aba** (o título do SO permanece `arquivo.txt - Slinky Notes`, sem marcador
+  — ver [`correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD));
+  `Ctrl+S` grava o arquivo e limpa o marcador no pill.
 - **Sessão/recentes**: fechar grava `session-<pid>.json` e `recent-files.json`
   em `~/.local/share/SlinkyNotes` / `~/.config/SlinkyNotes`; reabrir sem argv
   restaura a aba do arquivo.
@@ -325,10 +332,20 @@ Smoke interativo via X11/XWayland
   renderiza sem glifo faltante e o acento/cedilha do PT-BR aparecem corretamente.
 - **Threading (correção)**: `NoteDocument` emite `PropertyChanged` após
   `ConfigureAwait(false)` (thread pool); os handlers de UI em `MainWindow`
-  (título/aba/arquivo) e `NotePage` (linha de caminho) agora fazem marshal para
-  a UI thread. Sem isso o marcador `•` do título ficava preso depois de salvar
-  (observado no smoke Linux e reproduzido por
-  `SaveViaPage_ClearsDirtyMarkerFromWindowTitle`).
+  (título/aba/arquivo) e `NotePage` (linha de caminho) fazem marshal para a UI
+  thread. Sem isso o marcador `•` do pill/título ficava preso depois de salvar
+  (observado no smoke Linux de 01/01 e reproduzido por teste). Mais tarde no
+  mesmo dia o `•` foi removido do título do SO (glifo errado no frame do
+  servidor); o teste virou
+  `SaveViaPage_ClearsDirtyMarkerFromTabPill_AndWindowTitleNeverHasMarker`
+  e ganhou o `DirtyUntitledNote_...` — ver
+  [`correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD).
+- **Teclado / dead keys (ABNT2)**: acentos (`ã`, `á`, `â`, `à`, `~`, `^`, `` ` ``,
+  `´` via AltGr) dependem do layout/engine ibus ativo na sessão. No mesmo dia
+  o engine runtime estava `us` apesar de `br` no gsettings, e os acentos
+  falhavam em qualquer cliente X11; `ibus engine xkb:br::por` restaurou a
+  composição, verificada por matriz XTest. Diagnóstico e comandos em
+  [`correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD).
 - **Pacotes**: `scripts/build-linux-package.sh linux-x64 dist 1.0.24` gerou
   `SlinkyNotes-1.0.24-linux-x64.tar.gz` (43 MB, 227 arquivos) e
   `slinky-notes_1.0.24_amd64.deb` (35 MB). `install.sh` testado em pasta

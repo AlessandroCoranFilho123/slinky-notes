@@ -305,26 +305,61 @@ public sealed class MainWindowTests : AvaloniaUiTest
     }
 
     [AvaloniaFact]
-    public void SaveViaPage_ClearsDirtyMarkerFromWindowTitle()
+    public void SaveViaPage_ClearsDirtyMarkerFromTabPill_AndWindowTitleNeverHasMarker()
     {
         var path = Path.Combine(TestDirectory, "salvar.txt");
         File.WriteAllText(path, "conteúdo");
         var window = ShowMainWindow();
 
         Open(window, path);
+        var pill = Pills(window).Single(p => ((NoteDocument)p.Tag!).FilePath == path);
         window.ActiveNote!.Text = "alterado";
         Pump();
-        Assert.Equal("salvar.txt • - Slinky Notes", window.Title);
+
+        // The OS window title carries the plain document name only; the dirty
+        // bullet lives in the tab pill (it renders as a wrong glyph in the
+        // Linux server-drawn window frame).
+        Assert.Equal("salvar.txt - Slinky Notes", window.Title);
+        Assert.Equal("salvar.txt •", PillTitle(pill));
 
         // SaveAsync clears IsDirty after an I/O continuation (thread pool in the
-        // real app): the title handlers must marshal the refresh to the UI thread.
+        // real app): the pill handler must marshal the refresh to the UI thread.
         var saveTask = window.ActivePage!.SaveAsync();
         WaitFor(() => saveTask.IsCompleted);
         saveTask.GetAwaiter().GetResult();
-        WaitFor(() => window.Title == "salvar.txt - Slinky Notes");
+        WaitFor(() => PillTitle(pill) == "salvar.txt");
+        Assert.Equal("salvar.txt - Slinky Notes", window.Title);
         Assert.False(window.ActiveNote.IsDirty);
         Assert.Equal("alterado", File.ReadAllText(path));
     }
+
+    [AvaloniaFact]
+    public void DirtyUntitledNote_KeepsWindowTitlePlain_ButShowsBulletOnPill()
+    {
+        var window = ShowMainWindow();
+        var pill = Pills(window).Single(p => ((NoteDocument)p.Tag!).FilePath is null);
+
+        window.ActiveNote!.Text = "digitado";
+        Pump();
+
+        // The OS title never carries the dirty bullet (wrong glyph in the Linux
+        // server-drawn frame); the in-app tab pill keeps it.
+        Assert.Equal("Sem título - Slinky Notes", window.Title);
+        Assert.Equal("Sem título •", PillTitle(pill));
+
+        // Discard the dirty tab before teardown: leaving it open makes Dispose's
+        // Close() open the save confirmation and leaks DialogCoordinator state.
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Don't save
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
+    }
+
+    private static string PillTitle(Button pill)
+        => ((Grid)pill.Content!).Children.OfType<TextBlock>().Single().Text ?? string.Empty;
 
     [AvaloniaFact]
     public void OpenPathAsync_RefreshesRecentFilesMenu()

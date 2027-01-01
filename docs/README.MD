@@ -56,6 +56,8 @@ WinUI 3/MSIX foi removido do repo em 01/01/2027 (histórico no git e em
 | [`NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD) | “Novo > Arquivo de texto”: ProgId órfão em `.txt` + falta de `txtfile\ShellNew`; correção + limpeza de 22 valores pendurados + armadilhas de script |
 | [`ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`](correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD) | Associação de `.txt` + ícone do Slinky (Avalonia, exe não empacotado): ProgId `SlinkyNotes.txt`, ícone, menu Novo e “Abrir com”; `UserChoice` protegido exige “Sempre” uma vez; script reversível |
 | [`CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD) | Correções achadas no smoke Linux real: “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto (`DialogResult.Close`) e o marcador `•` ficava preso após salvar (`PropertyChanged` fora da UI thread) |
+| [`TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD) | Marcador `•` saiu do título do SO (glifo errado no frame `mutter-x11-frames`); sujo fica só no pill da aba; título sempre com nome limpo |
+| [`TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys não funcionavam no Linux: engine ibus/XWayland ativo `us` apesar de `br` no gsettings; diagnóstico, `ibus engine xkb:br::por` e matriz ABNT2 verificada |
 
 ## `arquivados/` — registros históricos
 

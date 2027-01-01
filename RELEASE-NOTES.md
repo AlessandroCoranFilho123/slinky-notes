@@ -35,17 +35,26 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   - **Linux**: `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` e
     `slinky-notes_<versão>_amd64.deb`.
 - **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
-  atômica), 90 testes headless de UI do Avalonia (incluindo `MainWindow`,
-  drag & drop, diálogos in-window e diálogo de impressão) e 8 testes de
-  integração WinRT no Windows, todos num comando único
-  (`scripts/run-tests.ps1`). O CI roda as suítes no Windows e no Linux e
-  empacota as duas plataformas.
+  atômica) e 91 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  drag & drop, diálogos in-window, diálogo de impressão e o título da janela
+  sem marcador de sujo), todos num comando único
+  (`scripts/run-tests.ps1`). O CI roda as suítes no Windows e no Linux (com
+  display virtual Xvfb no job Linux) e empacota as duas plataformas.
 - **Validado em Linux real** (Zorin OS 18.2, GNOME/Wayland): partida, abas,
   sessão/arquivos recentes, instância única, diálogo de alterações não salvas,
   zoom e impressão via CUPS (`lp`/`lpr`).
 - **Correções**: “Cancelar”/Esc no diálogo de alterações não salvas não
   descartam mais o texto (antes fechavam a aba/janela descartando); o marcador
-  de não salvo (`•`) no título e na aba agora some imediatamente após salvar.
+  de não salvo (`•`) some imediatamente após salvar e, a partir desta versão,
+  aparece apenas no pill da aba — o título da janela (taskbar/Alt-Tab) mostra
+  só o nome limpo do documento, corrigindo o glifo do `•` na decoração de
+  janela desenhada pelo Linux (`mutter-x11-frames`).
+- **Linux/teclado**: acentos e dead keys (`ã`, `á`, `â`, `à`, `~`, `^`, `` ` ``,
+  `´`) dependem do layout/engine de entrada da sessão; se o sistema estiver com
+  o engine `us` mesmo com o layout ABNT2 configurado, rode
+  `ibus engine xkb:br::por` (ou reaplique “Portuguese (Brazil)” em
+  Configurações → Teclado). Detalhes em
+  `docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`.
 
 ## v1.0.23
 

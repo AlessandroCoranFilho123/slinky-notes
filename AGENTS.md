@@ -44,12 +44,13 @@ autorização explícita).
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **90 testes** headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **91 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
   `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
   dismiss, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`,
   `MainWindow` com `AppServices` injetado — startup/abas/menus/atalhos/sessão/
-  fechamento/drag & drop de arquivo pelo editor, diálogo no host da janela).
+  fechamento/drag & drop de arquivo pelo editor, diálogo no host da janela,
+  título do SO sem marcador de sujo).
 - `scripts/` — `run-tests.ps1` (roda as 2 suítes automatizáveis — Core e Avalonia
   headless — num comando único; é o comando de teste do CI nas duas plataformas),
   `build-windows-package.ps1` (publish self-contained + zip do Avalonia),
@@ -151,7 +152,7 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   instância única (segunda execução sai em ~0,07 s e a primária abre o arquivo),
   diálogo “Alterações não salvas” (Esc/Cancelar cancelam; “Não salvar” descarta),
   zoom (`Ctrl+=`/`Ctrl+0`) e impressão via `UnixPrintJob` com `lp` stub. Suítes no
-  Linux: Core 468/468, Avalonia 90/90. Pacotes `tar.gz` (43 MB) e `.deb` (35 MB)
+  Linux: Core 468/468, Avalonia 91/91. Pacotes `tar.gz` (43 MB) e `.deb` (35 MB)
   gerados e instalados via `install.sh` em `~/.local`. Dois defeitos corrigidos no
   caminho (ver `docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`):
   (1) “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto
@@ -159,6 +160,16 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   ficava preso no título após salvar (`PropertyChanged` do Core chega na thread
   pool; handlers de UI agora fazem marshal para a UI thread). Evidência completa em
   `docs/AVALONIA.MD` (seção “Validação em Linux real”).
+- **Título do SO sem `•` e acentos no Linux (01/01/2027, noite)**: (1) o marcador
+  de não salvo saiu do título da janela (no Linux o frame `mutter-x11-frames`
+  renderizava o `•` como glifo errado, ex.: `Sem título ܁ - Slinky Notes`); o
+  `•` fica só no pill da aba e o título usa `NoteTitle` (nome limpo) — ver
+  `docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`; teste novo
+  `DirtyUntitledNote_...` e `SaveViaPage_..._TabPill_...`, suíte Avalonia 91/91.
+  (2) A queixa de `ã/~ /^/´/`` no Linux era layout/engine ibus da sessão em `us`
+  apesar de `br` no gsettings; `ibus engine xkb:br::por` restaurou a composição
+  (matriz ABNT2 verificada via XTest). Sem mudança de código do app; diagnóstico em
+  `docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`.
 - **Legado WinUI 3 removido do repo (01/01/2027)**: projeto `SlinkyNotes/`
   (WinUI 3/MSIX), `Tests/SlinkyNotes.IntegrationTests/` (WinRT dos serviços
   legados), `Tests/automation/` (E2E UIA), `instalar-slinkynotes.bat`, scripts
@@ -172,7 +183,7 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
   in-window sem chrome com accent da paleta do tema e botão X no cartão). Testes headless
-  **90/90** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  **91/91** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
@@ -189,7 +200,9 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   testhost não empacotado não ativa WinRT) em `.test-audit/` (`estado.md`,
   `relatorio-rodada5.md`, `decisoes.md`). Cobertura Core 85,8% linhas; seams de
   escrita `IFileIo` em `NoteDocument`/`SettingsStore` (produção intocada);
-  suítes: Core 468/468, Avalonia 90/90, Integration 8/8 via `scripts/run-tests.ps1`.
+  suítes na época: Core 468/468, Avalonia 90/90, Integration 8/8 via
+  `scripts/run-tests.ps1` (a Integration WinRT foi removida com o WinUI em
+  01/01; a suíte Avalonia está em 91/91).
   Resíduos aceitos (decisão de produto, não de teste): E2E automatizado no CI e
   superfície WinUI (retirada do CI em 29/12).
 - **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
@@ -452,6 +465,8 @@ fonte; o histórico ficou nos `arquivados/` e no git. Evidências visuais ficam 
 | [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
 | [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
 | [`docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD) | Correções achadas no smoke Linux real: “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto (`DialogResult.Close`) e o marcador `•` ficava preso após salvar (`PropertyChanged` fora da UI thread) |
+| [`docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD) | Marcador `•` removido do título do SO (glifo errado no frame `mutter-x11-frames`); sujo fica só no pill; título usa `NoteTitle` |
+| [`docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys no Linux: engine ibus/XWayland em `us` apesar de `br`; `ibus engine xkb:br::por`; matriz ABNT2 e comandos de diagnóstico |
 | [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux, na release v1.0.24), associação de `.bat`/`.cmd`, teste E2E de impressão contra spooler real e “Novo > Arquivo de texto” no instalador (validação em Linux real concluída em 01/01) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
