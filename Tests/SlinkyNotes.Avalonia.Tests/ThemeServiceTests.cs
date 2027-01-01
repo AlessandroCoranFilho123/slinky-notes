@@ -17,8 +17,8 @@ public sealed class ThemeServiceTests : IDisposable
 
     public ThemeServiceTests()
     {
-        // Regra 6: a suíte nunca toca o settings.json do usuário. Instância
-        // isolada em pasta temporária substitui a singleton só durante o teste.
+        // Rule 6: the suite never touches the user's settings.json. Isolated
+        // instance in a temporary folder replaces the singleton only during the test.
         directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-theme-tests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         var isolated = new ThemeService(new AppServices(directory));
@@ -67,11 +67,11 @@ public sealed class ThemeServiceTests : IDisposable
             Assert.Same(selection, service.Selection);
             Assert.Same(controlHover, service.ControlHover);
 
-            // Esperado literal (ThemePalette.cs), nunca derivado da lógica de
-            // produção: o teste não pode chamar o código que está verificando.
-            // Os dois alvos possíveis ficam fora do lift de foreground (só
-            // escuros com pico < 240 são levantados; DarkDracula tem pico 248
-            // e LightYellowish é claro).
+            // Literal expected (ThemePalette.cs), never derived from production
+            // logic: the test cannot call the code it is verifying.
+            // The two possible targets fall outside the foreground lift (only
+            // darks with peak < 240 are lifted; DarkDracula has peak 248
+            // and LightYellowish is light).
             if (target == AppTheme.DarkDracula)
             {
                 Assert.Equal(ToColor((0x28, 0x2A, 0x36)), background.Color); // Background
@@ -250,9 +250,9 @@ public sealed class ThemeServiceTests : IDisposable
     [AvaloniaFact]
     public void Constructing_WithEmptyFolder_DoesNotCreateSettingsFile()
     {
-        // Regra 6 na raiz: carregar tema não é persistir. O initializer estático
-        // (e qualquer instância isolada) que reescrevesse o settings.json ao
-        // carregar deixaria o teste escrevendo no perfil do usuário.
+        // Rule 6 at root: loading theme is not persisting. The static initializer
+        // (and any isolated instance) that rewrites settings.json on load would
+        // leave the test writing to the user profile.
         var dir = Path.Combine(Path.GetTempPath(), $"slinkynotes-theme-noop-{Guid.NewGuid():N}");
         Directory.CreateDirectory(dir);
         try
@@ -261,7 +261,7 @@ public sealed class ThemeServiceTests : IDisposable
 
             Assert.Equal(AppTheme.LightDefault, service.Current);
             Assert.False(File.Exists(Path.Combine(dir, "settings.json")),
-                "construir ThemeService não pode criar/persistir settings.json");
+                "constructing ThemeService must not create/persist settings.json");
         }
         finally
         {

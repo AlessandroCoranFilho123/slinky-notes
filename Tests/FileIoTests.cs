@@ -8,10 +8,10 @@ using Xunit;
 namespace SlinkyNotes.Tests;
 
 /// <summary>
-/// SystemFileIo é a implementação de produção do seam IFileIo. O Move precisa
-/// sobrescrever: os stores atômicos (NoteDocument, SettingsStore) renomeiam o
-/// temporário por cima do alvo existente, e um overwrite:false só quebraria em
-/// tempo de execução, no caminho do dado do usuário.
+/// SystemFileIo is the production implementation of the IFileIo seam. Move must
+/// overwrite: atomic stores (NoteDocument, SettingsStore) rename the temp file
+/// over the existing target, and overwrite:false would only break at runtime in
+/// the user data path.
 /// </summary>
 public sealed class FileIoTests : IDisposable
 {
@@ -20,8 +20,8 @@ public sealed class FileIoTests : IDisposable
     public FileIoTests()
     {
         // O codepage 1252 exige o provedor registrado; TextFileCodec registra no
-        // construtor estático, mas este teste não passa por ele e não pode
-        // depender da ordem de execução das classes de teste.
+        // static constructor, but this test doesn't go through it and cannot
+        // depend on test class execution order.
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-fileio-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);

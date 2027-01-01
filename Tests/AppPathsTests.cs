@@ -6,8 +6,8 @@ using Xunit;
 namespace SlinkyNotes.Tests;
 
 /// <summary>
-/// AppPaths é a raiz de todo estado do app (recovery, sessão, recentes, settings):
-/// um caminho errado aqui esconde ou destrói dados do usuário.
+/// AppPaths is the root of all app state (recovery, session, recent, settings):
+/// a wrong path here hides or destroys user data.
 /// </summary>
 public sealed class AppPathsTests
 {
@@ -56,7 +56,7 @@ public sealed class AppPathsTests
 
         if (OperatingSystem.IsWindows())
         {
-            // Convenção Slinky: %APPDATA%\SlinkyNotes (data e config juntos).
+            // Slinky convention: %APPDATA%\SlinkyNotes (data and config together).
             Assert.Equal(
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SlinkyNotes"),
                 paths.DataDirectory);
@@ -64,8 +64,8 @@ public sealed class AppPathsTests
         }
         else
         {
-            // XDG base dir: estado em XDG_DATA_HOME (ou ~/.local/share), config em
-            // XDG_CONFIG_HOME (ou ~/.config).
+            // XDG base dir: state in XDG_DATA_HOME (or ~/.local/share), config in
+            // XDG_CONFIG_HOME (or ~/.config).
             var xdgData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
             var expectedData = string.IsNullOrWhiteSpace(xdgData)
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share", "SlinkyNotes")

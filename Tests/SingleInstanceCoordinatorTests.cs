@@ -75,8 +75,8 @@ public sealed class SingleInstanceCoordinatorTests : IDisposable
     [Fact]
     public void NotifyPrimary_WithoutListener_FallsBackToPendingFile_WhichDrainsInOrder()
     {
-        // Sem instância escutando: a ativação vira arquivo atômico em Pending/.
-        // (Connect sem servidor espera o timeout; o teste aceita esse custo uma vez.)
+        // No instance listening: activation becomes atomic file in Pending/.
+        // (Connect without server waits for timeout; test accepts this cost once.)
         var orphan = new SingleInstanceCoordinator(new AppPaths(directory));
         Assert.True(orphan.NotifyPrimary(new SingleInstanceActivation { Paths = { "C:/a.txt" } }));
         orphan.Dispose();

@@ -53,7 +53,7 @@ public sealed class RecoveryStoreTests : IDisposable
         await store.DeleteSnapshotAsync(id, generation: 2);
         Assert.False(File.Exists(SnapshotPath(id)));
 
-        // Tick capturado antes do salvar: precisa ser recusado, não ressuscitar.
+        // Tick captured before save: must be rejected, not resurrected.
         await store.SaveSnapshotAsync(id, Snapshot("rascunho"), generation: 1);
 
         Assert.False(File.Exists(SnapshotPath(id)), "snapshot obsoleto ressuscitado após o salvar (R1)");
@@ -137,15 +137,15 @@ public sealed class RecoveryStoreTests : IDisposable
 
         var leftovers = await store.FindLeftoverSnapshotsAsync();
 
-        Assert.False(File.Exists(stale), ".tmp velho é lixo de processo morto");
-        Assert.True(File.Exists(fresh), ".tmp fresco pode estar em voo em outra janela viva");
+        Assert.False(File.Exists(stale), ".tmp old is dead process garbage");
+        Assert.True(File.Exists(fresh), ".tmp fresh may be in-flight in another live window");
         Assert.Contains(leftovers, item => item.Snapshot.Text == "vale");
-        // PID próprio conta como obsoleto no startup (o processo ainda não produziu
-        // snapshot próprio; um PID reciclado é resíduo) — mesma semântica documentada
-        // de SessionStore.IsOwnedByLiveProcess.
+        // Own PID counts as stale at startup (process hasn't produced its own
+        // snapshot yet; a recycled PID is residue) — same documented semantics
+        // as SessionStore.IsOwnedByLiveProcess.
         Assert.Contains(leftovers, item => item.Snapshot.Text == "vivo");
         Assert.DoesNotContain(leftovers, item => item.Path == corrupt);
-        // Ordenação por SavedAt (o mais antigo primeiro).
+        // Sorted by SavedAt (oldest first).
         Assert.Equal(new[] { "vale", "vivo" }, leftovers.Select(item => item.Snapshot.Text).ToArray());
     }
 }

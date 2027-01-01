@@ -65,8 +65,8 @@ public sealed class PersistenceTests
         Assert.Equal(snapshot.LineEnding, restored.LineEnding);
         Assert.False(RecoverySnapshotCodec.TryDeserialize("not-json", out _));
 
-        // Snapshots de versões antigas (sem token) desserializam com null — o restore
-        // precisa tratar isso como nota sem título, como sempre fez.
+        // Legacy snapshots (without token) deserialize with null — restore
+        // must treat this as untitled note, as always.
         var legado = @"{""Text"":""x"",""FilePath"":""C:\\x.txt""}";
         Assert.True(RecoverySnapshotCodec.TryDeserialize(legado, out var antigo));
         Assert.Null(antigo!.FileToken);

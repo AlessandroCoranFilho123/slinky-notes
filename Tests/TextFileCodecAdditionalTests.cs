@@ -4,9 +4,9 @@ using Xunit;
 namespace SlinkyNotes.Tests
 {
     /// <summary>
-    /// Casos adicionais de fallback Windows-1252 para bytes que não são UTF-8 valido.
-    /// O decodificador nunca deve lancar excecao nesses casos: deve cair em Windows-1252
-    /// (decoder com replacement fallback) e retornar texto valido.
+    /// Additional Windows-1252 fallback cases for bytes that are not valid UTF-8.
+    /// The decoder must never throw in these cases: it must fall back to Windows-1252
+    /// (decoder with replacement fallback) and return valid text.
     /// </summary>
     public sealed class TextFileCodecAdditionalTests
     {
@@ -19,8 +19,8 @@ namespace SlinkyNotes.Tests
         [InlineData(new byte[] { 0x20, 0x80, 0x20 })]           // continuation byte without lead
         public void Decode_InvalidUtf8Bytes_FallBackToWindows1252(byte[] bytes)
         {
-            // Nenhum desses arrays e UTF-8 valido, portanto o decodificador cai no
-            // Windows-1252 e nunca lancar excecao (replacement fallback no decoder).
+            // None of these arrays are valid UTF-8, so the decoder falls back to
+            // Windows-1252 and never throws (replacement fallback in decoder).
             var result = TextFileCodec.Decode(bytes);
 
             Assert.NotNull(result.Text);

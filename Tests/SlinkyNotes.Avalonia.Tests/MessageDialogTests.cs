@@ -26,9 +26,9 @@ public sealed class MessageDialogTests : IDisposable
 
     public MessageDialogTests()
     {
-        // Regra 6: instância isolada em pasta temporária (mesmo padrão dos
-        // ThemeServiceTests) — nenhum teste de diálogo toca o settings.json do
-        // usuário, mesmo se um teste futuro trocar o tema.
+        // Rule 6: isolated instance in a temporary folder (same pattern as
+        // ThemeServiceTests) — no dialog test touches the user's settings.json,
+        // even if a future test swaps the theme.
         directory = Path.Combine(Path.GetTempPath(), $"slinkynotes-msgdlg-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         previousInstance = ThemeService.SwapForTests(new ThemeService(new AppServices(directory)));
@@ -65,7 +65,7 @@ public sealed class MessageDialogTests : IDisposable
         return (host, window);
     }
 
-    /// <summary>Press + pump: os testes de diálogo precisam do dispatcher assentado após cada tecla.</summary>
+    /// <summary>Press + pump: dialog tests need the dispatcher settled after each key.</summary>
     private static void Press(Window window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         TestInput.Press(window, key, modifiers);

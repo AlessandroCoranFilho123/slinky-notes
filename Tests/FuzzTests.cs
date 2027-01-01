@@ -6,10 +6,10 @@ using Xunit;
 namespace SlinkyNotes.Tests;
 
 /// <summary>
-/// Fuzzing determinístico (semente fixa) contra os contratos de entrada não
-/// confiável: bytes de arquivo, JSON de sessão/recovery/fila e busca. As
-/// entradas são geradas com RNG semeado, então qualquer falha reproduz
-/// exatamente. Exceções fora do contrato documentado quebram o build.
+/// Deterministic fuzzing (fixed seed) against untrusted input contracts:
+/// file bytes, session/recovery/queue JSON, and search. Inputs are generated
+/// with seeded RNG so any failure reproduces exactly. Exceptions outside the
+/// documented contract break the build.
 /// </summary>
 public sealed class FuzzTests
 {
@@ -42,13 +42,13 @@ public sealed class FuzzTests
         var rng = Rng(1);
         var payloads = new List<byte[]>();
 
-        // lixo aleatório em vários tamanhos
+        // random garbage in various sizes
         for (var i = 0; i < 300; i++)
         {
             payloads.Add(RandomBytes(rng, rng.Next(0, 4096)));
         }
 
-        // truncamentos em todas as posições de payloads válidos nas 4 codificações
+        // truncations at all positions of valid payloads in 4 encodings
         var valid = new[]
         {
             Encoding.UTF8.GetBytes("texto com acentos ação\r\nlinha 2\n"),
@@ -64,7 +64,7 @@ public sealed class FuzzTests
             }
         }
 
-        // mutações de bit em payload válido
+        // bit mutations in valid payload
         for (var i = 0; i < 200; i++)
         {
             var copy = (byte[])valid[rng.Next(valid.Length)].Clone();
@@ -84,9 +84,9 @@ public sealed class FuzzTests
     public void Roundtrip_IsStableForValidTextInEveryEncoding()
     {
         var rng = Rng(2);
-        // tokens de code point inteiro: nunca gera surrogate não pareado
-        // (texto com surrogate órfão não é texto válido e o .NET o substitui
-        // por U+FFFD na codificação — comportamento da plataforma, não do app).
+        // whole code point tokens: never generates unpaired surrogate
+        // (text with orphan surrogate is not valid text and .NET replaces it
+        // with U+FFFD in encoding — platform behavior, not the app).
         var tokens = new[] { "a", "b", "c", " ", "x", "ç", "ã", "é", "ê", "À", "\r\n", "\n", "\t", "漢", "字", "😀", "0", "1", "." };
         for (var i = 0; i < 120; i++)
         {
@@ -100,12 +100,12 @@ public sealed class FuzzTests
 
             foreach (var kind in new[] { TextEncodingKind.Utf8, TextEncodingKind.Utf16LittleEndian, TextEncodingKind.Utf16BigEndian })
             {
-                // UTF-16 só é detectável COM BOM (Note.cs:126 rejeita o resto como
-                // binário antes de decodificar) — é o caso que o app produz.
+                // UTF-16 is only detectable WITH BOM (Note.cs:126 rejects the rest as
+                // binary before decoding) — this is what the app produces.
                 var hasBom = kind == TextEncodingKind.Utf8 ? rng.Next(2) == 0 : true;
                 var bytes = TextFileCodec.Encode(text, kind, hasBom);
                 var decoded = TextFileCodec.Decode(bytes);
-                // o texto normalizado (LF) é o invariante do editor
+                // the normalized text (LF) is the editor invariant
                 var normalized = TextFileCodec.NormalizeLineEndings(text, out _);
                 Assert.Equal(normalized, decoded.Text);
             }
@@ -115,17 +115,17 @@ public sealed class FuzzTests
     [Fact]
     public void Encode_Windows1252_ThrowsDocumentedExceptionForUnmappableChar()
     {
-        // contrato de QA-2026-10-30: 1252 usa ExceptionFallback na codificação —
-        // caracteres fora da tabela estouram (o chamador reporta LastError).
+        // QA-2026-10-30 contract: 1252 uses ExceptionFallback in encoding —
+        // characters outside the table throw (the caller reports LastError).
         Assert.Throws<EncoderFallbackException>(() => TextFileCodec.Encode("漢字", TextEncodingKind.Windows1252));
     }
 
     [Fact]
     public void Utf16WithoutBom_IsDetectedAsBinary_NotSilentlyDecoded()
     {
-        // rede de segurança da abertura (Note.cs:126): UTF-16 sem BOM é
-        // indetectável como texto (cheio de NULs) e precisa ser rejeitado como
-        // binário — nunca decodificado como Windows-1252 e salvo corrompido.
+        // safety net for opening (Note.cs:126): UTF-16 without BOM is
+        // undetectable as text (full of NULs) and must be rejected as
+        // binary — never decoded as Windows-1252 and saved corrupted.
         var bytes = TextFileCodec.Encode("texto com acentos çã\r\n", TextEncodingKind.Utf16LittleEndian, hasBom: false);
 
         Assert.True(TextFileCodec.LooksLikeBinary(bytes));

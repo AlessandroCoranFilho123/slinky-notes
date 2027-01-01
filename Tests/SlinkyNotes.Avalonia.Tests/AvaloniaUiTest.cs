@@ -85,8 +85,6 @@ public abstract class AvaloniaUiTest : IDisposable
         return window;
     }
 
-    protected static void Pump() => TestInput.Pump();
-
     /// <summary>
     /// Synchronous wait that keeps pumping the headless dispatcher: continuations of
     /// awaited file/UI operations are posted to it, so Thread.Sleep alone would stall.
@@ -102,9 +100,11 @@ public abstract class AvaloniaUiTest : IDisposable
             }
 
             Thread.Sleep(10);
-            Pump();
+            TestInput.Pump();
         }
     }
+
+    protected static void Pump() => TestInput.Pump();
 
     protected static async Task WaitForAsync(Func<bool> condition, int timeoutMs = 3000)
     {
@@ -117,7 +117,7 @@ public abstract class AvaloniaUiTest : IDisposable
             }
 
             await Task.Delay(10);
-            Pump();
+            TestInput.Pump();
         }
     }
 

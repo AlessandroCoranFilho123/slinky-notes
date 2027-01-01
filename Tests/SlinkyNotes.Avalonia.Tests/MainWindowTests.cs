@@ -293,8 +293,8 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Open(window, path);
         var filePage = window.ActivePage;
 
-        // Sai da aba do arquivo antes do segundo Open: o reabrir tem que focar a
-        // aba existente, não criar cópia nem deixar a seleção onde estava.
+        // Leave the file tab before second Open: reopening must focus the
+        // existing tab, not create a copy or leave selection where it was.
         Click(Pills(window).Single(p => ((NoteDocument)p.Tag!).FilePath is null));
         Open(window, path);
 
@@ -460,8 +460,8 @@ public sealed class MainWindowTests : AvaloniaUiTest
     [AvaloniaFact]
     public void Startup_RecoverySnapshot_OpensDialogAndRestoreConsumesIt()
     {
-        // Snapshot de processo morto: o startup oferece a restauração e o botão
-        // "Restaurar" deve consumir o snapshot (F-04) e abrir a aba com o texto.
+        // Dead process snapshot: startup offers restore and the "Restore" button
+        // must consume the snapshot (F-04) and open the tab with the text.
         var recoveryDir = Services.Recovery.RecoveryDirectory;
         Directory.CreateDirectory(recoveryDir);
         var id = Guid.NewGuid();
@@ -490,13 +490,13 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Assert.Equal("texto recuperado", window.ActivePage!.NoteEditor.Text);
         Assert.False(File.Exists(snapshotFile), "Restaurar consome o snapshot");
 
-        // A nota restaurada nasce suja: descartar a aba antes de fechar a janela,
-        // senão a confirmação de fechamento deixa um diálogo vivo e vaza a guarda
-        // estática do DialogCoordinator para o teste seguinte.
+        // The restored note is born dirty: discard the tab before closing the
+        // window, otherwise the close confirmation leaves a live dialog and leaks
+        // the DialogCoordinator static guard to the next test.
         ClickTabCloseButton(window);
         Pump();
         WaitFor(() => window.DialogHost.IsOpen);
-        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Não salvar
+        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Don't save
         Pump();
         WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
         window.Close();
@@ -525,7 +525,7 @@ public sealed class MainWindowTests : AvaloniaUiTest
         // ConfirmCloseNoteAsync returns false — the tab stays open with the text.
         // Here the close button maps to DialogResult.Close and light dismiss to
         // None; both must cancel. Only "Não salvar" (Secondary) discards.
-        card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Cancelar
+        card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Cancel
         Pump();
         WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
 
@@ -567,7 +567,7 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Assert.Equal(1, window.OpenTabCount);
 
         var card = (MessageDialog)window.DialogHost.CurrentCard!;
-        card.SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Não salvar
+        card.SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Don't save
         Pump();
         WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
     }

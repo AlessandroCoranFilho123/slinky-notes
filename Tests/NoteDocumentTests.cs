@@ -123,8 +123,8 @@ public sealed class NoteDocumentTests : IDisposable
 
         Assert.False(await note.OpenAsync(Path_("sumiu.txt")));
         Assert.NotNull(note.LastError);
-        // Prefixo estável da produção; a mensagem da exceção muda por SO, mas o
-        // contrato (falso + "Não foi possível abrir o arquivo: ...") não.
+        // Stable production prefix; the exception message varies by OS, but the
+        // contract (false + "Failed to open file: ...") does not.
         Assert.StartsWith("Não foi possível abrir o arquivo: ", note.LastError);
     }
 
@@ -151,9 +151,9 @@ public sealed class NoteDocumentTests : IDisposable
     [Fact]
     public async Task SaveToPath_WhenTheFolderCannotBeWritten_ReportsLastErrorInsteadOfThrowing()
     {
-        // Pasta que na verdade é um arquivo: nem o temporário nem a escrita direta
-        // conseguem criar o alvo. O contrato é reportar LastError (a UI mostra o
-        // diálogo), nunca lançar para dentro de um handler async void.
+        // Folder that is actually a file: neither temp nor direct write
+        // can create the target. The contract is to report LastError (the UI shows
+        // the dialog), never throw inside an async void handler.
         var blocker = Path.Combine(directory, "bloco.txt");
         await File.WriteAllTextAsync(blocker, "x");
 
@@ -183,8 +183,8 @@ public sealed class NoteDocumentTests : IDisposable
     [Fact]
     public async Task SaveToPath_WhenTempWriteFails_FallsBackToDirectWrite()
     {
-        // A pasta não aceita temporário mas aceita escrita direta: o fallback de
-        // sucesso tem que gravar o conteúdo correto (não basta não lançar).
+        // Folder doesn't accept temp but accepts direct write: the success
+        // fallback must write the correct content (not just avoid throwing).
         var io = new RecordingFileIo { FailTempWrite = true };
         var note = new NoteDocument(new AppServices(directory), io);
         note.Text = "conteúdo";
@@ -199,9 +199,9 @@ public sealed class NoteDocumentTests : IDisposable
     [Fact]
     public async Task SaveToPath_TwiceToTheSamePath_UsesTempAndRenameBothTimes()
     {
-        // Atomicidade em overwrite-save: salvar por cima de um alvo existente
-        // também tem que ir por tmp→rename. O mutante "alvo existente → escrita
-        // direta" sobrevivia porque os testes de forma só salvavam em alvo novo.
+        // Atomicity in overwrite-save: saving over an existing target
+        // must also go through tmp→rename. The mutant "existing target → direct
+        // write" survived because save tests only saved to new targets.
         var io = new RecordingFileIo();
         var note = new NoteDocument(new AppServices(directory), io);
         var target = Path_("sobrescrever.txt");
@@ -221,10 +221,10 @@ public sealed class NoteDocumentTests : IDisposable
     [Fact]
     public async Task SaveToPath_WithARootPath_ReportsErrorWithoutThrowing()
     {
-        // Guarda de caminho inválido em WriteBytesSafeAsync: uma raiz não tem
-        // componente de nome. Portável ("C:\" no Windows, "/" no Linux): cai na
-        // guarda ou falha na escrita direta — o contrato é o mesmo (falso +
-        // LastError), nunca launch para o chamador.
+        // Invalid path guard in WriteBytesSafeAsync: a root has no
+        // name component. Portable ("C:\" on Windows, "/" on Linux): hits the
+        // guard or fails on direct write — the contract is the same (false +
+        // LastError), never throw to the caller.
         var root = Path.GetPathRoot(Path.GetTempPath());
         var note = new NoteDocument(new AppServices(directory));
 
@@ -291,10 +291,10 @@ public sealed class NoteDocumentTests : IDisposable
 
         var note = new NoteDocument(new AppServices(directory));
 
-        // Sem token (snapshot legado): nunca reconecta.
+        // No token (legacy snapshot): never reconnects.
         Assert.False(await note.TryReattachSavedFileAsync(new RecoverySnapshot { FilePath = existing }));
 
-        // Token presente e arquivo vivo: adota o caminho.
+        // Token present and file alive: adopts the path.
         Assert.True(await note.TryReattachSavedFileAsync(new RecoverySnapshot
         {
             FileToken = existing,
@@ -303,7 +303,7 @@ public sealed class NoteDocumentTests : IDisposable
         Assert.Equal(existing, note.FilePath);
         Assert.True(note.IsDirty);
 
-        // Token presente mas arquivo sumiu: fica sem título.
+        // Token present but file gone: stays untitled.
         var orphan = new NoteDocument(new AppServices(directory));
         Assert.False(await orphan.TryReattachSavedFileAsync(new RecoverySnapshot
         {

@@ -8,9 +8,9 @@ using Xunit;
 namespace SlinkyNotes.Tests;
 
 /// <summary>
-/// SettingsStore: o tema persistido é a única fonte de verdade entre processos
-/// (ThemeSync re-lê no activate), então round-trip, tolerância a JSON corrompido
-/// e o caminho do arquivo importam.
+/// SettingsStore: the persisted theme is the single source of truth across
+/// processes (ThemeSync re-reads on activate), so round-trip, tolerance to
+/// corrupted JSON, and the file path matter.
 /// </summary>
 public sealed class SettingsStoreTests : IDisposable
 {
@@ -92,15 +92,15 @@ public sealed class SettingsStoreTests : IDisposable
     [Fact]
     public void SaveTheme_WhenRenameFails_KeepsThePreviousFileAndLeavesNoTemp()
     {
-        // Atomicidade: se o rename falhar, o settings.json anterior sobrevive
-        // intacto. Um mutante que gravasse direto no alvo sobrescreveria o
-        // arquivo e este teste ficaria vermelho (hoje nada o impede).
+        // Atomicity: if rename fails, the previous settings.json survives
+        // intact. A mutant that wrote directly to the target would overwrite the
+        // file and this test would fail (nothing prevents it today).
         var io = new RecordingFileIo();
         var seamStore = new SettingsStore(new AppPaths(directory), io);
         seamStore.SaveTheme(AppTheme.DarkDracula);
 
         io.FailMove = true;
-        seamStore.SaveTheme(AppTheme.DarkBluish); // best-effort: a falha é engolida
+        seamStore.SaveTheme(AppTheme.DarkBluish); // best-effort: failure is swallowed
 
         Assert.Equal(AppTheme.DarkDracula, seamStore.LoadTheme());
         Assert.Empty(Directory.GetFiles(directory, "*.tmp"));

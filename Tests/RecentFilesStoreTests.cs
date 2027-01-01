@@ -47,14 +47,14 @@ public sealed class RecentFilesStoreTests : IDisposable
             await store.AddAsync(file);
         }
 
-        // Reabrir o último (com caixa trocada) deve subilo para o topo sem duplicar.
+        // Reopening the last (with case changed) must bubble to top without duplicating.
         await store.AddAsync(files[0].ToUpperInvariant());
 
         var entries = await store.LoadAsync();
 
-        // Topo: o reaberto (caixa trocada); depois os anteriores na ordem inversa
-        // de inserção, sem o duplicado removido (o último da sequência invertida).
-        // Enumerable.Reverse (LINQ), não List<T>.Reverse() (void, in-place).
+        // Top: the reopened (case changed); then the previous ones in reverse
+        // insertion order, without the removed duplicate (the last of the reversed
+        // sequence). Enumerable.Reverse (LINQ), not List<T>.Reverse() (void, in-place).
         var expected = new List<string> { files[0].ToUpperInvariant() };
         expected.AddRange(files.AsEnumerable().Reverse().Take(9));
         Assert.Equal(expected, entries.Select(entry => entry.Path).ToArray());
@@ -63,8 +63,8 @@ public sealed class RecentFilesStoreTests : IDisposable
     [Fact]
     public async Task Add_MoreThanTenDistinctFiles_KeepsOnlyTheTenMostRecent()
     {
-        // O cap do PRÓPRIO store (RecentFilesStore.AddAsync), não só o da política:
-        // o mutante MaxEntries 10→20 sobrevivia com apenas 10 entradas distintas.
+        // The cap of the STORE itself (RecentFilesStore.AddAsync), not just the
+        // policy: the MaxEntries 10→20 mutant survived with only 10 distinct entries.
         var files = Enumerable.Range(1, 12)
             .Select(index => Path.Combine(directory, $"m-{index}.txt"))
             .ToList();
