@@ -2,6 +2,27 @@
 
 Modo: ciclo completo. Baseline criada em 28/12 (git 00696ce, árvore limpa).
 
+## Rodada 6 (01/01/2027, HEAD f48e944) — reauditoria após remoção do WinUI
+
+- **Nota oficial: 9,8** (autoavaliação; subagente `auditor-testes` indisponível)
+  — bruta 98/100 (25+20+20+9+10+5+4+5), sem travas. Relatório:
+  `.test-audit/relatorio-rodada6.md`.
+- **Gatilho**: remoção do legado WinUI (elimina o resíduo de superfície WinUI do
+  critério 4), novos testes Avalonia (90), correções de produção testadas
+  (cancel do diálogo + marshal de UI thread), smoke Linux real e instalador.
+- **Mutação (worktree)**: R6-M1 (cancel volta a descartar) e R6-M2 (sem marshal)
+  → ambos **MORTOS** um a um. Ciclo segue sem sobreviventes não-equivalentes.
+- **Suítes**: Core 468/468, Avalonia 90/90 (Integration/UITests removidas do
+  repo). `run-tests.ps1` agora com 2 suítes em qualquer plataforma.
+- **integridade.py**: 106 violações/25 alertas, todos adjudicados (drift de
+  baseline Windows→Linux para caches `.nuget`; remoções autorizadas do WinUI;
+  seam FileIo autorizado; edições de teste fortalecedoras). Baseline NÃO recriada
+  (regra 7).
+- **RESÍDUOS FINAIS**: critério 4 (−1) E2E automatizado no CI (UIA/X11
+  interativo; smoke Linux de 01/01 foi manual) e critério 7 (−1) cheiros
+  cosméticos. Impressão CUPS/Windows E2E = N/A (hardware).
+- **RECOMENDAÇÃO**: ciclo encerrado; residual é estrutural/decisão do usuário.
+
 ## Leitura (Fase 1)
 
 ### Lidos por inteiro

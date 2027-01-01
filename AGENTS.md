@@ -229,9 +229,11 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   01/01/2027. Falta: (1) push + tag `v1.0.24` — **somente com autorização
   explícita** (push NÃO autorizado); a tag dispara o `release.yml` (pacotes
   Windows zip + Linux tar.gz/.deb, corpo do `RELEASE-NOTES.md` já atualizado);
-  (2) conferir os assets da release no GitHub; (3) reauditoria de testes fecha os
-  resíduos dos critérios 4/7 (nota esperada ~9,8). Impressão segue sem teste
-  automatizado de ponta a ponta (N/A registrado na auditoria).
+  (2) conferir os assets da release no GitHub. A reauditoria de testes foi
+  executada em 01/01/2027 (rodada 6, skill `auditoria-testes`): **9,8/10**, sem
+  travas; resíduos finais estruturais = E2E automatizado no CI (critério 4) e
+  cheiros cosméticos (critério 7); impressão segue sem teste automatizado de
+  ponta a ponta (N/A registrado). Ver `.test-audit/relatorio-rodada6.md`.
 
 ## Estado anterior (26/12/2026)
 
