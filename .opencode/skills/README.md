@@ -18,6 +18,9 @@ Skills criadas e mantidas para este repositório. São arquivos locais em `.open
 | `report` | Abrir issues/bugs no GitHub | Sim |
 | `browser` | Abrir páginas web no navegador in-app | Sim |
 | `browse:browse` | Controlar navegador real do usuário | Sim |
+| `documentacao` | Auditar/organizar a pasta `docs/` | Sim |
+| `auditoria-testes` | Auditar/criar testes com nota por evidência | Sim |
+| `slinky-build` | Ciclo de build/publish do Slinky Finance | Não (projeto diferente) |
 | `link-eval` | Benchmark do MinecraftAmigo | Não (projeto diferente) |
 | `mod-audit` | Auditoria de qualidade do MinecraftAmigo | Não (projeto diferente) |
 | `nim-probe` | Validação do backend LLM NIM | Não (projeto diferente) |

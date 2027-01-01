@@ -29,7 +29,7 @@ Documenta as 4 skills globais do ambiente OpenCode que são úteis para trabalha
 **Quando usar no Slinky Notes:**
 - Consultar documentação e release notes do Avalonia: `https://docs.avaloniaui.net/`
 - Consultar o repositório do Avalonia para issues: `https://github.com/AvaloniaUI/Avalonia/issues`
-- Consultar nuget.org para versões dos pacotes (`Avalonia`, xUnit). Para o WinUI legado, release notes do Windows App SDK 1.8 e issues do microsoft-ui-xaml continuam válidos.
+- Consultar nuget.org para versões dos pacotes (`Avalonia`, xUnit).
 
 **Comando:** `browser.tabs.open({ url: "https://..." })`
 

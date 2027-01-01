@@ -27,7 +27,7 @@ Uma skill de terceiros só entra para o Slinky Notes se atender TODOS:
 - Skills de IA/ML (Copilot, codegen de LLM): o app é um editor de texto leve sem IA.
 - Skills de frontend web (React, Vue, Tailwind): o app é desktop Avalonia/XAML, não web.
 - Skills de mobile (MAUI, Xamarin): escopo diferente (desktop Windows/Linux).
-- Skills específicas do WinUI 3/MSIX: o WinUI é legado (fora do CI/release desde 29/12/2026).
+- Skills específicas do WinUI 3/MSIX: o WinUI foi removido do repo em 01/01/2027.
 
 ## Como adotar uma skill de terceiros
 
