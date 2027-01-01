@@ -69,6 +69,16 @@ Instância isolada (XDG config/data temporários), teclas injetadas com
   e o snapshot de recovery contém `xãá` — ou seja, o texto e o estado sujo
   funcionam; só o marcador saiu do título.
 
+## Pacote instalado verificado (19:32)
+
+Pacote `dist/SlinkyNotes-1.0.24-linux-x64.tar.gz` (e `.deb`) reconstruído do
+commit da correção e reinstalado via `install.sh` em
+`~/.local/share/SlinkyNotes` (merge sobre a instalação anterior; `Recovery/`,
+`Pending/` e sessão do usuário preservados). Smoke do binário **instalado**,
+com XDG config/data isolados: título inicial `Sem título - Slinky Notes`;
+após `x` + `ã` + `á` via XTest, `_NET_WM_NAME` permanece
+`Sem título - Slinky Notes` (sem `E2 80 A2`) e o snapshot contém `xãá`.
+
 Relação: o marcador `•` já havia sido objeto de correção em
 [`CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD)
 (quando ficava preso após salvar por causa de `PropertyChanged` fora da UI
