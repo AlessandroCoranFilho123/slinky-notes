@@ -10,6 +10,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Reactive;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SlinkyNotes.Core;
 using SlinkyNotes.Services;
@@ -118,9 +119,20 @@ public sealed partial class NotePage : UserControl
 
     private void NoteModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(NoteDocument.PathDisplay))
+        if (e.PropertyName != nameof(NoteDocument.PathDisplay))
+        {
+            return;
+        }
+
+        // Core raises PropertyChanged from thread-pool I/O continuations
+        // (ConfigureAwait(false)); update the visual tree on the UI thread.
+        if (Dispatcher.UIThread.CheckAccess())
         {
             UpdatePathRow();
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(UpdatePathRow);
         }
     }
 

@@ -354,9 +354,20 @@ public sealed partial class MainWindow : Window
         // removidas no fechamento (mesma classe de leak do app WinUI).
         var titleHandler = new PropertyChangedEventHandler((s, e) =>
         {
-            if (e.PropertyName == nameof(NoteDocument.DisplayName))
+            if (e.PropertyName != nameof(NoteDocument.DisplayName))
+            {
+                return;
+            }
+
+            // Core raises PropertyChanged after ConfigureAwait(false) I/O
+            // continuations (thread pool); touch the window only on the UI thread.
+            if (Dispatcher.UIThread.CheckAccess())
             {
                 UpdateWindowTitle();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(UpdateWindowTitle);
             }
         });
         note.PropertyChanged += titleHandler;
@@ -414,20 +425,19 @@ public sealed partial class MainWindow : Window
 
         var fileHandler = new PropertyChangedEventHandler((s, e) =>
         {
-            if (e.PropertyName == nameof(NoteDocument.DisplayName))
+            if (e.PropertyName != nameof(NoteDocument.DisplayName)
+                && e.PropertyName != nameof(NoteDocument.FilePath))
             {
-                title.Text = note.DisplayName;
-                ScheduleTabWidthUpdate();
+                return;
             }
 
-            if (e.PropertyName == nameof(NoteDocument.FilePath))
+            if (Dispatcher.UIThread.CheckAccess())
             {
-                if (!startupRestorationInProgress)
-                {
-                    _ = RefreshSessionAsync();
-                }
-
-                _ = RefreshRecentFilesMenuAsync();
+                RefreshFileUi(note, title, e.PropertyName);
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(() => RefreshFileUi(note, title, e.PropertyName));
             }
         });
         note.PropertyChanged += fileHandler;
@@ -455,6 +465,25 @@ public sealed partial class MainWindow : Window
         }
 
         ScheduleTabWidthUpdate();
+    }
+
+    private void RefreshFileUi(NoteDocument note, TextBlock title, string? propertyName)
+    {
+        if (propertyName == nameof(NoteDocument.DisplayName))
+        {
+            title.Text = note.DisplayName;
+            ScheduleTabWidthUpdate();
+        }
+
+        if (propertyName == nameof(NoteDocument.FilePath))
+        {
+            if (!startupRestorationInProgress)
+            {
+                _ = RefreshSessionAsync();
+            }
+
+            _ = RefreshRecentFilesMenuAsync();
+        }
     }
 
     /// <summary>Removes a note's tab (if it has one) and clears its recovery snapshot — the one place all tab-closing paths should go through.</summary>
@@ -695,7 +724,10 @@ public sealed partial class MainWindow : Window
             closeText: "Cancelar",
             primaryIsDefault: true), this))?.Result;
 
-        if (result is null or DialogResult.None)
+        // WinUI's ContentDialog returns ContentDialogResult.None for the close
+        // button ("Cancelar") as well as Esc; here the close button maps to
+        // DialogResult.Close and light dismiss to None — both cancel.
+        if (result is null or DialogResult.None or DialogResult.Close)
         {
             return false;
         }

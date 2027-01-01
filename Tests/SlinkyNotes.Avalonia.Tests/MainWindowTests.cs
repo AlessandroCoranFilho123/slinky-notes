@@ -305,6 +305,28 @@ public sealed class MainWindowTests : AvaloniaUiTest
     }
 
     [AvaloniaFact]
+    public void SaveViaPage_ClearsDirtyMarkerFromWindowTitle()
+    {
+        var path = Path.Combine(TestDirectory, "salvar.txt");
+        File.WriteAllText(path, "conteúdo");
+        var window = ShowMainWindow();
+
+        Open(window, path);
+        window.ActiveNote!.Text = "alterado";
+        Pump();
+        Assert.Equal("salvar.txt • - Slinky Notes", window.Title);
+
+        // SaveAsync clears IsDirty after an I/O continuation (thread pool in the
+        // real app): the title handlers must marshal the refresh to the UI thread.
+        var saveTask = window.ActivePage!.SaveAsync();
+        WaitFor(() => saveTask.IsCompleted);
+        saveTask.GetAwaiter().GetResult();
+        WaitFor(() => window.Title == "salvar.txt - Slinky Notes");
+        Assert.False(window.ActiveNote.IsDirty);
+        Assert.Equal("alterado", File.ReadAllText(path));
+    }
+
+    [AvaloniaFact]
     public void OpenPathAsync_RefreshesRecentFilesMenu()
     {
         var path = Path.Combine(TestDirectory, "recente.txt");
@@ -474,9 +496,9 @@ public sealed class MainWindowTests : AvaloniaUiTest
         ClickTabCloseButton(window);
         Pump();
         WaitFor(() => window.DialogHost.IsOpen);
-        ((MessageDialog)window.DialogHost.CurrentCard).OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Não salvar
         Pump();
-        WaitFor(() => !window.DialogHost.IsOpen);
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
         window.Close();
     }
 
@@ -498,14 +520,35 @@ public sealed class MainWindowTests : AvaloniaUiTest
         var card = Assert.IsType<MessageDialog>(window.DialogHost.CurrentCard);
         Assert.Equal("Alterações não salvas", card.TitleText.Text);
 
-        // Parity with the published WinUI app: ConfirmCloseNoteAsync treats the
-        // Close result (Cancelar/Esc) as "keep going", so the tab closes and the
-        // unsaved text is discarded; only DialogResult.None (light dismiss) or a
-        // failed save keeps it open. Asserted here so the port stays faithful.
+        // Parity with the published WinUI app: WinUI's ContentDialog returns
+        // ContentDialogResult.None for the close button ("Cancelar") and Esc, and
+        // ConfirmCloseNoteAsync returns false — the tab stays open with the text.
+        // Here the close button maps to DialogResult.Close and light dismiss to
+        // None; both must cancel. Only "Não salvar" (Secondary) discards.
         card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Cancelar
         Pump();
-        WaitFor(() => !window.DialogHost.IsOpen);
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
 
+        Assert.Equal(1, window.OpenTabCount);
+        Assert.Equal("alterado", window.ActiveNote!.Text);
+
+        // Esc takes the same close-button path and must also keep the tab.
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+        Press(window, PhysicalKey.Escape);
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
+        Assert.Equal(1, window.OpenTabCount);
+        Assert.Equal("alterado", window.ActiveNote!.Text);
+
+        // "Não salvar" is the only path that discards the dirty tab.
+        ClickTabCloseButton(window);
+        Pump();
+        WaitFor(() => window.DialogHost.IsOpen);
+        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump();
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
         Assert.Equal(0, window.OpenTabCount);
     }
 
@@ -524,9 +567,9 @@ public sealed class MainWindowTests : AvaloniaUiTest
         Assert.Equal(1, window.OpenTabCount);
 
         var card = (MessageDialog)window.DialogHost.CurrentCard!;
-        card.OkButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        card.SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Não salvar
         Pump();
-        WaitFor(() => !window.DialogHost.IsOpen);
+        WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
     }
 }
 
