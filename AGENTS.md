@@ -14,8 +14,9 @@ busca/substituição, impressão nativa e recuperação de conteúdo não salvo.
 Em 29/12/2026 o usuário declarou que “Avalonia vai ser a única versão existente de
 Slinky Notes”: o pacote WinUI MSIX foi desinstalado da máquina, a instalação local
 única é o Avalonia e o CI/release não compilam nem publicam mais o WinUI. O fonte
-WinUI 3 (`SlinkyNotes/`) permanece no repositório até decisão de remoção. Falta
-validar a execução em Linux real e criar a tag `v1.0.24` (push/tag somente com
+WinUI 3 (`SlinkyNotes/`) permanece no repositório até decisão de remoção. A
+execução em Linux real foi validada em 01/01/2027 (Zorin OS 18.2; ver
+`docs/AVALONIA.MD`); falta criar a tag `v1.0.24` (push/tag somente com
 autorização explícita).
 
 ## Nomes
@@ -45,7 +46,7 @@ autorização explícita).
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **89 testes** headless de UI do app Avalonia com `AppServices` isolado
+  (`net10.0`): **90 testes** headless de UI do app Avalonia com `AppServices` isolado
   (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
   `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
   dismiss, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`,
@@ -111,18 +112,39 @@ autorização explícita).
   - `DF0BAEE0AD5C5F59F40443B4148B77D445B7BCB1`
 - O `instalar-slinkynotes.bat` reutiliza o certificado existente mais novo, não cria outro.
 
+### Máquina Linux (validada em 01/01/2027)
+
+- Zorin OS 18.2 (base Ubuntu 24.04/noble), x86_64; sessão GNOME **Wayland** —
+  as janelas X11 do app rodam via XWayland (`DISPLAY=:0`) e são decoradas por
+  `mutter-x11-frames` (o `TitleBarRow` próprio fica oculto no Linux).
+- .NET SDK `10.0.405` instalado em `~/.dotnet` (não há `/usr/share/dotnet`).
+  Fora de um shell que já tenha o PATH, usar:
+  `export PATH="$HOME/.dotnet:$PATH" DOTNET_ROOT="$HOME/.dotnet"`.
+  **Não há `pwsh`** nesta máquina: `scripts/run-tests.ps1` não roda localmente
+  (é o caminho do CI); rodar `dotnet test` direto.
+- App Avalonia instalado via `scripts/build-linux-package.sh` + `install.sh`:
+  `~/.local/share/SlinkyNotes` (self-contained ~103 MB), `~/.local/bin/slinky-notes`
+  e `~/.local/share/applications/slinky-notes.desktop` (com `MimeType`).
+  CUPS está ativo mas **sem destinos configurados** (`lpstat` vazio).
+- Smoke interativo de 01/01/2027: teclas/eventos via X11 XTest + `XSetInputFocus`
+  (helper descartável em `/tmp/opencode/xctl.py`, fora do repo), capturas por
+  `import` e comparação por `compare -metric AE`. Evidência em `docs/AVALONIA.MD`
+  (seção “Validação em Linux real”).
+
 ## Comandos essenciais
 
 ```bash
 # Testes (devem passar antes de qualquer commit) — ou as suítes num comando:
-#   powershell -ExecutionPolicy Bypass -File scripts\run-tests.ps1 [-SkipIntegration]
+#   Windows: powershell -ExecutionPolicy Bypass -File scripts\run-tests.ps1 [-SkipIntegration]
+#   Linux: não há pwsh; rodar as duas suítes abaixo (IntegrationTests é só Windows)
 dotnet test Tests/SlinkyNotes.Tests.csproj -c Release
 dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release
 dotnet test Tests/SlinkyNotes.IntegrationTests/SlinkyNotes.IntegrationTests.csproj -c Release
 
 # Build + execução do app Avalonia (multiplataforma; 0 warnings)
 dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release
-.\SlinkyNotes.Avalonia\bin\Release\net10.0\SlinkyNotes.exe
+.\SlinkyNotes.Avalonia\bin\Release\net10.0\SlinkyNotes.exe          # Windows
+./SlinkyNotes.Avalonia/bin/Release/net10.0/SlinkyNotes              # Linux (DOTNET_ROOT ou self-contained)
 
 # Pacotes do app Avalonia
 powershell -File scripts\build-windows-package.ps1 -OutputDir dist
@@ -178,14 +200,27 @@ Start-Process 'shell:AppsFolder\46cebc95-b2f1-4e6a-819f-0227204d1c62_1xsa4dc8b90
 Avisos de build benignos (WinUI legado): `mspdbcmf.exe` não encontrado (pacote de
 símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
 
-## Estado atual (29/12/2026)
+## Estado atual (01/01/2027)
 
+- **Linux real validado (01/01/2027)**: primeira execução do Avalonia num Linux
+  real (Zorin OS 18.2, GNOME/Wayland + XWayland). Partida por argv, sessão/recentes,
+  instância única (segunda execução sai em ~0,07 s e a primária abre o arquivo),
+  diálogo “Alterações não salvas” (Esc/Cancelar cancelam; “Não salvar” descarta),
+  zoom (`Ctrl+=`/`Ctrl+0`) e impressão via `UnixPrintJob` com `lp` stub. Suítes no
+  Linux: Core 468/468, Avalonia 90/90. Pacotes `tar.gz` (43 MB) e `.deb` (35 MB)
+  gerados e instalados via `install.sh` em `~/.local`. Dois defeitos corrigidos no
+  caminho (ver `docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`):
+  (1) “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto
+  (`DialogResult.Close` não era tratado como cancelamento); (2) o marcador `•`
+  ficava preso no título após salvar (`PropertyChanged` do Core chega na thread
+  pool; handlers de UI agora fazem marshal para a UI thread). Evidência completa em
+  `docs/AVALONIA.MD` (seção “Validação em Linux real”).
 - **Avalonia com paridade (`docs/AVALONIA.MD`)**: `SlinkyNotes.Core` extraído
   (468/468), app Avalonia 12.2.2 com métricas de layout idênticas ao WinUI
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
   in-window sem chrome com accent da paleta do tema e botão X no cartão). Testes headless
-  **89/89** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  **90/90** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
@@ -202,7 +237,7 @@ símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
   testhost não empacotado não ativa WinRT) em `.test-audit/` (`estado.md`,
   `relatorio-rodada5.md`, `decisoes.md`). Cobertura Core 85,8% linhas; seams de
   escrita `IFileIo` em `NoteDocument`/`SettingsStore` (produção intocada);
-  suítes: Core 468/468, Avalonia 89/89, Integration 8/8 via `scripts/run-tests.ps1`.
+  suítes: Core 468/468, Avalonia 90/90, Integration 8/8 via `scripts/run-tests.ps1`.
   Resíduos aceitos (decisão de produto, não de teste): E2E automatizado no CI e
   superfície WinUI (retirada do CI em 29/12).
 - **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
@@ -224,8 +259,9 @@ símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
   `avalonia-linux` (Linux, 2 suítes com `-SkipIntegration`, artefato tar.gz/`.deb`);
   `release.yml`: só o job `avalonia` (matriz win-x64/linux-x64), sem MSIXbundle do
   WinUI. Tamanhos locais: publish Linux 101,6 MB, publish Windows 204,4 MB,
-  zip Windows 70,1 MB. Script Linux não executado localmente (sem bash/WSL):
-  o tar.gz/`.deb` saem no job `avalonia-linux`.
+  zip Windows 70,1 MB. O script Linux foi executado localmente em 01/01/2027 na
+  máquina Zorin (`tar.gz` 43 MB, `.deb` 35 MB, 227 arquivos) e instalado via
+  `install.sh`; o job `avalonia-linux` do CI continua gerando os mesmos artefatos.
 - **Smoke real (28/12, build `--no-incremental`)**: drag & drop de
   `arrastado.txt` do Explorer sobre o editor abriu a aba com o conteúdo
   (685 caracteres); zoom `Ctrl+=` 2× pitch 16,23 → 20,92 px (razão 1,289) e
@@ -234,13 +270,11 @@ símbolos) e `PRI249 DESKTOP-EVENTLOG-INSTRUMENTATION`.
   ~158 MB / Private ~133 MB vs WinUI instalado WS ~152 MB / Private ~91 MB —
   mesma ordem de grandeza; sem mitigação pendente.
 - **Pendente para publicar (v1.0.24 Avalonia, plano acordado em 29/12)**:
-  (1) validação em Linux real na máquina do Alessandro (instalação prevista
-  31/12–01/01: execução, fontes com fallback, impressão CUPS — dá para validar
-  sem impressora física com destino `file:///dev/null` ou PDF printer via
-  `lp -d`); (2) registrar a evidência em `docs/AVALONIA.MD`; (3) push + tag
-  `v1.0.24` — **somente com autorização explícita** (push NÃO autorizado);
-  a tag dispara o `release.yml` (pacotes Windows zip + Linux tar.gz/.deb,
-  corpo do `RELEASE-NOTES.md` já atualizado); (4) reauditoria de testes fecha os
+  a validação em Linux real e o registro da evidência foram concluídos em
+  01/01/2027. Falta: (1) push + tag `v1.0.24` — **somente com autorização
+  explícita** (push NÃO autorizado); a tag dispara o `release.yml` (pacotes
+  Windows zip + Linux tar.gz/.deb, corpo do `RELEASE-NOTES.md` já atualizado);
+  (2) conferir os assets da release no GitHub; (3) reauditoria de testes fecha os
   resíduos dos critérios 4/7 (nota esperada ~9,8). Impressão segue sem teste
   automatizado de ponta a ponta (N/A registrado na auditoria).
 
@@ -460,7 +494,8 @@ legado WinUI (`INSTALACAO-MSIX.MD`, `SMOKE-UI.MD`), `desempenho/`, `auditorias/`
 | [`docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD`](docs/correcoes/ASSOCIACAO-ARQUIVOS-2026-11-10.MD) | Associação `.txt`: causa raiz do C00CE014, rota de ativação por arquivo e evidência E2E |
 | [`docs/correcoes/FIXES-2026-12-08.MD`](docs/correcoes/FIXES-2026-12-08.MD) | Correções de uso: Tab, restauração de janela minimizada e associação de tipos de texto; limitações de `.bat`/`.cmd` e do verbo Editar |
 | [`docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD`](docs/correcoes/FIX-LEAK-MEMORIA-2026-12-11.MD) | Correção do vazamento de memória: causa raiz (x:Bind no singleton + handlers sem unsubscribe), antes/depois do harness e armadilha de build do XamlCompiler |
-| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux, na release v1.0.24), associação de `.bat`/`.cmd`, validação em Linux real (Avalonia), teste E2E de impressão e “Novo > Arquivo de texto” no instalador (lado da máquina corrigido em 29/12) |
+| [`docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD) | Correções achadas no smoke Linux real: “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto (`DialogResult.Close`) e o marcador `•` ficava preso após salvar (`PropertyChanged` fora da UI thread) |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux, na release v1.0.24), associação de `.bat`/`.cmd`, teste E2E de impressão contra spooler real e “Novo > Arquivo de texto” no instalador (validação em Linux real concluída em 01/01) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
 | [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |

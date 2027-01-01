@@ -10,10 +10,12 @@ que “Avalonia vai ser a única versão existente de Slinky Notes”, desinstal
 pacote WinUI MSIX da máquina e instalou apenas o Avalonia em
 `%LOCALAPPDATA%\Programs\SlinkyNotes` com atalho “Slinky Notes”. O fonte WinUI 3
 (`SlinkyNotes/`) permanece no repositório até decisão de remoção, mas não é mais
-compilado nem publicado pelo CI/release e não é o produto distribuído. Falta
-validar a execução em Linux real (instalação na máquina do Alessandro prevista
-para 31/12–01/01) e publicar a tag `v1.0.24` (que gera os pacotes no workflow de
-release) — push e tag somente com autorização explícita (combinado em 29/12).
+compilado nem publicado pelo CI/release e não é o produto distribuído. A
+execução em Linux real foi validada em **01/01/2027** (Zorin OS 18.2, sessão
+GNOME/Wayland com XWayland — ver
+[Validação em Linux real](#validação-em-linux-real-01012027-zorin-os-182--gnome-wayland--xwayland));
+falta publicar a tag `v1.0.24` (que gera os pacotes no workflow de release) —
+push e tag somente com autorização explícita (combinado em 29/12).
 Os dois apps compartilham `SlinkyNotes.Core`.
 
 ## Projetos
@@ -23,7 +25,7 @@ Os dois apps compartilham `SlinkyNotes.Core`.
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App WinUI 3 legado (referencia `SlinkyNotes.Core`; fonte mantido no repositório, não compilado nem publicado pelo CI/release) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma — produto a partir da v1.0.24; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **89 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **90 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -183,7 +185,8 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   (após a auditoria de testes de 28/12: stores, NoteDocument, ThemeService e
   seam de escrita; contagem histórica da baseline era 416).
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **89/89** (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
+  **90/90** no Linux (01/01/2027; a contagem Windows era 89/89 até o teste novo
+  `SaveViaPage_ClearsDirtyMarkerFromWindowTitle` de 01/01) (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
   digitação/dirty, Tab/Shift+Tab, colar/copiar/cortar, delete/select all, undo/redo,
   salvar; busca/substituição com MatchCase/Enter/Esc; `DialogHost` + `MessageDialog`
   (resultados por clique, Esc, Enter com/sem default, light dismiss, swallow de
@@ -282,31 +285,84 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   manter binário obsoleto e mascarar mudanças (inclusive C#); antes de smoke ou
   medição, usar `dotnet build SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj -c Release --no-incremental`.
 
+## Validação em Linux real (01/01/2027, Zorin OS 18.2 + GNOME/Wayland com XWayland)
+
+Primeira execução do app Avalonia em um Linux real (máquina do Alessandro,
+sessão GNOME Wayland; as janelas X11 do app são decoradas por `mutter-x11-frames`
+e o `TitleBarRow` próprio fica oculto, como projetado). Ambiente: .NET SDK
+10.0.405 em `~/.dotnet`; build Release `--no-incremental` com **0 warnings,
+0 erros**; suítes no Linux: Core **468/468** e Avalonia **90/90** (`dotnet test`,
+sem os IntegrationTests do Windows). Smoke interativo via X11/XWayland
+(`DISPLAY=:0`, teclas/eventos por `XTest` + `XSetInputFocus`, capturas por
+`import`, comparação por `compare -metric AE`):
+
+- **Partida por argv**: `SlinkyNotes arquivo.txt` abre a aba e o título vira
+  `arquivo.txt - Slinky Notes`; digitação marca o `•` de não salvo; `Ctrl+S`
+  grava o arquivo e limpa o marcador no título e no pill.
+- **Sessão/recentes**: fechar grava `session-<pid>.json` e `recent-files.json`
+  em `~/.local/share/SlinkyNotes` / `~/.config/SlinkyNotes`; reabrir sem argv
+  restaura a aba do arquivo.
+- **Instância única**: segunda execução com arquivo sai em ~0,07 s (`exit 0`)
+  e a instância primária abre o arquivo (named pipe + lock file + fila
+  `Pending/` do `SingleInstanceCoordinator`).
+- **Diálogo “Alterações não salvas”** (ver
+  [`correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD)):
+  fechar a janela com texto sujo abre o card in-window (pixel diff de 654.580 px
+  sobre a captura anterior); `Esc` **cancela** — app segue vivo e a captura fica
+  idêntica ao estado anterior ao diálogo (AE=0); `Tab`+`Enter` (“Não salvar”)
+  descarta e encerra o app, com o arquivo no disco inalterado e o recovery
+  consumido. Antes da correção, “Cancelar”/`Esc` caíam em `DialogResult.Close`,
+  que o código não tratava como cancelamento — o app descartava e fechava.
+- **Zoom real**: `Ctrl+=` altera os pixels do texto (AE=419 contra a captura
+  anterior) e `Ctrl+0` restaura exatamente (AE=0).
+- **Impressão CUPS**: com um `lp` stub no `PATH` (registra args e copia o
+  arquivo), `Ctrl+P` → diálogo de impressão → `Enter` (“Imprimir”) invoca
+  `lp -t <título> <arquivo-temp>`, o conteúdo enviado é o do documento e o
+  temporário é apagado após o envio — caminho `UnixPrintJob` validado de ponta
+  a ponta; fila CUPS real/impressora física seguem sem teste (sem spooler
+  configurado nesta máquina: `lpstat` sem destinos).
+- **Fontes**: `Segoe UI`/`Cascadia Mono`/`Consolas` não existem no sistema e
+  caem para o fallback (`fc-match`: Hindoe UI / Noto Sans / Cousine); a UI
+  renderiza sem glifo faltante e o acento/cedilha do PT-BR aparecem corretamente.
+- **Threading (correção)**: `NoteDocument` emite `PropertyChanged` após
+  `ConfigureAwait(false)` (thread pool); os handlers de UI em `MainWindow`
+  (título/aba/arquivo) e `NotePage` (linha de caminho) agora fazem marshal para
+  a UI thread. Sem isso o marcador `•` do título ficava preso depois de salvar
+  (observado no smoke Linux e reproduzido por
+  `SaveViaPage_ClearsDirtyMarkerFromWindowTitle`).
+- **Pacotes**: `scripts/build-linux-package.sh linux-x64 dist 1.0.24` gerou
+  `SlinkyNotes-1.0.24-linux-x64.tar.gz` (43 MB, 227 arquivos) e
+  `slinky-notes_1.0.24_amd64.deb` (35 MB). `install.sh` testado em pasta
+  temporária (XDG isolados) e instalado na máquina:
+  `~/.local/share/SlinkyNotes` (103 MB self-contained), `~/.local/bin/slinky-notes`
+  e `~/.local/share/applications/slinky-notes.desktop` (com `MimeType` e
+  `StartupWMClass=SlinkyNotes`); o binário publicado roda
+  (`slinky-notes` → janela “Sem título - Slinky Notes”).
+
 ## Limitações conhecidas / próximos passos
 
-1. **Linux sem execução manual em ambiente real**: CI roda os testes headless
-   no ubuntu-latest e empacota; a janela real (decorações do WM, DnD, zoom,
-   impressão CUPS) ainda não foi aberta em um Linux real. Fontes `Segoe UI`/
-   `Cascadia Mono`/`Consolas` caem para o fallback do sistema (sem fonte
-   empacotada).
-2. **Impressão**: diálogo de configurações coberto por testes headless e o
+1. **Linux em ambiente real — validado em 01/01/2027** (seção própria acima).
+   Resta: drag & drop de um gerenciador de arquivos no app real (hoje coberto só
+   por testes headless e pelo smoke Windows de 28/12) e a decisão de empacotar
+   fontes (hoje `Segoe UI`/`Cascadia Mono`/`Consolas` caem para o fallback do
+   sistema).
+2. **Impressão**: diálogo de configurações coberto por testes headless;
    caminho Windows (PrintDlgEx + GDI → PDF) validado em smoke UIA com
-   "Microsoft Print to PDF" (28/12); não há teste automatizado de ponta a ponta
-   (depende de impressora/spooler) e o envio CUPS no Linux ainda não foi
-   validado em um Linux real.
+   "Microsoft Print to PDF" (28/12); caminho Unix (`UnixPrintJob` → `lp`)
+   validado de ponta a ponta com um `lp` stub em Linux real (01/01). Ainda não
+   há teste automatizado de ponta a ponta contra um spooler/fila real (nesta
+   máquina o CUPS está ativo mas sem destinos configurados).
 3. No ambiente de testes, janelas do app foram observadas minimizadas por causas
    externas ao app (não reproduzido dentro do app em 12 s de idled + ciclos de
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.
 4. **Publicação pendente (plano acordado em 29/12)**: o app Avalonia é o único
    produto distribuído; CI e release não compilam nem publicam mais o WinUI.
-   Falta: (1) validação em Linux real na máquina do Alessandro (instalação
-   prevista 31/12–01/01: execução, fontes com fallback, impressão CUPS — sem
-   impressora física o CUPS pode ser validado com destino `file:///dev/null` ou
-   uma PDF printer via `lp -d`); (2) registrar a evidência neste arquivo;
-   (3) push + tag `v1.0.24` — **somente com autorização explícita** (push não
-   autorizado); a tag gera os pacotes Windows zip e Linux tar.gz/`.deb`;
-   (4) conferir os assets da release no GitHub; (5) reauditoria de testes
-   fecha os resíduos dos critérios 4/7 (nota esperada ~9,8). Os scripts WinUI
+   A validação em Linux real e o registro da evidência foram concluídos em
+   01/01/2027 (seção própria acima). Falta: (1) push + tag `v1.0.24` —
+   **somente com autorização explícita** (push não autorizado); a tag gera os
+   pacotes Windows zip e Linux tar.gz/`.deb`; (2) conferir os assets da release
+   no GitHub; (3) reauditoria de testes fecha os resíduos dos critérios 4/7
+   (nota esperada ~9,8). Os scripts WinUI
    de `Tests/automation/` são legados sem alvo desde a desinstalação do MSIX; a
    cobertura atual é a Avalonia headless no CI. **Instalação local única
    (29/12, aprovada)**: `%LOCALAPPDATA%\Programs\SlinkyNotes`

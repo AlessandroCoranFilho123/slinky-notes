@@ -285,6 +285,7 @@ orleans.codegen.cs
 paket-files/
 project.fragment.lock.json
 project.lock.json
+dist/
 publish/
 rcf/
 x64/

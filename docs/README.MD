@@ -55,6 +55,7 @@ no [`AGENTS.md`](../AGENTS.md) (seção "Documentação de referência").
 | [`DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`](correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD) | Botão default cinza (divisão inteira na math HSL) → accent da paleta; `ThemeWindow` → card in-window `ThemeDialog`; botão X nos cartões |
 | [`NOVO-ARQUIVO-TEXTO-2026-12-29.MD`](correcoes/NOVO-ARQUIVO-TEXTO-2026-12-29.MD) | “Novo > Arquivo de texto”: ProgId órfão em `.txt` + falta de `txtfile\ShellNew`; correção + limpeza de 22 valores pendurados + armadilhas de script |
 | [`ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`](correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD) | Associação de `.txt` + ícone do Slinky (Avalonia, exe não empacotado): ProgId `SlinkyNotes.txt`, ícone, menu Novo e “Abrir com”; `UserChoice` protegido exige “Sempre” uma vez; script reversível |
+| [`CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD) | Correções achadas no smoke Linux real: “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto (`DialogResult.Close`) e o marcador `•` ficava preso após salvar (`PropertyChanged` fora da UI thread) |
 
 ## `arquivados/` — registros históricos
 

@@ -32,11 +32,17 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` (e `.deb` quando
   disponível).
 - **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
-  atômica), 89 testes headless de UI do Avalonia (incluindo `MainWindow`,
+  atômica), 90 testes headless de UI do Avalonia (incluindo `MainWindow`,
   drag & drop, diálogos in-window e diálogo de impressão) e 8 testes de
   integração WinRT no Windows, todos num comando único
   (`scripts/run-tests.ps1`). O CI roda as suítes no Windows e no Linux e
   empacota as duas plataformas.
+- **Validado em Linux real** (Zorin OS 18.2, GNOME/Wayland): partida, abas,
+  sessão/arquivos recentes, instância única, diálogo de alterações não salvas,
+  zoom e impressão via CUPS (`lp`/`lpr`).
+- **Correções**: “Cancelar”/Esc no diálogo de alterações não salvas não
+  descartam mais o texto (antes fechavam a aba/janela descartando); o marcador
+  de não salvo (`•`) no título e na aba agora some imediatamente após salvar.
 
 ## v1.0.23
 
