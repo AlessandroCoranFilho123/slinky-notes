@@ -27,7 +27,8 @@
 
 [Setup]
 ; AppId estável e próprio do instalador Avalonia (não é o GUID do MSIX legado).
-AppId={#8FEB6BAB-76A7-42DF-9DAC-CEA02977E9CA}
+; GUID literal: no Inno, "{" e escapam como "{{" (um "{" abre constante).
+AppId={{8FEB6BAB-76A7-42DF-9DAC-CEA02977E9CA}
 AppName={#MyAppName}
 AppVersion={#Version}
 VersionInfoVersion={#Version}.0
@@ -68,4 +69,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Executar {#MyAppName}"; Flags: 
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-file-associations.ps1"" -ExePath ""{app}\{#MyAppExeName}"""; Flags: runhidden postinstall; Tasks: txtassoc; StatusMsg: "Registrando a associação de .txt..."
 
 [UninstallRun]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-file-associations.ps1"" -Uninstall"; Flags: runhidden; RunOnceId: "slinkynotes-unassoc"; Tasks: txtassoc
+; Sem filtro de Tasks: a reversão do ps1 é idempotente e remove apenas chaves
+; Slinky (e overrides de Editar que ele próprio criou); rodar sempre garante a
+; limpeza mesmo se o estado da tarefa não for lembrado pelo uninstaller.
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-file-associations.ps1"" -Uninstall"; Flags: runhidden; RunOnceId: "slinkynotes-unassoc"
