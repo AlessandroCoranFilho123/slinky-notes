@@ -101,10 +101,15 @@ ou rode: choco install innosetup -y
     $outFile = Join-Path $OutputDir "SlinkyNotes-Setup-$VerNum.exe"
 
     Write-Host "Compilando instalador: $outFile"
+    # /O define o diretório de saída e /F o NOME BASE do artefato (sem caminho
+    # e sem .exe — o ISCC acrescenta a extensão). Passar o caminho completo
+    # com .exe em /F faz o compilador rejeitar OutputBaseFilename (caracteres
+    # de caminho no nome base).
     & $iscc `
         "/DSourceDir=$PublishDir" `
         "/DVersion=$VerNum" `
-        "/F$outFile" `
+        "/O$OutputDir" `
+        "/FSlinkyNotes-Setup-$VerNum" `
         $iss
     if ($LASTEXITCODE -ne 0) { throw "ISCC falhou ($LASTEXITCODE)." }
 
