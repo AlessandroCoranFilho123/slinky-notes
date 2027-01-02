@@ -14,10 +14,10 @@ busca/substituição, impressão nativa e recuperação de conteúdo não salvo.
 Em 29/12/2026 o usuário declarou que “Avalonia vai ser a única versão existente de
 Slinky Notes”: o pacote WinUI MSIX foi desinstalado da máquina, a instalação local
 única é o Avalonia e o CI/release não compilam nem publicam mais o WinUI. O fonte
-WinUI 3 (`SlinkyNotes/`) permanece no repositório até decisão de remoção. A
-execução em Linux real foi validada em 01/01/2027 (Zorin OS 18.2; ver
-`docs/AVALONIA.MD`); falta criar a tag `v1.0.24` (push/tag somente com
-autorização explícita).
+WinUI 3 foi removido do repositório em 01/01/2027 (histórico no git). A execução
+em Linux real foi validada em 01/01/2027 (Zorin OS 18.2; ver `docs/AVALONIA.MD`).
+A release **v1.0.24** foi publicada no GitHub em 01/01/2027 com autorização
+explícita (tag `v1.0.24`, 4 assets; ver “Estado atual” abaixo).
 
 ## Nomes
 
@@ -253,16 +253,24 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
 - **Memória (medida controlada, 2 rodadas)**: Avalonia publish win-x64 WS
   ~158 MB / Private ~133 MB vs WinUI instalado WS ~152 MB / Private ~91 MB —
   mesma ordem de grandeza; sem mitigação pendente.
-- **Pendente para publicar (v1.0.24 Avalonia, plano acordado em 29/12)**:
-  a validação em Linux real e o registro da evidência foram concluídos em
-  01/01/2027. Falta: (1) push + tag `v1.0.24` — **somente com autorização
-  explícita** (push NÃO autorizado); a tag dispara o `release.yml` (pacotes
-  Windows zip + Linux tar.gz/.deb, corpo do `RELEASE-NOTES.md` já atualizado);
-  (2) conferir os assets da release no GitHub. A reauditoria de testes foi
-  executada em 01/01/2027 (rodada 6, skill `auditoria-testes`): **9,8/10**, sem
-  travas; resíduos finais estruturais = E2E automatizado no CI (critério 4) e
-  cheiros cosméticos (critério 7); impressão segue sem teste automatizado de
-  ponta a ponta (N/A registrado). Ver `.test-audit/relatorio-rodada6.md`.
+- **v1.0.24 publicada em 01/01/2027** (push + release com autorização explícita):
+  tag `v1.0.24` no commit `35a27ba`; `release.yml` verde após dois fixes no
+  empacotamento Windows (AppId do Inno com escape `{{GUID}}` e ISCC `/O`+`/F`
+  em vez de caminho completo no `/F` — ver
+  `docs/correcoes/INSTALLER-RELEASE-CI-2027-01-01.MD`). Release:
+  <https://github.com/AlessandroCoranFilho123/slinky-notes/releases/tag/v1.0.24>,
+  assets conferidos: `SlinkyNotes-Setup-1.0.24.exe` (52 MB),
+  `SlinkyNotes-1.0.24-win-x64.zip` (72 MB),
+  `SlinkyNotes-1.0.24-linux-x64.tar.gz` (42 MB),
+  `slinky-notes_1.0.24_amd64.deb` (33 MB); corpo = seção `## v1.0.24` do
+  `RELEASE-NOTES.md`. O instalador **compila no CI**, mas ainda não foi
+  executado/instalado no Windows — o smoke interativo de associações segue no
+  item 1 do `PENDENCIAS`. A reauditoria de testes foi executada em 01/01/2027
+  (rodada 6, skill `auditoria-testes`): **9,8/10**, sem travas; resíduos
+  estruturais = E2E de UI no CI (critério 4) e cheiros cosméticos (critério 7);
+  impressão ganhou E2E CUPS opt-in em 01/01 (ver
+  `docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD`). Ver
+  `.test-audit/relatorio-rodada6.md`.
 
 ## Estado anterior (26/12/2026)
 
@@ -485,6 +493,7 @@ fonte; o histórico ficou nos `arquivados/` e no git. Evidências visuais ficam 
 | [`docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys no Linux: engine ibus/XWayland em `us` apesar de `br`; `ibus engine xkb:br::por`; matriz ABNT2 e comandos de diagnóstico |
 | [`docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD`](docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD) | Associações expandidas: 75 extensões no ps1, verbo Editar (`.bat`/`.cmd` edit-only), ShellNew só `.txt`, `.iss` alinhado; Linux com 56 MIME types e template XDG |
 | [`docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD`](docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD) | E2E de impressão contra CUPS real sem impressora: cupsd privado rootless, fila raw socket, sink Python, `scripts/print-e2e-cups.sh` + `PrintE2ECupsTests` opt-in |
+| [`docs/correcoes/INSTALLER-RELEASE-CI-2027-01-01.MD`](docs/correcoes/INSTALLER-RELEASE-CI-2027-01-01.MD) | Release v1.0.24: correções do ISCC no CI (AppId `{{GUID}}`, `/O`+`/F`), versionamento dos artefatos e release publicada |
 | [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendência ativa única: smoke Windows do instalador com as associações expandidas/Editar/ShellNew/uninstall (o E2E CUPS Linux foi concluído em 01/01) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |

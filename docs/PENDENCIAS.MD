@@ -6,10 +6,12 @@ envolvidos. O histórico das implementações e evidências fica em
 
 ## 1. Smoke Windows das associações expandidas (instalador e script)
 
-**Falta (Windows 10/11):**
+O instalador já compila no CI e o `SlinkyNotes-Setup-1.0.24.exe` está publicado
+na release v1.0.24 (os erros de compilação do `.iss` foram corrigidos — ver
+`correcoes/INSTALLER-RELEASE-CI-2027-01-01.MD`). Falta apenas a execução
+interativa no Windows 10/11:
 
-- Compilar o instalador com `scripts/build-windows-installer.ps1` e instalar
-  marcando a tarefa de associação.
+- Instalar o `SlinkyNotes-Setup-1.0.24.exe` marcando a tarefa de associação.
 - Conferir no Registro/Explorer: ProgId `SlinkyNotes.<ext>` com
   `shell\open` e `shell\edit` para `.txt`, `.md`, `.json`, `.cs` (e demais
   extensões da lista padrão do script); menu de contexto com **Abrir** e
