@@ -24,7 +24,7 @@ push e tag somente com autorização explícita (combinado em 29/12).
 | `SlinkyNotes.Core/` | `net10.0` (sem UI/WinRT) | Modelo de documento (`NoteDocument`), stores de estado (`SettingsStore`, `RecentFilesStore`, `RecoveryStore`, `SessionStore`), políticas puras, `ThemePalette`/`ThemeSync`/`AppTheme`, `SingleInstanceCoordinator`, `LaunchArgs`, `AppPaths`/`AppServices` |
 | `SlinkyNotes/` | `net10.0-windows10.0.19041.0` (WinUI 3) | App WinUI 3 legado (referencia `SlinkyNotes.Core`; fonte mantido no repositório, não compilado nem publicado pelo CI/release) |
 | `SlinkyNotes.Avalonia/` | `net10.0` (Avalonia 12.2.2) | App multiplataforma — produto a partir da v1.0.24; `AssemblyName`/exe `SlinkyNotes`, `RootNamespace` `SlinkyNotes` |
-| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **91 testes** headless de UI do app Avalonia: `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela, título do SO sem marcador de sujo); `AppServices` isolado por teste |
+| `Tests/SlinkyNotes.Avalonia.Tests/` | `net10.0` (Avalonia.Headless.XUnit 12.2.2) | **92 testes** (91 headless de UI + 1 E2E de impressão CUPS opt-in que faz skip sem `scripts/print-e2e-cups.sh`): `NotePage` (zoom, status Ln/Col, Tab, colar/copiar/cortar, undo/redo, salvar), busca/substituição, `DialogHost`/`MessageDialog` (overlay in-window: resultados, Enter/Esc, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog` e `MainWindow` com `AppServices` injetado (startup/restore, abas, menus, atalhos, sessão/recentes, fechamento, drag & drop de arquivo pelo editor, diálogo aberto no host da janela, título do SO sem marcador de sujo); `AppServices` isolado por teste |
 
 Os 16 arquivos sem dependência de UI foram movidos do projeto WinUI para o Core
 via `git mv` (políticas, codecs, paleta, sync de tema). O WinUI continua
@@ -184,7 +184,8 @@ publish **204,4 MB** e zip **70,1 MB** (o zip comprime bem o runtime).
   (após a auditoria de testes de 28/12: stores, NoteDocument, ThemeService e
   seam de escrita; contagem histórica da baseline era 416).
 - `dotnet test Tests/SlinkyNotes.Avalonia.Tests/SlinkyNotes.Avalonia.Tests.csproj -c Release`:
-  **91/91** no Linux (01/01/2027; o 91º teste
+  **91/91 headless + 1 ignorado (E2E CUPS opt-in)** no suite padrão; o E2E passa
+  1/1 pelo `scripts/print-e2e-cups.sh` (01/01/2027). O 91º teste headless
   `DirtyUntitledNote_KeepsWindowTitlePlain_ButShowsBulletOnPill` e o
   `SaveViaPage_..._TabPill_...` renomeado cobrem o título do SO sem `•`;
   antes eram 90) (headless UI: `NotePage` zoom 14/16/12/10–40, status Ln/Col + 2M,
@@ -295,7 +296,7 @@ Primeira execução do app Avalonia em um Linux real (máquina do Alessandro,
 sessão GNOME Wayland; as janelas X11 do app são decoradas por `mutter-x11-frames`
 e o `TitleBarRow` próprio fica oculto, como projetado). Ambiente: .NET SDK
 10.0.405 em `~/.dotnet`; build Release `--no-incremental` com **0 warnings,
-0 erros**; suítes no Linux: Core **468/468** e Avalonia **91/91** (`dotnet test`).
+0 erros**; suítes no Linux: Core **468/468** e Avalonia **91/91 headless** (+1 E2E CUPS opt-in) (`dotnet test`).
 Smoke interativo via X11/XWayland
 (`DISPLAY=:0`, teclas/eventos por `XTest` + `XSetInputFocus`, capturas por
 `import`, comparação por `compare -metric AE`):
@@ -324,9 +325,13 @@ Smoke interativo via X11/XWayland
 - **Impressão CUPS**: com um `lp` stub no `PATH` (registra args e copia o
   arquivo), `Ctrl+P` → diálogo de impressão → `Enter` (“Imprimir”) invoca
   `lp -t <título> <arquivo-temp>`, o conteúdo enviado é o do documento e o
-  temporário é apagado após o envio — caminho `UnixPrintJob` validado de ponta
-  a ponta; fila CUPS real/impressora física seguem sem teste (sem spooler
-  configurado nesta máquina: `lpstat` sem destinos).
+  temporário é apagado após o envio. Mais tarde no mesmo dia o caminho foi
+  validado contra um **CUPS real** (cupsd privado rootless + fila raw socket +
+  sink Python) via `scripts/print-e2e-cups.sh` e o teste opt-in
+  `PrintE2ECupsTests`: o trabalho atravessa `lp` → cupsd → backend e os bytes
+  (148 com marcador GUID) chegam ao sink — ver
+  [`correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD`](correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD).
+  Impressora física continua sem teste (desnecessária para o contrato).
 - **Fontes**: `Segoe UI`/`Cascadia Mono`/`Consolas` não existem no sistema e
   caem para o fallback (`fc-match`: Hindoe UI / Noto Sans / Cousine); a UI
   renderiza sem glifo faltante e o acento/cedilha do PT-BR aparecem corretamente.
@@ -365,9 +370,10 @@ Smoke interativo via X11/XWayland
 2. **Impressão**: diálogo de configurações coberto por testes headless;
    caminho Windows (PrintDlgEx + GDI → PDF) validado em smoke UIA com
    "Microsoft Print to PDF" (28/12); caminho Unix (`UnixPrintJob` → `lp`)
-   validado de ponta a ponta com um `lp` stub em Linux real (01/01). Ainda não
-   há teste automatizado de ponta a ponta contra um spooler/fila real (nesta
-   máquina o CUPS está ativo mas sem destinos configurados).
+   validado de ponta a ponta com `lp` stub e, desde 01/01, contra CUPS real
+   via `scripts/print-e2e-cups.sh` (fila fake rootless, sem impressora).
+   Resta apenas o smoke manual Windows de impressão; o E2E CUPS ainda não roda
+   no workflow do GitHub Actions.
 3. No ambiente de testes, janelas do app foram observadas minimizadas por causas
    externas ao app (não reproduzido dentro do app em 12 s de idled + ciclos de
    tema/janela); se reaparecer em uso real, investigar `RestoreAndActivate`.

@@ -352,8 +352,8 @@ public sealed class MainWindowTests : AvaloniaUiTest
         ClickTabCloseButton(window);
         Pump();
         WaitFor(() => window.DialogHost.IsOpen);
-        ((MessageDialog)window.DialogHost.CurrentCard).SecondaryButton
-            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Don't save
+        var card = Assert.IsType<MessageDialog>(window.DialogHost.CurrentCard);
+        card.SecondaryButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Don't save
         Pump();
         WaitFor(() => !window.DialogHost.IsOpen && !DialogCoordinator.IsOpen);
     }

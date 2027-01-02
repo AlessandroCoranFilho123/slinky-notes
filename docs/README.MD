@@ -59,6 +59,7 @@ WinUI 3/MSIX foi removido do repo em 01/01/2027 (histórico no git e em
 | [`TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD) | Marcador `•` saiu do título do SO (glifo errado no frame `mutter-x11-frames`); sujo fica só no pill da aba; título sempre com nome limpo |
 | [`TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys não funcionavam no Linux: engine ibus/XWayland ativo `us` apesar de `br` no gsettings; diagnóstico, `ibus engine xkb:br::por` e matriz ABNT2 verificada |
 | [`ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD`](correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD) | Associações expandidas: 75 extensões no script Windows, verbo Editar (inclusive `.bat`/`.cmd` sem roubar o open), ShellNew só `.txt`, `.iss` alinhado; Linux com 56 MIME types no `.desktop` e template XDG de Novo documento |
+| [`IMPRESSAO-E2E-CUPS-2027-01-01.MD`](correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD) | E2E de impressão contra CUPS real sem impressora: cupsd privado rootless + fila raw socket + sink Python; `scripts/print-e2e-cups.sh` e teste opt-in `PrintE2ECupsTests` (148 bytes com marcador GUID) |
 
 ## `arquivados/` — registros históricos
 

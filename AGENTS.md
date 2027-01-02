@@ -44,8 +44,10 @@ autorização explícita).
   busca, contraste, paginação, estado de aba, temas. Zero dependência de XAML/WinRT;
   roda em qualquer ambiente.
 - `Tests/SlinkyNotes.Avalonia.Tests/` — xUnit v3 + `Avalonia.Headless.XUnit` 12.2.2
-  (`net10.0`): **91 testes** headless de UI do app Avalonia com `AppServices` isolado
-  (`NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
+  (`net10.0`): **92 testes** no total — 91 headless de UI do app Avalonia com `AppServices`
+  isolado + 1 E2E de impressão CUPS opt-in (`PrintE2ECupsTests`, faz skip sem o
+  harness `scripts/print-e2e-cups.sh`); cobertura headless de
+  `NotePage` zoom/status/Tab/clipboard/undo/salvar, busca/substituição,
   `DialogHost`/`MessageDialog` (modais in-window: resultados, Enter/Esc, light
   dismiss, swallow de teclas), `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`,
   `MainWindow` com `AppServices` injetado — startup/abas/menus/atalhos/sessão/
@@ -58,7 +60,9 @@ autorização explícita).
   o Inno Setup 6 e gera `SlinkyNotes-Setup-<versão>.exe`; instala via
   Chocolatey se o ISCC não existir) e
   `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb`
-  se houver `dpkg-deb`) e `install-file-associations.ps1` (registro reversível, em
+  se houver `dpkg-deb`), `print-e2e-cups.sh` (harness de E2E de impressão: cupsd
+  privado rootless + fila raw socket + sink Python; roda o teste opt-in
+  `PrintE2ECupsTests`) e `install-file-associations.ps1` (registro reversível, em
   HKCU, de **75 extensões** de texto/código: ProgId `SlinkyNotes<ext>` com ícone,
   `shell\open` e `shell\edit`, recomendação em “Abrir com” e ShellNew só de `.txt`;
   `.bat`/`.cmd` são edit-only via override de `batfile`/`cmdfile` sem trocar o
@@ -157,7 +161,7 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   instância única (segunda execução sai em ~0,07 s e a primária abre o arquivo),
   diálogo “Alterações não salvas” (Esc/Cancelar cancelam; “Não salvar” descarta),
   zoom (`Ctrl+=`/`Ctrl+0`) e impressão via `UnixPrintJob` com `lp` stub. Suítes no
-  Linux: Core 468/468, Avalonia 91/91. Pacotes `tar.gz` (43 MB) e `.deb` (35 MB)
+  Linux: Core 468/468, Avalonia 91/91 headless (+1 E2E CUPS opt-in). Pacotes `tar.gz` (43 MB) e `.deb` (35 MB)
   gerados e instalados via `install.sh` em `~/.local`. Dois defeitos corrigidos no
   caminho (ver `docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`):
   (1) “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto
@@ -170,7 +174,8 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   renderizava o `•` como glifo errado, ex.: `Sem título ܁ - Slinky Notes`); o
   `•` fica só no pill da aba e o título usa `NoteTitle` (nome limpo) — ver
   `docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`; teste novo
-  `DirtyUntitledNote_...` e `SaveViaPage_..._TabPill_...`, suíte Avalonia 91/91.
+  `DirtyUntitledNote_...` e `SaveViaPage_..._TabPill_...`, suíte Avalonia 91/91
+  headless (+1 E2E CUPS opt-in `PrintE2ECupsTests`).
   (2) A queixa de `ã/~ /^/´/`` no Linux era layout/engine ibus da sessão em `us`
   apesar de `br` no gsettings; `ibus engine xkb:br::por` restaurou a composição
   (matriz ABNT2 verificada via XTest). Sem mudança de código do app; diagnóstico em
@@ -188,7 +193,7 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   (title bar 33, menu 40/itens 32, strip 36, pill 32, card de flyout 189 px,
   separadores sutis, foreground escuro elevado a 240, diálogos como modais
   in-window sem chrome com accent da paleta do tema e botão X no cartão). Testes headless
-  **91/91** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
+  **91/91 headless + 1 E2E CUPS opt-in** (`Tests/SlinkyNotes.Avalonia.Tests`): `NotePage`, busca,
   `DialogHost`/`MessageDialog`, `ThemeService`/`ThemeDialog`, `PrintSettingsDialog`
   e `MainWindow` com `AppServices` injetado (abas, menus, atalhos, sessão/recentes,
   fechamento, drag & drop de arquivo pelo editor, diálogo no host da janela).
@@ -207,7 +212,7 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   escrita `IFileIo` em `NoteDocument`/`SettingsStore` (produção intocada);
   suítes na época: Core 468/468, Avalonia 90/90, Integration 8/8 via
   `scripts/run-tests.ps1` (a Integration WinRT foi removida com o WinUI em
-  01/01; a suíte Avalonia está em 91/91).
+  01/01; a suíte Avalonia headless está em 91/91, mais 1 E2E CUPS opt-in).
   Resíduos aceitos (decisão de produto, não de teste): E2E automatizado no CI e
   superfície WinUI (retirada do CI em 29/12).
 - **Diálogos corrigidos (28/12, `docs/correcoes/DIALOGOS-ACENTRO-E-FECHO-2026-12-28.MD`)**:
@@ -223,6 +228,10 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
   0–3 passo 0,25, escala 25–200% passo 5). Caminho Windows validado em smoke UIA
   com "Microsoft Print to PDF" (PDF de 42 KB); `nStartPage`/`nMaxPage` do
   `PRINTDLGEX` precisam ser `START_PAGE_GENERAL`/`0xFFFF` (senão `E_INVALIDARG`).
+  Caminho Linux validado de ponta a ponta em 01/01/2027 com CUPS real via
+  `scripts/print-e2e-cups.sh` (cupsd privado rootless + fila raw socket + sink;
+  teste opt-in `PrintE2ECupsTests`, 148 bytes com marcador GUID) — ver
+  `docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD`.
 - **Empacotamento/CI (29/12; instalador Windows em 01/01/2027)**:
   `scripts/build-windows-package.ps1` (zip), `scripts/build-windows-installer.ps1`
   + `scripts/installer/slinkynotes.iss` (instalador `.exe` Inno Setup por usuário,
@@ -475,7 +484,8 @@ fonte; o histórico ficou nos `arquivados/` e no git. Evidências visuais ficam 
 | [`docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD) | Marcador `•` removido do título do SO (glifo errado no frame `mutter-x11-frames`); sujo fica só no pill; título usa `NoteTitle` |
 | [`docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys no Linux: engine ibus/XWayland em `us` apesar de `br`; `ibus engine xkb:br::por`; matriz ABNT2 e comandos de diagnóstico |
 | [`docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD`](docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD) | Associações expandidas: 75 extensões no ps1, verbo Editar (`.bat`/`.cmd` edit-only), ShellNew só `.txt`, `.iss` alinhado; Linux com 56 MIME types e template XDG |
-| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: (1) smoke Windows do instalador com as associações expandidas/Editar/ShellNew/uninstall; (2) teste E2E de impressão contra spooler CUPS real (fila fake por socket possível na máquina de dev) |
+| [`docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD`](docs/correcoes/IMPRESSAO-E2E-CUPS-2027-01-01.MD) | E2E de impressão contra CUPS real sem impressora: cupsd privado rootless, fila raw socket, sink Python, `scripts/print-e2e-cups.sh` + `PrintE2ECupsTests` opt-in |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendência ativa única: smoke Windows do instalador com as associações expandidas/Editar/ShellNew/uninstall (o E2E CUPS Linux foi concluído em 01/01) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
 | [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |
