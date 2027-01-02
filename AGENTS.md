@@ -59,13 +59,17 @@ autorização explícita).
   Chocolatey se o ISCC não existir) e
   `build-linux-package.sh` (publish self-contained + tar.gz com `install.sh` + `.deb`
   se houver `dpkg-deb`) e `install-file-associations.ps1` (registro reversível, em
-  HKCU, da associação de `.txt`: ícone do Slinky, ProgId `SlinkyNotes.txt`, menu
-  “Novo” e recomendação em “Abrir com”; `-Uninstall` reverte — é o script que o
-  instalador `.exe` empacota e roda na tarefa “Associar .txt”).
+  HKCU, de **75 extensões** de texto/código: ProgId `SlinkyNotes<ext>` com ícone,
+  `shell\open` e `shell\edit`, recomendação em “Abrir com” e ShellNew só de `.txt`;
+  `.bat`/`.cmd` são edit-only via override de `batfile`/`cmdfile` sem trocar o
+  duplo clique; `-Uninstall` reverte tudo — é o script que o instalador `.exe`
+  empacota e roda na tarefa de associação (o registro inicial de `.txt` em
+  29/12 está descrito em `docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`).
 - `scripts/installer/slinkynotes.iss` — script Inno Setup 6 do instalador Windows
   (instalador por usuário em `%LOCALAPPDATA%\Programs\SlinkyNotes`, sem UAC; AppId
   próprio `{8FEB6BAB-…}`, distinto do GUID MSIX legado; tarefas de área de trabalho
-  e associação de `.txt`; `[UninstallRun]` reverte a associação).
+  e associação dos tipos de texto/código; `[Run]`/`[UninstallRun]` chamam o ps1
+  sem `-Extensions`, usando a lista padrão do script).
 - `.github/workflows/tests.yml` — CI: job `test` (windows-latest) e job
   `avalonia-linux` (ubuntu-latest) rodam as 2 suítes via `scripts/run-tests.ps1`
   e empacotam suas plataformas (`slinkynotes-windows-x64` zip /
@@ -88,9 +92,10 @@ autorização explícita).
   menu “Novo” e recomendação em “Abrir com”; reversível com `-Uninstall`). O app
   **padrão** ainda exige uma confirmação do usuário (“Abrir com > Sempre”): o
   `UserChoice` é protegido pelo Windows (ACE `Deny SetValue`) e apontava para um AppX
-  desinstalado — ver `docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`. O
-  instalador completo (todos os tipos de texto + Linux) segue no item 1 do
-  `PENDENCIAS`.
+  desinstalado — ver `docs/correcoes/ASSOCIACAO-ARQUIVOS-AVALONIA-2026-12-29.MD`.
+  Em 01/01/2027 o script/instalador foram expandidos para 75 tipos + verbo Editar
+  (incluindo `.bat`/`.cmd` edit-only) e o Linux ganhou MimeType completo + template
+  Novo; falta apenas o smoke Windows do instalador — item 1 do `PENDENCIAS`.
 - Direção de produto declarada pelo usuário (29/12): “Avalonia vai ser a única versão existente
   de Slinky Notes”. O fonte WinUI 3 foi **removido do repositório em 01/01/2027**
   (projeto `SlinkyNotes/`, IntegrationTests WinRT, E2E UIA de `Tests/automation/`,
@@ -221,7 +226,9 @@ mascarar mudanças (inclusive C#); antes de smoke ou medição, use
 - **Empacotamento/CI (29/12; instalador Windows em 01/01/2027)**:
   `scripts/build-windows-package.ps1` (zip), `scripts/build-windows-installer.ps1`
   + `scripts/installer/slinkynotes.iss` (instalador `.exe` Inno Setup por usuário,
-  com tarefa opcional de associação de `.txt` via `install-file-associations.ps1`)
+  com tarefa opcional de associação dos tipos de texto/código via
+  `install-file-associations.ps1` — lista padrão de 75 extensões, Editar e
+  ShellNew de `.txt`)
   e `scripts/build-linux-package.sh` (tar.gz + `install.sh` + `.deb`). `tests.yml`:
   job `test` (Windows, 2 suítes via `run-tests.ps1`, artefato zip) e
   `avalonia-linux` (Linux, mesmas 2 suítes, artefato tar.gz/`.deb`);
@@ -467,7 +474,8 @@ fonte; o histórico ficou nos `arquivados/` e no git. Evidências visuais ficam 
 | [`docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD`](docs/correcoes/CANCELAR-ESQUERDA-E-THREAD-UI-2027-01-01.MD) | Correções achadas no smoke Linux real: “Cancelar”/Esc no diálogo de alterações não salvas descartavam o texto (`DialogResult.Close`) e o marcador `•` ficava preso após salvar (`PropertyChanged` fora da UI thread) |
 | [`docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD`](docs/correcoes/TITULO-JANELA-SEM-BULLET-2027-01-01.MD) | Marcador `•` removido do título do SO (glifo errado no frame `mutter-x11-frames`); sujo fica só no pill; título usa `NoteTitle` |
 | [`docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD`](docs/correcoes/TECLAS-ACENTO-LINUX-LAYOUT-IBUS-2027-01-01.MD) | Acentos/dead keys no Linux: engine ibus/XWayland em `us` apesar de `br`; `ibus engine xkb:br::por`; matriz ABNT2 e comandos de diagnóstico |
-| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: menu de contexto “Editar/Abrir com” (Windows+Linux, na release v1.0.24), associação de `.bat`/`.cmd`, teste E2E de impressão contra spooler real e “Novo > Arquivo de texto” no instalador (validação em Linux real concluída em 01/01) |
+| [`docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD`](docs/correcoes/ASSOCIACOES-TIPOS-E-EDITAR-2027-01-01.MD) | Associações expandidas: 75 extensões no ps1, verbo Editar (`.bat`/`.cmd` edit-only), ShellNew só `.txt`, `.iss` alinhado; Linux com 56 MIME types e template XDG |
+| [`docs/PENDENCIAS.MD`](docs/PENDENCIAS.MD) | Pendências ativas: (1) smoke Windows do instalador com as associações expandidas/Editar/ShellNew/uninstall; (2) teste E2E de impressão contra spooler CUPS real (fila fake por socket possível na máquina de dev) |
 | [`docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD`](docs/correcoes/JANELA-UNICA-ABAS-2026-11-17.MD) | Single-instancing com abas: design, armadilhas (argv vazio, chave órfã) e evidência E2E |
 | [`docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD`](docs/correcoes/TEMA-PINCEIS-ESTAVEIS-2026-11-20.MD) | Tema: causa raiz (pincéis trocados vs `{ThemeResource}`), pincéis estáveis, matriz 5×5 de transições e limitações |
 | [`docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD`](docs/correcoes/TEMA-ABAS-SELECAO-2026-12-18.MD) | Abas: pill de 4 cantos, Selection mais escura que Hover, hover do "x" visível, "+" alinhado, foco ao trocar de aba |

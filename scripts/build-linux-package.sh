@@ -22,6 +22,13 @@ DEB_VERSION="${VERSION#v}"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
+# Tipos MIME que o editor sabe abrir. Equivalente Linux da lista de extensoes
+# do install-file-associations.ps1 (o .desktop associa por MIME, nao por
+# extensao). A lista cobre os tipos detectados pelo shared-mime-info do
+# Zorin OS 18.2 mais aliases de outras versoes/distros. O placeholder
+# __SLINKY_MIME_TYPES__ e substituido nos 3 .desktop gerados.
+MIME_TYPES="text/plain;text/markdown;text/x-markdown;text/csv;text/tab-separated-values;text/vtt;text/html;text/css;text/javascript;application/javascript;application/json;application/xml;text/xml;application/xslt+xml;application/yaml;text/yaml;text/x-yaml;application/toml;text/x-toml;application/sql;text/x-sql;application/x-shellscript;text/x-shellscript;application/x-bat;text/x-bat;application/x-powershell;text/x-powershell;text/x-python;application/x-python;text/x-csrc;text/x-c++src;text/x-chdr;text/x-c++hdr;text/x-java;text/x-csharp;text/typescript;text/x-typescript;application/typescript;text/rust;text/x-rust;application/x-ruby;text/x-ruby;application/x-php;application/x-perl;text/x-lua;text/x-go;text/x-kotlin;text/x-gradle;text/x-tex;text/x-rst;text/x-patch;text/x-scss;application/x-subrip;text/x-nfo;text/vnd.trolltech.linguist;application/x-tiled-tsx"
+
 dotnet publish "$ROOT/SlinkyNotes.Avalonia/SlinkyNotes.Avalonia.csproj" \
   --configuration Release \
   --runtime "$RID" \
@@ -47,7 +54,7 @@ Exec=slinkynotes %F
 Icon=slinky-notes
 Terminal=false
 Categories=Utility;TextEditor;
-MimeType=text/plain;text/markdown;application/json;application/xml;text/xml;
+MimeType=__SLINKY_MIME_TYPES__;
 StartupWMClass=SlinkyNotes
 EOF
 
@@ -85,7 +92,7 @@ Exec=$DEST/SlinkyNotes %F
 Icon=slinky-notes
 Terminal=false
 Categories=Utility;TextEditor;
-MimeType=text/plain;text/markdown;application/json;application/xml;text/xml;
+MimeType=__SLINKY_MIME_TYPES__;
 StartupWMClass=SlinkyNotes
 DESKTOP
 
@@ -93,10 +100,27 @@ if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 fi
 
+# Template do menu "Novo Documento" dos gerenciadores de arquivos (Nautilus
+# le arquivos do diretorio XDG TEMPLATES; um .txt vazio vira o item).
+TEMPLATES_DIR="$(xdg-user-dir TEMPLATES 2>/dev/null || true)"
+case "$TEMPLATES_DIR" in
+  ""|"$HOME") TEMPLATES_DIR="$HOME/Templates" ;;
+esac
+mkdir -p "$TEMPLATES_DIR"
+if [ ! -e "$TEMPLATES_DIR/Documento de texto.txt" ]; then
+  : > "$TEMPLATES_DIR/Documento de texto.txt"
+  echo "Template Novo Documento: $TEMPLATES_DIR/Documento de texto.txt"
+fi
+
 echo "Slinky Notes instalado em $DEST"
 echo "Atalho: $BIN_DIR/slinky-notes (garanta ~/.local/bin no PATH)"
 EOF
 chmod +x "$PKG/install.sh"
+
+# O install.sh foi gerado com o placeholder literal dentro do heredoc do
+# .desktop interno; substitui o placeholder nos dois artefatos do tarball.
+sed -i "s|__SLINKY_MIME_TYPES__|$MIME_TYPES|g" \
+  "$PKG/slinky-notes.desktop" "$PKG/install.sh"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
@@ -124,9 +148,11 @@ Exec=/opt/slinky-notes/SlinkyNotes %F
 Icon=slinky-notes
 Terminal=false
 Categories=Utility;TextEditor;
-MimeType=text/plain;text/markdown;application/json;application/xml;text/xml;
+MimeType=__SLINKY_MIME_TYPES__;
 StartupWMClass=SlinkyNotes
 EOF
+  sed -i "s|__SLINKY_MIME_TYPES__|$MIME_TYPES|g" \
+    "$DEB_ROOT/usr/share/applications/slinky-notes.desktop"
   INSTALLED_KB="$(du -sk "$DEB_ROOT/opt" | cut -f1)"
   cat > "$DEB_ROOT/DEBIAN/control" <<EOF
 Package: slinky-notes

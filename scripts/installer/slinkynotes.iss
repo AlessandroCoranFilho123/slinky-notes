@@ -8,8 +8,11 @@
 ;
 ; Instala em %LOCALAPPDATA%\Programs\SlinkyNotes, cria atalho no menu Iniciar
 ; (opcional: área de trabalho) e, se a tarefa de associação estiver marcada,
-; registra a abertura de .txt reaproveitando scripts/install-file-associations.ps1
-; (o mesmo script reversível usado localmente; a desinstalação reverte).
+; registra os tipos de texto/código (lista padrão do
+; install-file-associations.ps1), o verbo Editar (inclusive de .bat/.cmd, sem
+; trocar o duplo clique) e o menu Novo de .txt, reaproveitando
+; scripts/install-file-associations.ps1 (o mesmo script reversível usado
+; localmente; a desinstalação reverte com a mesma lista padrão).
 ; ---------------------------------------------------------------------------
 
 #ifndef SourceDir
@@ -48,7 +51,7 @@ CloseApplications=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; Flags: unchecked
-Name: "txtassoc"; Description: "Associar arquivos .txt ao Slinky Notes (icone, Abrir com e menu Novo)"
+Name: "txtassoc"; Description: "Associar tipos de texto/código ao Slinky Notes (abrir, Editar, ícone, menu Novo de .txt e Editar em .bat/.cmd)"
 
 [Files]
 ; Conteúdo do publish self-contained (SlinkyNotes.exe + runtime + Avalonia/Skia).

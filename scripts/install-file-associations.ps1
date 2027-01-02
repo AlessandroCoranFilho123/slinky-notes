@@ -27,7 +27,18 @@
   OpenWithProgids e o UserChoice, devolvendo a extensao ao padrao do sistema.
 
 .PARAMETER Extensions
-  Extensoes a registrar. Padrao: .txt. Ex.: -Extensions .txt,.md,.log
+  Extensoes de texto/codigo para associar POR COMPLETO (ProgId, icone, abrir,
+  Editar, Abrir-com). Padrao: a lista canonica herdada do manifesto MSIX (72
+  tipos). Aceita lista do PowerShell ou string separada por virgula/ponto-e-virgula.
+
+.PARAMETER EditOnlyExtensions
+  Extensoes que NAO devem ter o abrir padrao alterado (duplo clique continua
+  executando): apenas o verbo Editar do ProgId do sistema e redirecionado.
+  Padrao: .bat e .cmd (batfile/cmdfile).
+
+.PARAMETER NewMenuExtensions
+  Extensoes que ganham a chave ShellNew (menu Novo). Padrao: apenas .txt, para
+  nao poluir o menu Novo com dezenas de tipos de codigo.
 
 .PARAMETER ExePath
   Caminho do SlinkyNotes.exe. Padrao:
@@ -36,16 +47,46 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\install-file-associations.ps1
   powershell -ExecutionPolicy Bypass -File scripts\install-file-associations.ps1 -Uninstall
+  powershell -ExecutionPolicy Bypass -File scripts\install-file-associations.ps1 -Extensions .txt,.md,.log
 #>
 param(
     [switch]$Uninstall,
-    [string[]]$Extensions = @('.txt'),
+    [string[]]$Extensions = @(
+        '.txt', '.text', '.md', '.markdown', '.log', '.nfo', '.ini', '.cfg', '.conf', '.config', '.properties', '.props', '.toml',
+        '.json', '.jsonc', '.xml', '.xsd', '.xsl', '.xslt', '.yaml', '.yml', '.csv', '.tsv',
+        '.html', '.htm', '.css', '.scss', '.less', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.vue', '.svelte',
+        '.cs', '.csproj', '.sln', '.targets', '.java', '.kt', '.kts', '.gradle', '.groovy',
+        '.c', '.h', '.cpp', '.hpp', '.cc', '.cxx', '.go', '.rs', '.rb', '.php', '.pl', '.py', '.lua', '.r',
+        '.sh', '.bash', '.zsh', '.ps1', '.psm1', '.sql', '.tex', '.rst', '.patch', '.diff',
+        '.srt', '.vtt', '.env', '.gitignore', '.gitattributes', '.editorconfig'
+    ),
+    [string[]]$EditOnlyExtensions = @('.bat', '.cmd'),
+    [string[]]$NewMenuExtensions = @('.txt'),
     [string]$ExePath,
     [string]$ProgIdPrefix = 'SlinkyNotes',
     [string]$DisplayName = 'Slinky Notes'
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Aceita tanto arrays reais quanto uma unica string " .txt,.md " (o .iss e a
+# linha de comando podem passar a lista como um so argumento).
+function Normalize-ExtList {
+    param([string[]]$List)
+    @($List |
+        ForEach-Object { $_ -split '[;,]' } |
+        ForEach-Object {
+            $e = $_.Trim().ToLowerInvariant()
+            if ($e -and -not $e.StartsWith('.')) { $e = '.' + $e }
+            $e
+        } |
+        Where-Object { $_ } |
+        Select-Object -Unique)
+}
+
+$Extensions         = Normalize-ExtList $Extensions
+$EditOnlyExtensions = Normalize-ExtList $EditOnlyExtensions
+$NewMenuExtensions  = Normalize-ExtList $NewMenuExtensions
 
 if (-not $ExePath) {
     $ExePath = Join-Path $env:LOCALAPPDATA 'Programs\SlinkyNotes\SlinkyNotes.exe'
@@ -108,6 +149,40 @@ if ($Uninstall) {
         }
         Write-Host "Revertido: $ext"
     }
+
+    # Reverte o override do verbo Editar de .bat/.cmd (o ProgId do sistema
+    # (batfile/cmdfile) em HKLM nao e tocado; removemos so a arvore HKCU).
+    foreach ($ext in $EditOnlyExtensions) {
+        $systemProgId = switch ($ext) {
+            '.bat' { 'batfile' }
+            '.cmd' { 'cmdfile' }
+            default { $null }
+        }
+
+        if ($systemProgId) {
+            $editPath = "$regRoot\$systemProgId\shell\edit"
+            if ($hkcu.OpenSubKey($editPath)) {
+                $hkcu.DeleteSubKeyTree($editPath, $false)
+                Write-Host "Removido override de Editar: $editPath"
+            }
+        }
+
+        $app = $hkcu.OpenSubKey($appKey, $true)
+        if ($app) {
+            $st = $app.GetValue('SupportedTypes')
+            if ($st -is [string[]]) {
+                $rest = @($st | Where-Object { $_ -ne $ext })
+                if ($rest.Count -eq 0) {
+                    $app.DeleteValue('SupportedTypes', $false)
+                } else {
+                    $app.SetValue('SupportedTypes', $rest, [Microsoft.Win32.RegistryValueKind]::MultiString)
+                }
+            }
+            $app.Close()
+        }
+        Write-Host "Revertido (editar-only): $ext"
+    }
+
     & ie4uinit.exe -show 2>$null | Out-Null
     Write-Host 'Reversao concluida.'
     exit 0
@@ -130,6 +205,12 @@ foreach ($ext in $Extensions) {
     Export-IfPresent "HKCU\$regRoot\$progId"        (Join-Path $bkpRoot "progid$ext.reg")
     Export-IfPresent "HKCU\$feRoot\$ext\UserChoice" (Join-Path $bkpRoot "userchoice$ext.reg")
 }
+foreach ($ext in $EditOnlyExtensions) {
+    $systemProgId = switch ($ext) { '.bat' { 'batfile' } '.cmd' { 'cmdfile' } default { $null } }
+    if ($systemProgId) {
+        Export-IfPresent "HKCU\$regRoot\$systemProgId\shell\edit" (Join-Path $bkpRoot "edit$ext.reg")
+    }
+}
 Write-Host "Backup gravado em: $bkpRoot"
 
 foreach ($ext in $Extensions) {
@@ -150,10 +231,22 @@ foreach ($ext in $Extensions) {
     $cmd.SetValue('', "`"$ExePath`" ""%1""", [Microsoft.Win32.RegistryValueKind]::String)
     $cmd.Close(); $open.Close()
 
-    $sn = $p.CreateSubKey('ShellNew')
-    $sn.SetValue('NullFile', [string]::Empty, [Microsoft.Win32.RegistryValueKind]::String)
-    $sn.SetValue('ItemName', 'Documento de texto', [Microsoft.Win32.RegistryValueKind]::String)
-    $sn.Close()
+    # Verbo "Editar" no menu de contexto (o WinUI legado dependia do verbo do
+    # sistema, que abria o Notepad; aqui o ProgId e nosso, entao o verbo e nosso).
+    $edit = $p.CreateSubKey('shell\edit')
+    $edit.SetValue('', 'Editar', [Microsoft.Win32.RegistryValueKind]::String)
+    $ecmd = $edit.CreateSubKey('command')
+    $ecmd.SetValue('', "`"$ExePath`" ""%1""", [Microsoft.Win32.RegistryValueKind]::String)
+    $ecmd.Close(); $edit.Close()
+
+    # ShellNew so para as extensoes do menu Novo (por padrao apenas .txt):
+    # criar ShellNew para dezenas de extensoes poluiria o menu.
+    if ($NewMenuExtensions -contains $ext) {
+        $sn = $p.CreateSubKey('ShellNew')
+        $sn.SetValue('NullFile', [string]::Empty, [Microsoft.Win32.RegistryValueKind]::String)
+        $sn.SetValue('ItemName', 'Documento de texto', [Microsoft.Win32.RegistryValueKind]::String)
+        $sn.Close()
+    }
     $p.Close()
 
     # 2. Extensao -> ProgId (HKCU sobrescreve o txtfile do sistema)
@@ -201,7 +294,39 @@ foreach ($ext in $Extensions) {
         }
     }
 
-    Write-Host "Registrado: $ext -> $progId (opener + icone + Novo + Abrir com)"
+    Write-Host "Registrado: $ext -> $progId (abrir + Editar + icone + Abrir com)$(if ($NewMenuExtensions -contains $ext) { ' + Novo' })"
+}
+
+# ---------- TIPOS EDIT-ONLY (.bat/.cmd): sem sequestrar o duplo clique ----------
+# O duplo clique em .bat/.cmd continua executando (ProgId do sistema batfile/
+# cmdfile, open/runas intocados). Apenas o comando do verbo "Editar" e
+# redirecionado para o Slinky, e o app entra em "Abrir com" (SupportedTypes).
+foreach ($ext in $EditOnlyExtensions) {
+    $systemProgId = switch ($ext) {
+        '.bat' { 'batfile' }
+        '.cmd' { 'cmdfile' }
+        default { $null }
+    }
+
+    if ($systemProgId) {
+        $editCmd = "$regRoot\$systemProgId\shell\edit\command"
+        $ec = $hkcu.CreateSubKey($editCmd)
+        $ec.SetValue('', "`"$ExePath`" ""%1""", [Microsoft.Win32.RegistryValueKind]::String)
+        $ec.Close()
+        Write-Host "Verbo Editar de $ext ($systemProgId) -> Slinky Notes"
+    }
+
+    $app = $hkcu.CreateSubKey($appKey)
+    $app.SetValue('', $DisplayName, [Microsoft.Win32.RegistryValueKind]::String)
+    $app.SetValue('FriendlyAppName', $DisplayName, [Microsoft.Win32.RegistryValueKind]::String)
+    $st = @($app.GetValue('SupportedTypes')) | Where-Object { $_ }
+    if ($st -notcontains $ext) {
+        $st = @($st) + [string[]]@($ext)
+    }
+    $app.SetValue('SupportedTypes', [string[]]$st, [Microsoft.Win32.RegistryValueKind]::MultiString)
+    $app.Close()
+
+    Write-Host "Registrado (editar-only): $ext (open do sistema preservado)"
 }
 
 & ie4uinit.exe -show 2>$null | Out-Null

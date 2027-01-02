@@ -30,10 +30,15 @@ corpo curado pelo changelog automático (observado em v1.0.4).
   é cartão in-window (não há mais janela separada para trocar de tema).
 - **Pacotes**:
   - **Windows**: `SlinkyNotes-Setup-<versão>.exe` (instalador por usuário, sem
-    UAC/admin, com atalho no menu Iniciar e associação opcional de `.txt`) e
-    `SlinkyNotes-<versão>-win-x64.zip` (versão portable self-contained).
+    UAC/admin, com atalho no menu Iniciar e tarefa opcional de associação de
+    tipos de texto/código: abrir e **Editar** para 75 extensões, Editar em
+    `.bat`/`.cmd` sem alterar o duplo clique e menu **Novo > Documento de
+    texto**) e `SlinkyNotes-<versão>-win-x64.zip` (versão portable
+    self-contained).
   - **Linux**: `SlinkyNotes-<versão>-linux-x64.tar.gz` com `install.sh` e
-    `slinky-notes_<versão>_amd64.deb`.
+    `slinky-notes_<versão>_amd64.deb`; o `.desktop` registra 56 tipos MIME de
+    texto/código e o instalador cria o template de Novo documento no
+    diretório XDG de templates.
 - **Testes**: 468 testes do núcleo (stores, documento, tema, seam de escrita
   atômica) e 91 testes headless de UI do Avalonia (incluindo `MainWindow`,
   drag & drop, diálogos in-window, diálogo de impressão e o título da janela
