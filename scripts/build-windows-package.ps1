@@ -12,6 +12,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# A release do GitHub passa a tag completa ("v1.0.24"); os artefatos usam a
+# versão numérica ("1.0.24"), igual ao instalador e aos pacotes Linux/deb.
+$Version = $Version -replace '^v', ''
 $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path ([IO.Path]::GetTempPath()) ("slinky-pkg-" + [Guid]::NewGuid().ToString('N'))
 $publish = Join-Path $stage 'publish'

@@ -9,6 +9,9 @@ set -euo pipefail
 RID="${1:-linux-x64}"
 OUT_DIR="${2:-dist}"
 VERSION="${3:-0.0.0-dev}"
+# A release do GitHub passa a tag completa ("v1.0.24"); os artefatos usam a
+# versão numérica ("1.0.24"), igual ao instalador Windows e ao nome do .deb.
+VERSION="${VERSION#v}"
 
 case "$RID" in
   linux-x64) ARCH="x64"; DEB_ARCH="amd64" ;;
